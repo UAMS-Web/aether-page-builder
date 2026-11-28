@@ -62,7 +62,7 @@ final class DefaultRegistrations
         try {
             $data = json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
         } catch (JsonException $jsonException) {
-            throw new RuntimeException("The page builder registry file '{$path}' is not valid JSON: {$jsonException->getMessage()}", previous: $jsonException);
+            throw new RuntimeException("The page builder registry file '{$path}' is not valid JSON: {$jsonException->getMessage()}", $jsonException->getCode(), previous: $jsonException);
         }
 
         if (! is_array($data)) {
