@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Statamic\Facades\Addon;
+use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
 
 /**
@@ -22,4 +23,9 @@ it('publishes its config file under the tag the README names', function (): void
     // Expect the package config to publish to the app's config directory
     expect(array_map(realpath(...), array_keys($paths)))->toBe([realpath(__DIR__.'/../../config/aether-page-builder.php')])
         ->and(array_values($paths))->toBe([config_path('aether-page-builder.php')]);
+});
+
+it('binds the block registry as one shared instance', function (): void {
+    // Expect the container to hand back the same registry each time
+    expect(app(BlockRegistry::class))->toBe(app(BlockRegistry::class));
 });

@@ -25,6 +25,19 @@ declare(strict_types=1);
 
 return [
 
-    // 'some_key' => 'default',
+    'blocks' => [
+
+        // Block handles to turn off, such as 'uamsweb_block_rss'. A handle listed here is
+        // left out of the page builder even when an add-on registers it, so this list wins.
+        'disabled' => [],
+
+    ],
+
+    'sets' => [
+
+        // Bard set handles to turn off, such as 'calculator', with the same precedence.
+        'disabled' => [],
+
+    ],
 
 ];

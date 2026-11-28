@@ -1,0 +1,6 @@
+title: quote
+fields:
+  -
+    handle: text
+    field:
+      type: text
