@@ -26,3 +26,7 @@ php artisan vendor:publish --tag=aether-page-builder-config
 [The development guide](docs/DEVELOPMENT.md) covers developing against a host application and the commands to run. [The submission checklist](docs/SUBMISSION.md) covers the Packagist and Marketplace steps.
 
 The add-on's gate is `composer ci`.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).

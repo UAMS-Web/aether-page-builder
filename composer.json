@@ -1,6 +1,7 @@
 {
     "name": "uams-web/aether-page-builder",
     "description": "The page builder shared by the UAMS Aether Statamic add-ons.",
+    "license": "MIT",
     "keywords": [
         "statamic",
         "statamic-addon"

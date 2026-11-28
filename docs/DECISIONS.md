@@ -28,7 +28,7 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 ## 2026-11-28: The page builder is its own add-on (repository setup)
 
-**Decision.** The page builder lives in `uams-web/aether-page-builder`, a Statamic add-on of its own, and the other Aether add-ons depend on it. This repository started from `UAMS-Web/statamic-addon-template` and has no `LICENSE` and no `license` field in `composer.json` until the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`.
+**Decision.** The page builder lives in `uams-web/aether-page-builder`, a Statamic add-on of its own, and the other Aether add-ons depend on it. This repository started from `UAMS-Web/statamic-addon-template`. It is MIT licensed (`LICENSE`, `"license": "MIT"` in `composer.json`), as the other Aether add-ons are, ahead of the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`; the file can change if legal decides otherwise.
 
 **Why.** More than one Aether add-on builds pages. One shared add-on gives them the same blocks, and a fix lands once.
 
