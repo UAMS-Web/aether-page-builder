@@ -10,9 +10,9 @@ use Statamic\Providers\AddonServiceProvider;
  * Service provider for the add-on.
  *
  * The host application discovers it through `extra.laravel.providers` in
- * `composer.json`. Register the add-on's tags, fieldtypes, listeners, routes and
- * the like here, using the properties `AddonServiceProvider` documents, or in
- * `bootAddon()` for anything that needs Statamic booted first.
+ * `composer.json`. It binds the {@see BlockRegistry} that add-ons fill from their
+ * own providers' `boot()`. The two fieldtypes that read it and the block id tag are
+ * found by Statamic in `src/Fieldtypes` and `src/Tags`, so none is listed here.
  */
 class ServiceProvider extends AddonServiceProvider
 {
@@ -35,10 +35,11 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
-     * Boot the add-on once Statamic has booted.
+     * Bind the block registry as one shared instance, so every add-on fills the same one.
      */
-    public function bootAddon(): void
+    public function register(): void
     {
-        // Register the add-on's behavior here
+        // Share one registry across the application
+        $this->app->singleton(BlockRegistry::class);
     }
 }
