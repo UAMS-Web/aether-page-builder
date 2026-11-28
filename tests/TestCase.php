@@ -9,6 +9,7 @@ use ReflectionClass;
 use RuntimeException;
 use Statamic\Fields\Fieldtype;
 use Statamic\Testing\AddonTestCase;
+use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Subsection;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
 
 /**
@@ -68,7 +69,8 @@ abstract class TestCase extends AddonTestCase
         parent::setUp();
 
         // Register each concrete fieldtype class the dependency ships
-        foreach (glob(base_path('vendor/uams-web/aether-fieldtypes/src/Fieldtypes/*.php')) ?: [] as $file) {
+        $folder = dirname((string) new ReflectionClass(Subsection::class)->getFileName());
+        foreach (glob("{$folder}/*.php") ?: [] as $file) {
             $class = 'UAMSWeb\\Aether\\Fieldtypes\\Fieldtypes\\'.basename($file, '.php');
             if (is_subclass_of($class, Fieldtype::class) && ! new ReflectionClass($class)->isAbstract()) {
                 $class::register();
@@ -99,7 +101,8 @@ abstract class TestCase extends AddonTestCase
         // Make the git-ignored fixtures directory, which a test that prevents saving
         // Stache items to disk creates its scratch directory inside, absent in a fresh checkout
         $fixtures = __DIR__.'/__fixtures__';
-        if (! is_dir($fixtures) && ! mkdir($fixtures, 0777, true) && ! is_dir($fixtures)) {
+        // (a parallel worker may create it first, so the warning is silenced and the result checked)
+        if (! is_dir($fixtures) && ! @mkdir($fixtures, 0777, true) && ! is_dir($fixtures)) {
             throw new RuntimeException("The fixtures directory '{$fixtures}' cannot be created.");
         }
 
