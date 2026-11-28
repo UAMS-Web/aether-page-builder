@@ -42,4 +42,13 @@ class ServiceProvider extends AddonServiceProvider
         // Share one registry across the application
         $this->app->singleton(BlockRegistry::class);
     }
+
+    /**
+     * Register the blocks and sets the page builder ships with.
+     */
+    public function bootAddon(): void
+    {
+        // Fill the shared registry with the shipped blocks and sets
+        DefaultRegistrations::register($this->app->make(BlockRegistry::class));
+    }
 }

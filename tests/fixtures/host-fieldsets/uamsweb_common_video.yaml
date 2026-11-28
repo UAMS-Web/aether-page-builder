@@ -1,0 +1,23 @@
+title: UAMSWeb Common Reusable Fields, Video
+fields:
+- handle: video_url
+  field:
+    type: text
+- handle: youtube_video_url
+  field:
+    type: text
+- handle: vimeo_video_url
+  field:
+    type: text
+- handle: aspect_ratio
+  field:
+    type: text
+- handle: caption_track
+  field:
+    type: text
+- handle: caption_track_url
+  field:
+    type: text
+- handle: series
+  field:
+    type: text

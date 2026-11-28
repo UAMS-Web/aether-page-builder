@@ -1,0 +1,11 @@
+title: UAMSWeb Video, Caption Track
+fields:
+- handle: caption_track_source
+  field:
+    type: text
+- handle: caption_track_file
+  field:
+    type: text
+- handle: caption_track_url
+  field:
+    type: text

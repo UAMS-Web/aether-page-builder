@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\PageBuilder\Tests;
 
 use Illuminate\Foundation\Application;
+use ReflectionClass;
+use Statamic\Fields\Fieldtype;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
 
@@ -48,6 +50,28 @@ abstract class TestCase extends AddonTestCase
         $path = self::outpostCachePath($_SERVER['TEST_TOKEN'] ?? null);
         if ($path !== null) {
             $app['config']->set('cache.stores.outpost.path', $path);
+        }
+    }
+
+    /**
+     * Register the fieldtypes of the add-ons this one requires, after Statamic has booted.
+     *
+     * The shipped fieldsets use fieldtypes such as `subsection` that `aether-fieldtypes`
+     * provides. A host registers them through Statamic's add-on discovery, which Testbench
+     * does not extend to the dependencies of the package under test, so they are registered
+     * here from the dependency's own `Fieldtypes` folder.
+     */
+    #[\Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Register each concrete fieldtype class the dependency ships
+        foreach (glob(base_path('vendor/uams-web/aether-fieldtypes/src/Fieldtypes/*.php')) ?: [] as $file) {
+            $class = 'UAMSWeb\\Aether\\Fieldtypes\\Fieldtypes\\'.basename($file, '.php');
+            if (is_subclass_of($class, Fieldtype::class) && ! new ReflectionClass($class)->isAbstract()) {
+                $class::register();
+            }
         }
     }
 

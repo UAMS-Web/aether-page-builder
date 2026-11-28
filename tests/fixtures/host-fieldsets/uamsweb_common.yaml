@@ -1,0 +1,104 @@
+title: UAMSWeb Common Reusable Fields
+fields:
+- handle: excerpt
+  field:
+    type: text
+- handle: true_false
+  field:
+    type: text
+- handle: article
+  field:
+    type: text
+- handle: article_with_sets
+  field:
+    type: text
+- handle: bard_simple
+  field:
+    type: text
+- handle: bard_simple_lists
+  field:
+    type: text
+- handle: bard_simple_lists_links
+  field:
+    type: text
+- handle: bard_simple_lists_links_h4
+  field:
+    type: text
+- handle: standard_content_modification
+  field:
+    type: text
+- handle: bard_email_message
+  field:
+    type: text
+- handle: bard_boilerplate
+  field:
+    type: text
+- handle: bard_transcript
+  field:
+    type: text
+- handle: url
+  field:
+    type: text
+- handle: url_grid
+  field:
+    type: text
+- handle: icon_class
+  field:
+    type: text
+- handle: taxonomy_query_modifiers
+  field:
+    type: text
+- handle: year
+  field:
+    type: text
+- handle: month
+  field:
+    type: text
+- handle: day
+  field:
+    type: text
+- handle: align_image
+  field:
+    type: text
+- handle: align_other
+  field:
+    type: text
+- handle: utility_colors
+  field:
+    type: text
+- handle: form
+  field:
+    type: text
+- handle: files
+  field:
+    type: text
+- handle: date_field
+  field:
+    type: text
+- handle: import_wordpress_notes
+  field:
+    type: text
+- handle: is_password_hashed
+  field:
+    type: text
+- handle: heading_level
+  field:
+    type: text
+- handle: title_short
+  field:
+    type: text
+- handle: genre
+  field:
+    type: text
+- handle: subject_matter
+  field:
+    type: text
+- handle: language
+  field:
+    type: text
+- handle: phonetic_text
+  field:
+    type: text
+- handle: text_with_phonetic_text
+  field:
+    type: text
