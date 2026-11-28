@@ -6,6 +6,7 @@ namespace UAMSWeb\Aether\PageBuilder\Tests;
 
 use Illuminate\Foundation\Application;
 use ReflectionClass;
+use RuntimeException;
 use Statamic\Fields\Fieldtype;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
@@ -95,6 +96,13 @@ abstract class TestCase extends AddonTestCase
      */
     protected function defineEnvironment($app): void
     {
+        // Make the git-ignored fixtures directory, which a test that prevents saving
+        // Stache items to disk creates its scratch directory inside, absent in a fresh checkout
+        $fixtures = __DIR__.'/__fixtures__';
+        if (! is_dir($fixtures) && ! mkdir($fixtures, 0777, true) && ! is_dir($fixtures)) {
+            throw new RuntimeException("The fixtures directory '{$fixtures}' cannot be created.");
+        }
+
         // Set an encryption key for the session
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32)));
 
