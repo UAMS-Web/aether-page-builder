@@ -1,0 +1,14 @@
+title: UAMSWeb Map
+fields:
+- handle: map
+  field:
+    type: text
+- handle: caption
+  field:
+    type: text
+- handle: height
+  field:
+    type: text
+- handle: zoom
+  field:
+    type: text

@@ -1,0 +1,33 @@
+title: Article with Sets
+fields:
+- handle: article_with_sets
+  field:
+    type: aether_article_with_sets
+    display: Article with Bard Sets
+    replicator_preview: false
+    buttons:
+    - h2
+    - h3
+    - h4
+    - h5
+    - h6
+    - bts_attributes
+    - bold
+    - italic
+    - unorderedlist
+    - orderedlist
+    - anchor
+    - strikethrough
+    - superscript
+    - subscript
+    - horizontalrule
+    - code
+    - codeblock
+    - removeformat
+    allow_source: false
+    reading_time: true
+    word_count: true
+    remove_empty_nodes: true
+    always_save: false
+    localizable: false
+    always_show_set_button: true

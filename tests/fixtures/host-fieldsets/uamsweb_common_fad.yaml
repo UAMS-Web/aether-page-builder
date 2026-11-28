@@ -1,0 +1,98 @@
+title: UAMSWeb Common Reusable Fields, Find-a-Doc
+fields:
+- handle: epic_dep_ids
+  field:
+    type: text
+- handle: providers
+  field:
+    type: text
+- handle: expertise
+  field:
+    type: text
+- handle: special_interest_clinical_conditions
+  field:
+    type: text
+- handle: special_interest_clinical_services
+  field:
+    type: text
+- handle: clinical_resources
+  field:
+    type: text
+- handle: conditions
+  field:
+    type: text
+- handle: treatments
+  field:
+    type: text
+- handle: clinical_locations
+  field:
+    type: text
+- handle: regions
+  field:
+    type: text
+- handle: location_types
+  field:
+    type: text
+- handle: portal
+  field:
+    type: text
+- handle: portal_multiple
+  field:
+    type: text
+- handle: service_line
+  field:
+    type: text
+- handle: service_line_multiple
+  field:
+    type: text
+- handle: facility
+  field:
+    type: text
+- handle: facility_level
+  field:
+    type: text
+- handle: open
+  field:
+    type: text
+- handle: close
+  field:
+    type: text
+- handle: time_comment
+  field:
+    type: text
+- handle: hours_day
+  field:
+    type: text
+- handle: ontology_fpage_intro
+  field:
+    type: text
+- handle: ontology_fpage_excerpt_query
+  field:
+    type: text
+- handle: ontology_fpage_excerpt
+  field:
+    type: text
+- handle: ontology_fpage_featured_image
+  field:
+    type: text
+- handle: clinical_specializations
+  field:
+    type: text
+- handle: clinical_specializations_multiple
+  field:
+    type: text
+- handle: page_builder
+  field:
+    type: text
+- handle: cta_bars
+  field:
+    type: text
+- handle: podcast_topic_name
+  field:
+    type: text
+- handle: podcast_guest_name_uams_health_talk
+  field:
+    type: text
+- handle: syndication_embed_code
+  field:
+    type: text

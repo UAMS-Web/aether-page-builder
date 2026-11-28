@@ -1,0 +1,17 @@
+title: UAMSWeb Common Reusable Fields, Block Footer Link
+fields:
+- handle: more_heading
+  field:
+    type: text
+- handle: more_button_text
+  field:
+    type: text
+- handle: more_button_url
+  field:
+    type: text
+- handle: more_button_target
+  field:
+    type: text
+- handle: more_button_link_description
+  field:
+    type: text

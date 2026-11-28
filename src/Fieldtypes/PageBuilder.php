@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\PageBuilder\Fieldtypes;
 
-use Statamic\Fieldtypes\Replicator;
+use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Replicator;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
 /**
  * The page builder replicator: a replicator whose blocks come from the {@see BlockRegistry}.
+ *
+ * It extends the replicator of `aether-fieldtypes`, which is what the `replicator` handle
+ * resolves to in a host that has that add-on, so the page builder keeps its validation
+ * (at least one enabled block when required, and the minimum block count).
  *
  * Blueprints use the fieldtype handle `aether_page_builder`, never the stock `replicator`.
  */

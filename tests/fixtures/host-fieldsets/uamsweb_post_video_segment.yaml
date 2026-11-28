@@ -1,0 +1,29 @@
+title: UAMSWeb Posts, Video Segment
+fields:
+- handle: title
+  field:
+    type: text
+- handle: excerpt
+  field:
+    type: text
+- handle: transcript
+  field:
+    type: text
+- handle: digital_source_type
+  field:
+    type: text
+- handle: about
+  field:
+    type: text
+- handle: mentions
+  field:
+    type: text
+- handle: language
+  field:
+    type: text
+- handle: geographic_location
+  field:
+    type: text
+- handle: geographic_location_content
+  field:
+    type: text

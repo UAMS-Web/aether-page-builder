@@ -95,7 +95,8 @@ function fieldtypeOf(Field $field): PageBuilder|ArticleWithSets
 
 beforeEach(function (): void {
     // Register the two kinds' sets as an add-on's provider would, on the registry the container shares
-    $registry = app(BlockRegistry::class);
+    $registry = new BlockRegistry;
+    app()->instance(BlockRegistry::class, $registry);
     $registry->registerBlock('hero', 'x::hero', ['display' => 'Hero']);
     $registry->registerBlock('cta', 'x::cta', ['display' => 'Call to action']);
     $registry->registerSet('quote', 'x::quote', ['display' => 'Quote']);

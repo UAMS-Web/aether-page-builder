@@ -1,0 +1,13 @@
+title: Page Builder
+fields:
+- handle: page_builder
+  field:
+    type: aether_page_builder
+    localizable: true
+    collapse: true
+    listable: false
+    display: Page Builder
+    button_label: Add block
+    validate:
+    - sometimes
+    - required

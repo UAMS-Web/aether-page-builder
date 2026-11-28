@@ -1,0 +1,32 @@
+title: UAMSWeb Post Creator Roles (full)
+fields:
+- handle: host
+  field:
+    type: text
+- handle: guest
+  field:
+    type: text
+- handle: writer
+  field:
+    type: text
+- handle: editor
+  field:
+    type: text
+- handle: sound_recordist
+  field:
+    type: text
+- handle: videographer
+  field:
+    type: text
+- handle: audio_editor
+  field:
+    type: text
+- handle: video_editor
+  field:
+    type: text
+- handle: producer
+  field:
+    type: text
+- handle: generic_creator
+  field:
+    type: text

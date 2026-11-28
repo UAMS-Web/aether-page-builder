@@ -1,0 +1,11 @@
+title: UAMSWeb Common Reusable Fields, Find-a-Doc, Hours of Operation
+fields:
+- handle: closed
+  field:
+    type: text
+- handle: hours_24_query
+  field:
+    type: text
+- handle: time_span
+  field:
+    type: text

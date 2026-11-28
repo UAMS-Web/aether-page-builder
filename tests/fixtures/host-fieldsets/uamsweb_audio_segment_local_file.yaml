@@ -1,0 +1,20 @@
+title: UAMSWeb Audio Segment, Local File
+fields:
+- handle: file
+  field:
+    type: text
+- handle: file_alternate
+  field:
+    type: text
+- handle: title_override
+  field:
+    type: text
+- handle: excerpt_override
+  field:
+    type: text
+- handle: preload
+  field:
+    type: text
+- handle: loop
+  field:
+    type: text
