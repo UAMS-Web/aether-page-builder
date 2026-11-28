@@ -26,12 +26,12 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 ---
 
-## 2026-10-14: Started from the add-on template (repository setup)
+## 2026-11-28: The page builder is its own add-on (repository setup)
 
-**Decision.** This repository started from `UAMS-Web/statamic-addon-template`. It carries no synced files (`.agents/`, `.claude/`, `.cursor/`) and no `LICENSE`, and `composer.json` has no `license` field.
+**Decision.** The page builder lives in `uams-web/aether-page-builder`, a Statamic add-on of its own, and the other Aether add-ons depend on it. This repository started from `UAMS-Web/statamic-addon-template`. It is MIT licensed (`LICENSE`, `"license": "MIT"` in `composer.json`), as the other Aether add-ons are, ahead of the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`; the file can change if legal decides otherwise.
 
-**Why.** The shared rules and skills reach a repository by onboarding it to the sync in `UAMS-Web/uams-claude-skills`, not by copying a snapshot that goes stale. The license waits on the general decision from UAMS legal in `UAMS-Web/uams-statamic#261`.
+**Why.** More than one Aether add-on builds pages. One shared add-on gives them the same blocks, and a fix lands once.
 
-**Rejected.** Snapshotting the synced files into the template: every new add-on would begin with a stale copy that conflicts with its first sync pull request. Copying a license from an existing add-on: legal has not decided which license applies.
+**Rejected.** Keeping the page builder inside the main application: other add-ons could not use it without depending on the application. Copying it into each add-on: the copies drift and each fix is made several times.
 
-**Companion.** `UAMS-Web/uams-statamic#261`.
+**Companion.** `UAMS-Web/uams-statamic#1606` and `UAMS-Web/uams-statamic#1608`.
