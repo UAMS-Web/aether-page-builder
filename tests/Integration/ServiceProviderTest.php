@@ -29,3 +29,10 @@ it('binds the block registry as one shared instance', function (): void {
     // Expect the container to hand back the same registry each time
     expect(app(BlockRegistry::class))->toBe(app(BlockRegistry::class));
 });
+
+it('fills the shared registry with the shipped blocks and sets at boot', function (): void {
+    // Expect the registry the container holds to list the shipped blocks and sets
+    $registry = app(BlockRegistry::class);
+    expect($registry->handles(BlockRegistry::BLOCK))->toContain('uamsweb_block_cta')
+        ->and($registry->handles(BlockRegistry::SET))->toContain('pull_quote');
+});

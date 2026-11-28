@@ -60,7 +60,7 @@ final class DefaultRegistrations
 
         // Decode it, naming the file when it is malformed
         try {
-            $data = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+            $data = json_decode($json, associative: true, flags: JSON_THROW_ON_ERROR);
         } catch (JsonException $jsonException) {
             throw new RuntimeException("The page builder registry file '{$path}' is not valid JSON: {$jsonException->getMessage()}", 0, $jsonException);
         }
