@@ -1,0 +1,11 @@
+title: UAMSWeb Common Reusable Fields, Tables, Style
+fields:
+- handle: striped
+  field:
+    type: text
+- handle: fixed_width_table_cells
+  field:
+    type: text
+- handle: row_hover_highlighting
+  field:
+    type: text

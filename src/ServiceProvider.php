@@ -2,17 +2,18 @@
 
 declare(strict_types=1);
 
-namespace UAMSWeb\AddonTemplate;
+namespace UAMSWeb\Aether\PageBuilder;
 
+use Illuminate\Support\Facades\View;
 use Statamic\Providers\AddonServiceProvider;
 
 /**
  * Service provider for the add-on.
  *
  * The host application discovers it through `extra.laravel.providers` in
- * `composer.json`. Register the add-on's tags, fieldtypes, listeners, routes and
- * the like here, using the properties `AddonServiceProvider` documents, or in
- * `bootAddon()` for anything that needs Statamic booted first.
+ * `composer.json`. It binds the {@see BlockRegistry} that add-ons fill from their
+ * own providers' `boot()`. The two fieldtypes that read it and the block id tag are
+ * found by Statamic in `src/Fieldtypes` and `src/Tags`, so none is listed here.
  */
 class ServiceProvider extends AddonServiceProvider
 {
@@ -35,10 +36,28 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
-     * Boot the add-on once Statamic has booted.
+     * Bind the block registry as one shared instance, so every add-on fills the same one.
+     */
+    public function register(): void
+    {
+        // Share one registry across the application
+        $this->app->singleton(BlockRegistry::class);
+    }
+
+    /**
+     * Register the blocks and sets the page builder ships with, and the views that render them.
      */
     public function bootAddon(): void
     {
-        // Register the add-on's behavior here
+        // Add the views as the last place a view is looked for, so a host copy of any of them wins
+        View::addLocation(__DIR__.'/../resources/views');
+
+        // Fill the shared registry with the shipped blocks and sets
+        DefaultRegistrations::register($this->app->make(BlockRegistry::class));
+
+        // Give each collection that hosts the replicator the map the Side-by-Side block reads
+        /** @var list<string> $collections */
+        $collections = config('aether-page-builder.side_by_side.collections', []);
+        $this->app->make(SideBySideAlignmentComputedsRegistrar::class)->register($collections);
     }
 }

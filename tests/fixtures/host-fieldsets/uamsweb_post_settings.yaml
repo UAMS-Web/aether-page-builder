@@ -1,0 +1,17 @@
+title: UAMSWeb Post Settings
+fields:
+- handle: hide_creator_query
+  field:
+    type: text
+- handle: creator_person
+  field:
+    type: text
+- handle: title
+  field:
+    type: text
+- handle: excerpt
+  field:
+    type: text
+- handle: excerpt_display_query
+  field:
+    type: text
