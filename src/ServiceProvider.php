@@ -54,5 +54,10 @@ class ServiceProvider extends AddonServiceProvider
 
         // Fill the shared registry with the shipped blocks and sets
         DefaultRegistrations::register($this->app->make(BlockRegistry::class));
+
+        // Give each collection that hosts the replicator the map the Side-by-Side block reads
+        /** @var list<string> $collections */
+        $collections = config('aether-page-builder.side_by_side.collections', []);
+        $this->app->make(SideBySideAlignmentComputedsRegistrar::class)->register($collections);
     }
 }

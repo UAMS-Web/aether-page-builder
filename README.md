@@ -6,6 +6,8 @@ The add-on ships the `page_builder` replicator and `article_with_sets` Bard fiel
 
 The add-on also ships the views that render them: 41 under `page_builder` (24 blocks, the common block and 18 shared components) and 18 under `sets`, named as templates already call them (`partial:page_builder/uamsweb_block_cta`, `partial:sets/image`). The add-on's view folder is the last place a view is looked for, so a view of the same name in the host's `resources/views` wins. The three Find-a-Doc blocks (`uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations`) are registered here but their views stay with the clinical templates. The shipped views call partials the host owns: `typography/media_credit`, `typography/caption`, `layout/page-header/entry-meta/creator_roles`, `map`, `components/new_window_indicator`, `components/form` and `partials/calculator`.
 
+The Side-by-Side Image & Text block's auto-alternating alignment options read a `side_by_side_alignments` computed value, which the add-on registers on each collection listed in `side_by_side.collections` of the config (`pages`, `reusable_content`, `clinical_locations` and `clinical_expertise` by default). List only collections whose `page_builder` field is the replicator, because a Bard `page_builder` cannot hold the block.
+
 ## Requirements
 
 - PHP 8.4 or later

@@ -40,4 +40,14 @@ return [
 
     ],
 
+    'side_by_side' => [
+
+        // Handles of the collections whose `page_builder` field is the replicator, which
+        // are the ones that can hold the Side-by-Side Image & Text block. Each gets the
+        // `side_by_side_alignments` computed value the block's auto options read. Leave a
+        // collection out when its `page_builder` is a Bard field, which cannot hold the block.
+        'collections' => ['pages', 'reusable_content', 'clinical_locations', 'clinical_expertise'],
+
+    ],
+
 ];
