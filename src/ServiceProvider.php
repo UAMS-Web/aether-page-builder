@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\PageBuilder;
 
+use Illuminate\Support\Facades\View;
 use Statamic\Providers\AddonServiceProvider;
 
 /**
@@ -44,10 +45,13 @@ class ServiceProvider extends AddonServiceProvider
     }
 
     /**
-     * Register the blocks and sets the page builder ships with.
+     * Register the blocks and sets the page builder ships with, and the views that render them.
      */
     public function bootAddon(): void
     {
+        // Add the views as the last place a view is looked for, so a host copy of any of them wins
+        View::addLocation(__DIR__.'/../resources/views');
+
         // Fill the shared registry with the shipped blocks and sets
         DefaultRegistrations::register($this->app->make(BlockRegistry::class));
     }
