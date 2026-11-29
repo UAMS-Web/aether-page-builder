@@ -1,0 +1,203 @@
+<?php
+
+declare(strict_types=1);
+
+use Statamic\Facades\Fieldset;
+use Statamic\Fields\Field;
+use Statamic\Fields\Value;
+use UAMSWeb\Aether\PageBuilder\BlockRegistry;
+use UAMSWeb\Aether\PageBuilder\Fieldtypes\ArticleWithSets;
+use UAMSWeb\Aether\PageBuilder\Fieldtypes\PageBuilder;
+
+covers(PageBuilder::class, ArticleWithSets::class);
+
+/**
+ * The two fieldtypes serve the registry's sets to the Control Panel, validation and augmentation.
+ *
+ * @command  vendor/bin/pest tests/Integration/Fieldtypes/RegisteredSetsFieldtypesTest.php
+ */
+
+/**
+ * The handles of the sets a field's publish array offers, by group.
+ *
+ * @param  Field  $field  The field to read.
+ * @return list<list<string>> Each group's set handles.
+ */
+function publishedSetHandles(Field $field): array
+{
+    /** @var array{sets: list<array{sets: list<array{handle: string}>}>} $publish */
+    $publish = $field->toPublishArray();
+
+    return array_map(
+        fn (array $group): array => array_column($group['sets'], 'handle'),
+        $publish['sets'],
+    );
+}
+
+/**
+ * One key of a field's meta, as an array.
+ *
+ * @param  Field  $field  The field to read.
+ * @param  string  $key  The meta key.
+ * @return array<string, mixed> The meta under the key.
+ */
+function metaOf(Field $field, string $key): array
+{
+    /** @var array<string, array<string, mixed>> $meta */
+    $meta = $field->meta();
+
+    return $meta[$key];
+}
+
+/**
+ * The whole config of a fieldtype.
+ *
+ * @param  PageBuilder|ArticleWithSets  $fieldtype  The fieldtype to read.
+ * @return array<string, mixed> Its config.
+ */
+function configOf(PageBuilder|ArticleWithSets $fieldtype): array
+{
+    /** @var array<string, mixed> $config */
+    $config = $fieldtype->config();
+
+    return $config;
+}
+
+/**
+ * The `sets` config of a fieldtype, by group.
+ *
+ * @param  PageBuilder|ArticleWithSets  $fieldtype  The fieldtype to read.
+ * @return array<string, array{sets: array<string, mixed>}> Its groups.
+ */
+function configSets(PageBuilder|ArticleWithSets $fieldtype): array
+{
+    /** @var array<string, array{sets: array<string, mixed>}> $sets */
+    $sets = configOf($fieldtype)['sets'];
+
+    return $sets;
+}
+
+/**
+ * The fieldtype of a field, typed as the page builder fieldtypes.
+ *
+ * @param  Field  $field  The field to read.
+ * @return PageBuilder|ArticleWithSets The field's fieldtype.
+ */
+function fieldtypeOf(Field $field): PageBuilder|ArticleWithSets
+{
+    $fieldtype = $field->fieldtype();
+    if (! $fieldtype instanceof PageBuilder && ! $fieldtype instanceof ArticleWithSets) {
+        throw new RuntimeException('The field did not resolve to a page builder fieldtype.');
+    }
+
+    return $fieldtype;
+}
+
+beforeEach(function (): void {
+    // Register the two kinds' sets as an add-on's provider would, on the registry the container shares
+    $registry = new BlockRegistry;
+    app()->instance(BlockRegistry::class, $registry);
+    $registry->registerBlock('hero', 'x::hero', ['display' => 'Hero']);
+    $registry->registerBlock('cta', 'x::cta', ['display' => 'Call to action']);
+    $registry->registerSet('quote', 'x::quote', ['display' => 'Quote']);
+
+    // Serve the fieldsets those registrations import, as an add-on's own `resources/fieldsets` would be
+    Fieldset::addNamespace('x', __DIR__.'/../../fixtures/fieldsets');
+    config(['aether-page-builder.blocks.disabled' => [], 'aether-page-builder.sets.disabled' => []]);
+});
+
+it('registers both fieldtypes under their handles', function (): void {
+    // Expect Statamic to resolve each handle to its class
+    expect(new Field('b', ['type' => 'aether_page_builder'])->fieldtype())->toBeInstanceOf(PageBuilder::class)
+        ->and(new Field('a', ['type' => 'aether_article_with_sets'])->fieldtype())->toBeInstanceOf(ArticleWithSets::class);
+});
+
+it('offers the registered blocks in the replicator publish array and meta', function (): void {
+    // Build a field whose config carries no sets
+    $field = new Field('page_builder', ['type' => 'aether_page_builder']);
+
+    // Expect the publish array, the new-set meta and the defaults meta to hold the registered blocks
+    expect(publishedSetHandles($field))->toBe([['cta', 'hero']])
+        ->and(array_keys(metaOf($field, 'new')))->toBe(['cta', 'hero'])
+        ->and(array_keys(metaOf($field, 'defaults')))->toBe(['cta', 'hero']);
+});
+
+it('offers the registered sets in the Bard publish array and meta', function (): void {
+    // Build a Bard field whose config carries no sets
+    $field = new Field('body', ['type' => 'aether_article_with_sets', 'buttons' => ['bold']]);
+
+    // Expect the registered set, and not a registered block
+    expect(publishedSetHandles($field))->toBe([['quote']])
+        ->and(array_keys(metaOf($field, 'new')))->toBe(['quote']);
+});
+
+it('replaces sets stored in the blueprint with the registry', function (): void {
+    // Build a field whose blueprint entry still carries a stale set
+    $field = new Field('page_builder', ['type' => 'aether_page_builder', 'sets' => ['main' => ['sets' => ['stale' => ['display' => 'Stale', 'fields' => []]]]]]);
+
+    // Expect only the registered blocks
+    expect(publishedSetHandles($field))->toBe([['cta', 'hero']]);
+});
+
+it('picks up a block registered after the field was built', function (): void {
+    // Build the field, then register another block, as a later provider would
+    $field = new Field('page_builder', ['type' => 'aether_page_builder']);
+    app(BlockRegistry::class)->registerBlock('late', 'x::late', ['display' => 'Zzz late']);
+
+    // Expect the new block offered
+    expect(publishedSetHandles($field))->toBe([['cta', 'hero', 'late']]);
+});
+
+it('leaves out a block the config turns off', function (): void {
+    // Disable one block
+    config(['aether-page-builder.blocks.disabled' => ['hero']]);
+
+    // Expect it absent from the field
+    expect(publishedSetHandles(new Field('page_builder', ['type' => 'aether_page_builder'])))->toBe([['cta']]);
+});
+
+it('reads one config key, a fallback for a missing key, and the whole config', function (): void {
+    // Build the replicator fieldtype with a field carrying a display
+    $fieldtype = fieldtypeOf(new Field('page_builder', ['type' => 'aether_page_builder', 'display' => 'Blocks']));
+
+    // Expect the registry's sets under the key and in the whole config, and a stored key unchanged
+    expect(array_keys(configSets($fieldtype)['interactive']['sets']))->toBe(['cta', 'hero'])
+        ->and($fieldtype->config('display'))->toBe('Blocks')
+        ->and($fieldtype->config('no_such_key', 'fallback'))->toBe('fallback')
+        ->and(configOf($fieldtype)['display'])->toBe('Blocks')
+        ->and(array_keys(configSets($fieldtype)))->toBe(['interactive']);
+});
+
+it('answers as the parent does for a fieldtype with no field', function (): void {
+    // Expect the fallback, and no registry sets, without a field
+    expect((new PageBuilder)->config('sets', 'fallback'))->toBe('fallback')
+        ->and((new ArticleWithSets)->config())->toBeNull();
+});
+
+it('keeps replicator rows through preProcess and process, and augments them by block type', function (): void {
+    // Take a row for each registered block through the fieldtype
+    $fieldtype = fieldtypeOf(new Field('page_builder', ['type' => 'aether_page_builder']));
+    $rows = [['id' => 'a1', 'type' => 'hero', 'enabled' => true], ['id' => 'a2', 'type' => 'cta', 'enabled' => true]];
+
+    /** @var list<array<string, mixed>> $processed */
+    $processed = $fieldtype->process($fieldtype->preProcess($rows));
+
+    /** @var list<ArrayAccess<string, mixed>> $augmented */
+    $augmented = $fieldtype->augment($processed);
+
+    // Expect both rows kept in order, and augmentation to keep each type
+    expect(array_column($processed, 'type'))->toBe(['hero', 'cta'])
+        ->and(array_map(fn (ArrayAccess $row): mixed => $row['type'] instanceof Value ? $row['type']->value() : $row['type'], $augmented))->toBe(['hero', 'cta']);
+});
+
+it('keeps a Bard set node through process', function (): void {
+    // Take a document with a registered set through the fieldtype
+    $fieldtype = fieldtypeOf(new Field('body', ['type' => 'aether_article_with_sets', 'buttons' => ['bold']]));
+    $doc = [['type' => 'set', 'attrs' => ['id' => 'b1', 'values' => ['type' => 'quote']]]];
+
+    /** @var list<array{attrs: array{values: array{type: string}}}> $processed */
+    $processed = $fieldtype->process($doc);
+
+    // Expect the set node and its type kept
+    expect($processed[0]['attrs']['values']['type'])->toBe('quote');
+});

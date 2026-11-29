@@ -1,0 +1,38 @@
+title: UAMSWeb Common Reusable Fields, Contact Information
+fields:
+- handle: phone
+  field:
+    type: text
+- handle: phone_international
+  field:
+    type: text
+- handle: mitel_extension
+  field:
+    type: text
+- handle: sms_short_code
+  field:
+    type: text
+- handle: phone_contactpointoption
+  field:
+    type: text
+- handle: phone_group
+  field:
+    type: text
+- handle: fax_group
+  field:
+    type: text
+- handle: sms_phone_type
+  field:
+    type: text
+- handle: sms_phone_type_group
+  field:
+    type: text
+- handle: sms_phone_type_group_required
+  field:
+    type: text
+- handle: email_address
+  field:
+    type: text
+- handle: email_address_group
+  field:
+    type: text

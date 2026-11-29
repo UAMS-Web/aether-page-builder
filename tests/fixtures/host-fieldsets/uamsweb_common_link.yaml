@@ -1,0 +1,26 @@
+title: UAMSWeb Common Reusable Fields, Links
+fields:
+- handle: link_text
+  field:
+    type: text
+- handle: link_url
+  field:
+    type: text
+- handle: new_window_query
+  field:
+    type: text
+- handle: link_description
+  field:
+    type: text
+- handle: link_class
+  field:
+    type: text
+- handle: text_link_group
+  field:
+    type: text
+- handle: optional_text_link_group
+  field:
+    type: text
+- handle: icon_link_group
+  field:
+    type: text

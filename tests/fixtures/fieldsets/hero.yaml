@@ -1,0 +1,6 @@
+title: hero
+fields:
+  -
+    handle: text
+    field:
+      type: text

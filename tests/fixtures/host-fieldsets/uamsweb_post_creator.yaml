@@ -1,0 +1,8 @@
+title: UAMSWeb Posts, Creator
+fields:
+- handle: hide_creator_query
+  field:
+    type: text
+- handle: creator
+  field:
+    type: text
