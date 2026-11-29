@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Statamic\Facades\Addon;
+use Statamic\Facades\Collection;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
 
@@ -35,4 +36,9 @@ it('fills the shared registry with the shipped blocks and sets at boot', functio
     $registry = app(BlockRegistry::class);
     expect($registry->handles(BlockRegistry::BLOCK))->toContain('uamsweb_block_cta')
         ->and($registry->handles(BlockRegistry::SET))->toContain('pull_quote');
+});
+
+it('registers the side-by-side alignment computed on the configured collections at boot', function (): void {
+    // Expect the computed the Side-by-Side block reads on a default collection
+    expect(Collection::getComputedCallbacks('pages')->has('side_by_side_alignments'))->toBeTrue();
 });
