@@ -35,6 +35,13 @@ class PageBuilder extends Replicator
     protected static $title = 'Page Builder';
 
     /**
+     * The Control Panel component: the replicator editor, since no component is registered for the handle.
+     *
+     * @var string
+     */
+    protected $component = 'replicator';
+
+    /**
      * Fill this fieldtype from the registered blocks.
      *
      * @return string The block kind.
