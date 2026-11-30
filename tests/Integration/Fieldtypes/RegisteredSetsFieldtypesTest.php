@@ -201,3 +201,15 @@ it('keeps a Bard set node through process', function (): void {
     // Expect the set node and its type kept
     expect($processed[0]['attrs']['values']['type'])->toBe('quote');
 });
+
+it('serves the replicator and Bard editors to the Control Panel under its own handles', function (string $handle, string $component): void {
+    // Take each fieldtype as a blueprint field resolves it
+    $fieldtype = fieldtypeOf(new Field('content', ['type' => $handle]));
+
+    // Expect the stock editor component, since the add-on registers none under its handle
+    expect($fieldtype->component())->toBe($component)
+        ->and($fieldtype::handle())->toBe($handle);
+})->with([
+    'page builder' => ['aether_page_builder', 'replicator'],
+    'article with sets' => ['aether_article_with_sets', 'bard'],
+]);

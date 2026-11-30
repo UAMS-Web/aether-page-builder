@@ -31,6 +31,13 @@ class ArticleWithSets extends Bard
     protected static $title = 'Article with Sets';
 
     /**
+     * The Control Panel component: the Bard editor, since no component is registered for the handle.
+     *
+     * @var string
+     */
+    protected $component = 'bard';
+
+    /**
      * Fill this fieldtype from the registered sets.
      *
      * @return string The set kind.
