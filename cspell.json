@@ -14,7 +14,34 @@
         }
     ],
     "dictionaries": ["project-words"],
-    "overrides": [],
+    // Each override admits words only in the files that carry them, never everywhere:
+    // - resources/fieldsets and tests/fixtures hold Bard button names (`removeformat`), WordPress
+    //   alignment classes, host field handles and LiveWhale/Schema.org names, which are keys and
+    //   data that cannot be reworded (american-english-prose, both categories).
+    // - The scripts below are copies of the shared guard scripts (UAMS-Web/uams-claude-skills,
+    //   pest-testing) and keep their wording so a later copy applies cleanly. They name PHP parser
+    //   tokens (`ENCAPSED`, `NULLSAFE`, `VARARG`), a package and its repository, and use the
+    //   shared scripts' own coined words.
+    // - README.md and the registrations test name the `uamsweb_creativework_location` and LiveWhale block handles.
+    // - The issue templates are copies of the shared templates; `Lede` is their term for the opening lines.
+    "overrides": [
+        {
+            "filename": "resources/fieldsets/**",
+            "words": ["aligncenter", "alignfull", "alignwide", "horizontalrule", "inputmode", "livewhale", "lwcw", "orderedlist", "removeformat", "shortdescr", "strikethrough", "unorderedlist"]
+        },
+        {
+            "filename": "scripts/check-*.php",
+            "words": ["ENCAPSED", "fatals", "heredocs", "mitydigital", "narrowings", "NULLSAFE", "nparatest", "reroots", "sitemapamic", "unparseable", "VARARG"]
+        },
+        {
+            "filename": "{README.md,tests/Integration/DefaultRegistrationsTest.php}",
+            "words": ["creativework", "livewhale"]
+        },
+        {
+            "filename": ".github/ISSUE_TEMPLATE/*.md",
+            "words": ["Lede"]
+        }
+    ],
     // scripts/spell.mjs reads files with --dot so .github/ and .githooks/ are checked, which also makes
     // every other dot-path reachable. Each exclusion below is deliberate.
     // .claude/, .agents/ and .cursor/ hold the files the sync writes: their spelling is checked at
@@ -36,7 +63,8 @@
         "**/*.lock",
         "package-lock.json",
         "composer.lock",
-        "project-words.txt"
+        "project-words.txt",
+        "tests/fixtures/**"
     ],
     "ignoreRegExpList": []
 }

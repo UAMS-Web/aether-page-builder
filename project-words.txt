@@ -10,22 +10,43 @@
 # `phpcs` and `phpversion` are the tool and the PHP function the same ci-reusable.yml names (the phpcs job and
 # its inputs, the coverage steps), and `strtolower` is the PHP function inside the Pest mutator name
 # `UnwrapStrtolower` that the pcov-setup skill quotes (UAMS-Web/uams-claude-skills#839).
+# `uamsweb` is the handle prefix of every block, set and fieldset this add-on registers. `Computeds`,
+# `fieldset`, `fieldsets`, `fieldtype`, `fieldtypes`, `Stache` and `Testbench` are Statamic and
+# Laravel package vocabulary, and `cweagans`, `flysystem`, `paratest`, `pestphp`, `shivammathur`,
+# `uamswp`, `uniqid` and `vitest` are package, vendor and function names that appear in
+# prose and comments. All are names that cannot be reworded (american-english-prose, first category).
 ampcode
 cntrl
+Computeds
+cweagans
+fieldset
+fieldsets
+fieldtype
+fieldtypes
+flysystem
 frontmatter
 Larastan
 laravel
 Livewire
 multisite
 Packagist
+paratest
 PCOV
+pestphp
 phpcs
 phpstan
 phpunit
 phpversion
+shivammathur
 sprintf
+Stache
 Statamic
 strtolower
+Testbench
 UAMS
+uamsweb
+uamswp
+uniqid
+vitest
 wcag
 worktrees
