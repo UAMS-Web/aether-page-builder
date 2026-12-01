@@ -73,8 +73,8 @@ beforeEach(function (): void {
 it('registers the shipped blocks and sets on the application registry at boot', function (): void {
     // Expect the add-on's own provider to have filled the shared registry
     $registry = app(BlockRegistry::class);
-    expect($registry->handles(BlockRegistry::BLOCK))->toHaveCount(24)
-        ->and($registry->handles(BlockRegistry::SET))->toHaveCount(15);
+    expect($registry->handles(BlockRegistry::BLOCK))->toHaveCount(20)
+        ->and($registry->handles(BlockRegistry::SET))->toHaveCount(14);
 });
 
 it('registers the blocks in the order the replicator listed them', function (): void {
@@ -86,8 +86,8 @@ it('registers the blocks in the order the replicator listed them', function (): 
     expect(groupedHandles($registry, BlockRegistry::BLOCK))->toBe([
         'interactive' => [
             'uamsweb_block_action_bar', 'uamsweb_block_button', 'uamsweb_block_cta', 'uamsweb_block_form',
-            'uamsweb_block_gallery', 'uamsweb_block_kb_topics', 'uamsweb_block_link_list', 'uamsweb_block_livewhale',
-            'uamsweb_block_logo_list', 'uamsweb_block_map', 'uamsweb_block_news', 'uamsweb_block_rss',
+            'uamsweb_block_gallery', 'uamsweb_block_link_list', 'uamsweb_block_livewhale',
+            'uamsweb_block_map', 'uamsweb_block_rss',
             'uamsweb_block_image_side_by_side', 'uamsweb_block_stacked', 'uamsweb_block_overlay',
         ],
         'text' => [
@@ -95,7 +95,6 @@ it('registers the blocks in the order the replicator listed them', function (): 
             'uamsweb_block_table_of_contents',
         ],
         'uams_health' => ['uamsweb_block_fad_expertise', 'uamsweb_block_fad_clinical_resources', 'uamsweb_block_fad_locations'],
-        'reusable_content' => ['uamsweb_block_reusable_content_landing_page'],
     ]);
 });
 
@@ -109,7 +108,6 @@ it('registers the sets in the order the Bard field listed them', function (): vo
         'interactive' => ['audio', 'calculator', 'file', 'form', 'map'],
         'text' => ['pull_quote', 'table'],
         'image_video' => ['image', 'portrait', 'portrait_wide', 'gallery', 'youtube', 'vimeo', 'box'],
-        'reusable_content' => ['reusable_content'],
     ]);
 });
 

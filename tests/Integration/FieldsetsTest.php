@@ -38,13 +38,13 @@ beforeEach(function (): void {
     Fieldset::setDirectory(__DIR__.'/../fixtures/host-fieldsets');
 });
 
-it('ships the page builder fieldsets: 39 moved plus article_with_sets', function (): void {
-    // Expect the page builder, the common block, article_with_sets, 23 blocks and 14 sets
+it('ships the page builder fieldsets: 34 moved plus article_with_sets', function (): void {
+    // Expect the page builder, the common block, article_with_sets, 19 blocks and 13 sets
     $handles = fieldsetHandlesIn('resources/fieldsets');
-    expect($handles)->toHaveCount(40)
+    expect($handles)->toHaveCount(35)
         ->and($handles)->toContain('page_builder', 'uamsweb_common_block', 'article_with_sets')
-        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_block_')))->toHaveCount(23)
-        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_set_')))->toHaveCount(14);
+        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_block_')))->toHaveCount(19)
+        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_set_')))->toHaveCount(13);
 });
 
 it('does not ship any of the 22 shared fieldsets', function (): void {
@@ -89,7 +89,7 @@ it('references each moved fieldset by its namespaced handle', function (): void 
 
 it('offers every registered block and set with every referenced field resolving', function (): void {
     // Create the collections the entries fields point at, which the host owns
-    foreach (['calculators', 'knowledge_bases', 'logos_item_categories', 'logos_item_labels', 'people', 'post_categories', 'posts', 'reusable_content', 'tables'] as $handle) {
+    foreach (['calculators', 'people', 'tables'] as $handle) {
         Collection::make($handle)->save();
     }
 

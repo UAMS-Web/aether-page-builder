@@ -49,16 +49,6 @@
             "order": 50
         }
     },
-    "uamsweb_block_kb_topics": {
-        "fieldset": "aether-page-builder::uamsweb_block_kb_topics",
-        "options": {
-            "display": "Knowledge Base Topics",
-            "instructions": "List of knowledge base topics",
-            "icon": "hierarchy-vertical-nav-flow",
-            "group": "interactive",
-            "order": 60
-        }
-    },
     "uamsweb_block_link_list": {
         "fieldset": "aether-page-builder::uamsweb_block_link_list",
         "options": {
@@ -77,16 +67,6 @@
             "order": 80
         }
     },
-    "uamsweb_block_logo_list": {
-        "fieldset": "aether-page-builder::uamsweb_block_logo_list",
-        "options": {
-            "display": "Logo List",
-            "instructions": "List of logos with optional links",
-            "icon": "dashboard-layout",
-            "group": "interactive",
-            "order": 90
-        }
-    },
     "uamsweb_block_map": {
         "fieldset": "uamsweb_common_map",
         "options": {
@@ -95,16 +75,6 @@
             "icon": "globe-world-wide-web",
             "group": "interactive",
             "order": 100
-        }
-    },
-    "uamsweb_block_news": {
-        "fieldset": "aether-page-builder::uamsweb_block_news",
-        "options": {
-            "display": "News",
-            "instructions": "Dynamic news content",
-            "icon": "dashboard-layout",
-            "group": "interactive",
-            "order": 110
         }
     },
     "uamsweb_block_rss": {
@@ -225,16 +195,6 @@
             "icon": "home-house",
             "group": "uams_health",
             "order": 30
-        }
-    },
-    "uamsweb_block_reusable_content_landing_page": {
-        "fieldset": "aether-page-builder::uamsweb_block_reusable_content_landing_page",
-        "options": {
-            "display": "Reusable Content",
-            "instructions": "Add a reusable content block.",
-            "icon": "content-book-open",
-            "group": "reusable_content",
-            "order": 10
         }
     }
 }
