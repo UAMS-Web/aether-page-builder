@@ -1,17 +1,16 @@
 The page builder shared by the UAMS Aether Statamic add-ons, for the developers who build pages with them.
 
-This wiki holds the documentation: a walkthrough, task guides by role, the reference, and troubleshooting. The [README](https://github.com/UAMS-Web/aether-page-builder#readme) keeps an overview, the requirements and installation.
-
-The pages in this folder are skeletons, one per page shape the `github-wiki` skill describes. Copy each, fill it in, rename it for its subject, and keep Home, the sidebar and the footer listing the same pages under the same labels.
+This wiki holds the documentation: a walkthrough, task guides, troubleshooting and the reference. The [README](https://github.com/UAMS-Web/aether-page-builder#readme) keeps an overview, the requirements and installation.
 
 ## Getting started
 
 - [Installation (README)](https://github.com/UAMS-Web/aether-page-builder#installation): add the package to a Statamic install.
-- [Walkthrough](Walkthrough.md): a first use of the add-on, from nothing to a visible result.
+- [Walkthrough](Walkthrough.md): put the page builder on a collection and add a first block.
 
 ## Guides
 
-- [Task guide](Task-guide.md): one task, the steps, and the reference it used.
+- [Register a block from your add-on](Register-a-block-from-your-add-on.md): offer your own block in the page builder.
+- [Turn off a block or set](Turn-off-a-block-or-set.md): remove a block or Bard set from the pickers with the configuration.
 
 ## Troubleshooting
 
@@ -19,7 +18,7 @@ The pages in this folder are skeletons, one per page shape the `github-wiki` ski
 
 ## Reference
 
-- [Reference](Reference.md): every setting, tag, command or permission of one area.
+- [Reference](Reference.md): the configuration, the registry methods, the fieldtypes, the views and the tag.
 
 ## Project
 

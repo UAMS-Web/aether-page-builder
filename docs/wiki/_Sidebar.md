@@ -7,7 +7,8 @@
 
 **Guides**
 
-- [Task guide](Task-guide.md)
+- [Register a block from your add-on](Register-a-block-from-your-add-on.md)
+- [Turn off a block or set](Turn-off-a-block-or-set.md)
 
 **Troubleshooting**
 
