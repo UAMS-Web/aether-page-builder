@@ -46,7 +46,7 @@ The Sets panel of the blueprint builder is empty for both, because the code that
 
 ## Views
 
-The add-on ships 41 views under `page_builder` and 18 under `sets`, named as templates already call them, such as `partial:page_builder/uamsweb_block_cta` and `partial:sets/image`. A view of the same name in the host's `resources/views` wins over the add-on's. The three Find-a-Doc blocks (`uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations`) are registered here, but their views stay with the clinical templates.
+The add-on ships 35 views under `page_builder` and 17 under `sets`, named as templates already call them, such as `partial:page_builder/uamsweb_block_cta` and `partial:sets/image`. A view of the same name in the host's `resources/views` wins over the add-on's. The three Find-a-Doc blocks (`uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations`) are registered here, but their views stay with the clinical templates.
 
 ## Tag
 

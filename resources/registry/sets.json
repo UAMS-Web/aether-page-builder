@@ -138,15 +138,5 @@
             "group": "image_video",
             "order": 70
         }
-    },
-    "reusable_content": {
-        "fieldset": "aether-page-builder::uamsweb_set_reusable_content_basic_page",
-        "options": {
-            "display": "Reusable Content",
-            "instructions": "Add a reusable content block.",
-            "icon": "content-book-open",
-            "group": "reusable_content",
-            "order": 10
-        }
     }
 }
