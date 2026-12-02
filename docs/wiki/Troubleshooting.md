@@ -1,10 +1,11 @@
-Written against v0.1.1.
+Written against v0.2.0.
 
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
 - [The Control Panel says a component does not exist](#the-control-panel-says-a-component-does-not-exist)
 - [A block is missing from the picker](#a-block-is-missing-from-the-picker)
 - [The Sets panel of the blueprint builder is empty](#the-sets-panel-of-the-blueprint-builder-is-empty)
+- [A fieldset or view of a removed block is not found](#a-fieldset-or-view-of-a-removed-block-is-not-found)
 - [Fixed](#fixed)
 
 ## The Control Panel says a component does not exist
@@ -30,6 +31,14 @@ The page builder field's Sets panel in the blueprint builder lists nothing.
 **Cause:** this is expected. The code that registers the blocks and sets owns them, so the blueprint file holds none.
 
 **Fix:** none. Register or turn off a block as described in [Register a block from your add-on](Register-a-block-from-your-add-on.md) and [Turn off a block or set](Turn-off-a-block-or-set.md).
+
+## A fieldset or view of a removed block is not found
+
+A page or an article fails with "Fieldset not found" for a handle such as `uamsweb_set_reusable_content_basic_page`, or a block that rendered before renders nothing.
+
+**Cause:** v0.2.0 no longer ships the fieldsets and views of the logo list, news, knowledge base topics and reusable content landing page blocks, or of the `reusable_content` Bard set. Each is registered by the add-on that owns it (`aether-logo-list`, `aether-posts`, `aether-knowledge-base`, `aether-reusable-content`). A site import that still names the page builder's copy no longer resolves.
+
+**Fix:** install the owning add-on, and change the import to its namespace, for example `aether-reusable-content::uamsweb_set_reusable_content_basic_page`.
 
 ## Fixed
 
