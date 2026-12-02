@@ -30,12 +30,14 @@ updates:
     target-branch: main
     schedule:
       interval: weekly
-    # Held at `statamic/cms` 6.40: the move to 6.44 (Forms 2) changes how forms are stored and is
-    # decided with the host application, UAMS-Web/uams-statamic#1523. Remove this entry when that
-    # move is approved.
+    # Hold, not policy: `statamic/cms` stops at 6.43.x (decided 2026-12-02) until the Statamic
+    # Forms 2.0 questions are settled; 6.44 changes how forms are stored and is decided with the
+    # host application, UAMS-Web/uams-statamic#1523. Updates through 6.43.x still arrive. Remove
+    # this entry to resume updates once the maintainer lifts the hold. An ignored dependency also
+    # leaves its Dependabot group, so `composer-minor-and-patch` no longer carries `statamic/cms`.
     ignore:
       - dependency-name: "statamic/cms"
-        versions: ["6.44.x"]
+        versions: [">= 6.44.0"]
     groups:
       composer-minor-and-patch:
         update-types:
