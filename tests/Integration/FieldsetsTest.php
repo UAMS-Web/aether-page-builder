@@ -65,19 +65,19 @@ const MOVED_SHARED_FIELDS = [
     'uamsweb_common_images' => ['portrait', 'portrait_wide', 'image_1920x1080', 'image_1920x960', 'image_455x256'],
 ];
 
-it('ships the page builder fieldsets: 31 moved, article_with_sets and 3 holding the moved shared fields', function (): void {
-    // Expect the page builder, the common block, article_with_sets, 16 blocks, 13 sets and the 3 shared-field fieldsets
+it('ships the page builder fieldsets: 30 moved, article_with_sets and 3 holding the moved shared fields', function (): void {
+    // Expect the page builder, the common block, article_with_sets, 16 blocks, 12 sets and the 3 shared-field fieldsets
     $handles = fieldsetHandlesIn('resources/fieldsets');
-    expect($handles)->toHaveCount(35)
+    expect($handles)->toHaveCount(34)
         ->and($handles)->toContain('page_builder', 'uamsweb_common_block', 'article_with_sets', ...array_keys(MOVED_SHARED_FIELDS))
         ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_block_')))->toHaveCount(16)
-        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_set_')))->toHaveCount(13);
+        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_set_')))->toHaveCount(12);
 });
 
 it('ships only the 10 moved fields of the shared library, under their unchanged handles', function (): void {
-    // Expect the three same-named fieldsets to hold exactly the listed fields, and none of the other 17 stubs to exist here
+    // Expect the three same-named fieldsets to hold exactly the listed fields, and none of the other 14 stubs to exist here
     $shared = fieldsetHandlesIn('tests/fixtures/host-fieldsets');
-    expect($shared)->toHaveCount(20)
+    expect($shared)->toHaveCount(17)
         ->and(array_values(array_intersect($shared, fieldsetHandlesIn('resources/fieldsets'))))->toBe(array_keys(MOVED_SHARED_FIELDS));
 
     foreach (MOVED_SHARED_FIELDS as $handle => $fields) {
@@ -186,8 +186,8 @@ it('reads each shared field through aether-shared, with the fieldset, the field 
         }
     }
 
-    // Expect the 115 references that remain: 107 single fields and 8 whole imports
-    expect($references)->toHaveCount(115)
+    // Expect the 111 references that remain: 103 single fields and 8 whole imports
+    expect($references)->toHaveCount(111)
         ->and(array_filter($references, fn (array $r): bool => $r[1] === 'import'))->toHaveCount(8);
 
     // Expect each one to resolve to a fieldset, and each single field to a field with a type
@@ -212,7 +212,7 @@ it('reads each shared field through aether-shared, with the fieldset, the field 
 
 it('offers every registered block and set with every referenced field resolving', function (): void {
     // Create the collections the entries fields point at, which the host owns
-    foreach (['calculators', 'clinical_conditions', 'clinical_expertise', 'clinical_locations', 'clinical_resources', 'clinical_services', 'clinical_specializations', 'people', 'subject_matter', 'tables'] as $handle) {
+    foreach (['calculators', 'clinical_conditions', 'clinical_expertise', 'clinical_locations', 'clinical_resources', 'clinical_services', 'clinical_specializations', 'people', 'subject_matter'] as $handle) {
         Collection::make($handle)->save();
     }
 

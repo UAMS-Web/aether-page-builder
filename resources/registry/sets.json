@@ -59,16 +59,6 @@
             "order": 10
         }
     },
-    "table": {
-        "fieldset": "aether-page-builder::uamsweb_set_table",
-        "options": {
-            "display": "Table",
-            "instructions": "Add a data table with headers, rows and columns.",
-            "icon": "layout-grid-dots",
-            "group": "text",
-            "order": 20
-        }
-    },
     "image": {
         "fieldset": "aether-page-builder::uamsweb_set_image",
         "options": {
