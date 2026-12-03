@@ -8,7 +8,7 @@ fields:
         - required
   -
     handle: heading_query
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Include the Heading From the Form Settings?'
       default: false
@@ -17,7 +17,7 @@ fields:
         - sometimes
   -
     handle: heading_level
-    field: uamsweb_common.heading_level
+    field: aether-shared::uamsweb_common.heading_level
     config:
       localizable: false
       if:
@@ -27,7 +27,7 @@ fields:
         - sometimes
   -
     handle: description_query
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Include the Description From the Form Settings?'
       default: false

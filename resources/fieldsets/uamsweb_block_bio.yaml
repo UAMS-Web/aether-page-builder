@@ -52,7 +52,7 @@ fields:
         bio_person: 'not empty'
   -
     handle: image
-    field: uamsweb_common_images.image
+    field: aether-shared::uamsweb_common_images.image
     config:
       display: Image
       instructions: 'Optional. Displays right-aligned beside the text at roughly half the text width.'
@@ -61,7 +61,7 @@ fields:
         bio_person: empty
   -
     handle: body
-    field: uamsweb_common.article
+    field: aether-shared::uamsweb_common.article
     config:
       display: Body
       instructions: 'The bio text. This field has no inline "add media" control — use the Image field above for the portrait.'

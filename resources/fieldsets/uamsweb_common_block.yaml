@@ -8,7 +8,7 @@ fields:
       localizable: false
   -
     handle: hide_block_heading
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Hide the block heading?'
       instructions: 'The heading is necessary for page hierarchy. But it can be hidden from all but screen readers and search engines. **This is strongly discouraged in most cases**, as the visible heading provides a jumping-in point for users as they scan your page.'
@@ -21,7 +21,7 @@ fields:
       localizable: false
   -
     handle: description_bard
-    field: uamsweb_common.article
+    field: aether-shared::uamsweb_common.article
     config:
       display: 'Block Description'
       buttons:
@@ -189,7 +189,7 @@ fields:
       localizable: false
   -
     handle: background_image_query
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Use a background image?'
       default: false
@@ -198,7 +198,7 @@ fields:
       localizable: false
   -
     handle: more_query
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Include a link to something?'
       default: false

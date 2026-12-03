@@ -11,6 +11,7 @@ use Statamic\Fields\Fieldtype;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Subsection;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
+use UAMSWeb\Aether\Shared\ServiceProvider as SharedServiceProvider;
 
 /**
  * Base class for the Integration suite: boots a minimal Statamic through
@@ -24,6 +25,22 @@ abstract class TestCase extends AddonTestCase
      * @var string Class name of this add-on's service provider.
      */
     protected string $addonServiceProvider = ServiceProvider::class;
+
+    /**
+     * Register `aether-shared` beside this add-on, because the shipped fieldsets read the shared fields as
+     * `aether-shared::<fieldset>.<handle>` and Statamic serves that namespace from the package's provider.
+     *
+     * @param  Application  $app  The application being configured.
+     * @return list<class-string> The providers Statamic's test case registers, plus the shared add-on's.
+     */
+    #[\Override]
+    protected function getPackageProviders($app): array
+    {
+        /** @var list<class-string> $providers */
+        $providers = parent::getPackageProviders($app);
+
+        return [...$providers, SharedServiceProvider::class];
+    }
 
     /**
      * Give each parallel worker its own license-check cache, after Statamic's

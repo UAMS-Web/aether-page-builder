@@ -59,20 +59,20 @@ fields:
                     localizable: false
                 -
                   handle: url
-                  field: uamsweb_common_link.link_url
+                  field: aether-shared::uamsweb_common_link.link_url
                   config:
                     display: 'Link URL'
                     validate:
                       - required
                 -
                   handle: target
-                  field: uamsweb_common_link.new_window_query
+                  field: aether-shared::uamsweb_common_link.new_window_query
                   config:
                     validate:
                       - required
                 -
                   handle: link_description
-                  field: uamsweb_common_link.link_description
+                  field: aether-shared::uamsweb_common_link.link_description
                   config:
                     display: 'Link Accessibility Description'
             asset_file:
@@ -105,12 +105,12 @@ fields:
                       - required
                 -
                   handle: target
-                  field: uamsweb_common_link.new_window_query
+                  field: aether-shared::uamsweb_common_link.new_window_query
                   config:
                     validate:
                       - required
                 -
                   handle: link_description
-                  field: uamsweb_common_link.link_description
+                  field: aether-shared::uamsweb_common_link.link_description
                   config:
                     display: 'Link Accessibility Description'

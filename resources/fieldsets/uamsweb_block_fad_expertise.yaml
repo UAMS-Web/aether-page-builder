@@ -28,15 +28,15 @@ fields:
       localizable: false
   -
     handle: regions
-    field: uamsweb_common_address.regions
+    field: aether-shared::uamsweb_common_address.regions
   -
     handle: clinical_locations
-    field: uamsweb_common_fad.clinical_locations
+    field: aether-shared::uamsweb_common_fad.clinical_locations
     config:
       display: Locations
   -
     handle: expertise
-    field: uamsweb_common_fad.expertise
+    field: aether-shared::uamsweb_common_fad.expertise
     config:
       display: 'Areas of Expertise'
   -
@@ -57,7 +57,7 @@ fields:
     field: aether-page-builder::uamsweb_common_block.more_query
   -
     handle: more_heading
-    field: uamsweb_common_block_footer_link.more_heading
+    field: aether-shared::uamsweb_common_block_footer_link.more_heading
     config:
       validate:
         - required
@@ -66,7 +66,7 @@ fields:
         more_query: 'equals true'
   -
     handle: more_button_text
-    field: uamsweb_common_block_footer_link.more_button_text
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_text
     config:
       validate:
         - required
@@ -75,7 +75,7 @@ fields:
         more_query: 'equals true'
   -
     handle: more_button_url
-    field: uamsweb_common_block_footer_link.more_button_url
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_url
     config:
       validate:
         - required
@@ -84,7 +84,7 @@ fields:
         more_query: 'equals true'
   -
     handle: more_button_target
-    field: uamsweb_common_block_footer_link.more_button_target
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_target
     config:
       validate:
         - required
@@ -93,7 +93,7 @@ fields:
         more_query: 'equals true'
   -
     handle: more_button_link_description
-    field: uamsweb_common_block_footer_link.more_button_link_description
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_link_description
     config:
       if:
         more_query: 'equals true'

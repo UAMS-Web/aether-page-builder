@@ -37,19 +37,19 @@ fields:
                       - required
                 -
                   handle: button_text
-                  field: uamsweb_common_link.link_text
+                  field: aether-shared::uamsweb_common_link.link_text
                   config:
                     instructions: 'Optional. There is a 27-character limit.'
                     character_limit: 27
                 -
                   handle: button_url
-                  field: uamsweb_common_link.link_url
+                  field: aether-shared::uamsweb_common_link.link_url
                 -
                   handle: button_target
-                  field: uamsweb_common_link.new_window_query
+                  field: aether-shared::uamsweb_common_link.new_window_query
                 -
                   handle: button_link_description
-                  field: uamsweb_common_link.link_description
+                  field: aether-shared::uamsweb_common_link.link_description
                 -
                   handle: background_color
                   field: aether-page-builder::uamsweb_common_block.background_color_vivid
@@ -61,7 +61,7 @@ fields:
                       - required
                 -
                   handle: background_image
-                  field: uamsweb_common_images.image_1920x720
+                  field: aether-shared::uamsweb_common_images.image_1920x720
                   config:
                     display: 'Background Image'
                     instructions: 'Recommended image dimensions for single section: 5120x2560. Recommended image dimensions for two sections: 2560x1920. Minimum image dimensions: 1920x720. If there are two sections, the image will be automatically cropped to a 4:3 aspect ratio. If there is one section, the image will be automatically cropped to a 8:3 aspect ratio.'
@@ -70,7 +70,7 @@ fields:
                       - 'dimensions:min_width=1920,min_height=720'
                 -
                   handle: display_media_credit
-                  field: uamsweb_common.true_false
+                  field: aether-shared::uamsweb_common.true_false
                   config:
                     display: 'Display Media Credit'
                     instructions: "Overlay this section's background image's photographer/creator credit (from the asset's Creator field). Enable this only when the image's attribution or license terms require the credit to be shown — an overlay credit competes with the section's content, so it is off by default."

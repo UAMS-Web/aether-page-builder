@@ -32,7 +32,7 @@ fields:
       localizable: false
   -
     handle: heading_query
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Include the Heading From the Table Entry?'
       default: false
@@ -43,7 +43,7 @@ fields:
         create_query: 'equals collection'
   -
     handle: heading_level
-    field: uamsweb_common.heading_level
+    field: aether-shared::uamsweb_common.heading_level
     config:
       localizable: false
       validate:
@@ -54,7 +54,7 @@ fields:
         heading_query: 'equals true'
   -
     handle: description_query
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Include the Description From the Table Entry?'
       default: false
@@ -65,7 +65,7 @@ fields:
         create_query: 'equals collection'
   -
     handle: align
-    field: uamsweb_common.align_other
+    field: aether-shared::uamsweb_common.align_other
     config:
       display: 'Table Size and Alignment'
       validate:

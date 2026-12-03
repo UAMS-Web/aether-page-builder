@@ -102,7 +102,7 @@ fields:
         - required
   -
     handle: modal
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Include a modal with larger version of image?'
       replicator_preview: false
@@ -111,7 +111,7 @@ fields:
       default: true
   -
     handle: display_media_credit
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Display Media Credit'
       instructions: "Show each image's photographer/creator credit (from the asset's Creator field) beside its caption in the enlarged (modal) view. Defaults to shown; turn off to suppress the credit while keeping the caption."
@@ -127,7 +127,7 @@ fields:
       instructions: 'This could be used to link to more images.'
   -
     handle: more_heading
-    field: uamsweb_common_block_footer_link.more_heading
+    field: aether-shared::uamsweb_common_block_footer_link.more_heading
     config:
       validate:
         - required
@@ -136,7 +136,7 @@ fields:
         more_query: 'equals true'
   -
     handle: more_button_text
-    field: uamsweb_common_block_footer_link.more_button_text
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_text
     config:
       validate:
         - required
@@ -145,7 +145,7 @@ fields:
         more_query: 'equals true'
   -
     handle: more_button_url
-    field: uamsweb_common_block_footer_link.more_button_url
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_url
     config:
       validate:
         - required
@@ -154,7 +154,7 @@ fields:
         more_query: 'equals true'
   -
     handle: more_button_target
-    field: uamsweb_common_block_footer_link.more_button_target
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_target
     config:
       validate:
         - required
@@ -163,7 +163,7 @@ fields:
         more_query: 'equals true'
   -
     handle: more_button_link_description
-    field: uamsweb_common_block_footer_link.more_button_link_description
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_link_description
     config:
       if:
         more_query: 'equals true'

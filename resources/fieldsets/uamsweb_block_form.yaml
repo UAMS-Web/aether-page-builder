@@ -16,7 +16,7 @@ fields:
         - required
   -
     handle: block_description_query
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Include the Description From the Form Settings?'
       default: false

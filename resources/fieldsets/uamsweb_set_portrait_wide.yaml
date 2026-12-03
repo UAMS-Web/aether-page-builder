@@ -17,10 +17,10 @@ fields:
         - sometimes
   -
     handle: caption
-    field: uamsweb_common_images.caption
+    field: aether-shared::uamsweb_common_images.caption
   -
     handle: display_media_credit
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Display Media Credit'
       instructions: "Show the portrait's photographer/creator credit (from the asset's Creator field) beside the caption. Defaults to shown; turn off to suppress the credit while keeping the caption."

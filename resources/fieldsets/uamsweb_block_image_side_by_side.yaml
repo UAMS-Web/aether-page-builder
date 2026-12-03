@@ -124,7 +124,7 @@ fields:
               fields:
                 -
                   handle: text
-                  field: uamsweb_common_link.link_text
+                  field: aether-shared::uamsweb_common_link.link_text
                   config:
                     display: 'Link Text'
                     validate:
@@ -134,25 +134,25 @@ fields:
                     replicator_preview: true
                 -
                   handle: url
-                  field: uamsweb_common_link.link_url
+                  field: aether-shared::uamsweb_common_link.link_url
                   config:
                     display: 'Link URL'
                     validate:
                       - required
                 -
                   handle: target
-                  field: uamsweb_common_link.new_window_query
+                  field: aether-shared::uamsweb_common_link.new_window_query
                   config:
                     validate:
                       - required
                 -
                   handle: description
-                  field: uamsweb_common_link.link_description
+                  field: aether-shared::uamsweb_common_link.link_description
                   config:
                     display: 'Link Accessibility Description'
   -
     handle: include_more
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Include "and more" at the end of the Link List?'
       instructions: 'This option is only available if you have 1-5 items in the link list.'
@@ -254,7 +254,7 @@ fields:
         text_layout: 'contains_any link-list, paragraph_and_simple_list, simple_list_only, paragraph_and_button, blockquote_with_citation_and_link'
   -
     handle: button_text
-    field: uamsweb_common_link.link_text
+    field: aether-shared::uamsweb_common_link.link_text
     config:
       replicator_preview: false
       instructions: 'There is a 42-character limit.'
@@ -263,7 +263,7 @@ fields:
         text_layout: 'contains_any link-list, paragraph_and_simple_list, simple_list_only, paragraph_and_button, blockquote_with_citation_and_link'
   -
     handle: button_url
-    field: uamsweb_common_link.link_url
+    field: aether-shared::uamsweb_common_link.link_url
     config:
       replicator_preview: false
       if:
@@ -274,7 +274,7 @@ fields:
         - sometimes
   -
     handle: button_target
-    field: uamsweb_common_link.new_window_query
+    field: aether-shared::uamsweb_common_link.new_window_query
     config:
       validate:
         - required
@@ -284,7 +284,7 @@ fields:
         button_text: 'not empty'
   -
     handle: button_link_description
-    field: uamsweb_common_link.link_description
+    field: aether-shared::uamsweb_common_link.link_description
     config:
       replicator_preview: false
       if:
@@ -305,7 +305,7 @@ fields:
       instructions: 'Recommended image dimensions: 5120x2880. Minimum image dimensions: 1920x1080. The image will be automatically cropped to a 16:9 aspect ratio.'
   -
     handle: alt_text
-    field: uamsweb_common_images.image_alt_text_override
+    field: aether-shared::uamsweb_common_images.image_alt_text_override
     config:
       replicator_preview: false
   -
@@ -389,7 +389,7 @@ fields:
         - required
   -
     handle: display_media_credit
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Display Media Credit'
       instructions: "Overlay the side image's photographer/creator credit (from the asset's Creator field). Enable this only when the image's attribution or license terms require the credit to be shown — an overlay credit competes with the block's content, so it is off by default."
