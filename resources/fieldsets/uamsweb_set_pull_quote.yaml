@@ -2,10 +2,10 @@ title: 'UAMSWeb Bard Set, Pull Quote'
 fields:
   -
     handle: align
-    field: uamsweb_common.align_other
+    field: aether-shared::uamsweb_common.align_other
   -
     handle: quote
-    field: uamsweb_common.bard_simple
+    field: aether-shared::uamsweb_common.bard_simple
     config:
       display: Quote
       validate:

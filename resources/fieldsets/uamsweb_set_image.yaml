@@ -2,7 +2,7 @@ title: 'UAMSWeb Bard Set, Image'
 fields:
   -
     handle: image
-    field: uamsweb_common_images.image
+    field: aether-shared::uamsweb_common_images.image
     config:
       width: 50
       validate:
@@ -40,10 +40,10 @@ fields:
       localizable: false
   -
     handle: caption
-    field: uamsweb_common_images.caption
+    field: aether-shared::uamsweb_common_images.caption
   -
     handle: display_media_credit
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Display Media Credit'
       instructions: "Show the image's photographer/creator credit (from the asset's Creator field) beside the caption. Defaults to shown; turn off to suppress the credit while keeping the caption."
@@ -51,4 +51,4 @@ fields:
       localizable: false
   -
     handle: alt_override
-    field: uamsweb_common_images.image_alt_text_override
+    field: aether-shared::uamsweb_common_images.image_alt_text_override

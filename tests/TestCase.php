@@ -7,10 +7,12 @@ namespace UAMSWeb\Aether\PageBuilder\Tests;
 use Illuminate\Foundation\Application;
 use ReflectionClass;
 use RuntimeException;
+use Statamic\Facades\Fieldset;
 use Statamic\Fields\Fieldtype;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Subsection;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
+use UAMSWeb\Aether\Shared\ServiceProvider as SharedServiceProvider;
 
 /**
  * Base class for the Integration suite: boots a minimal Statamic through
@@ -56,17 +58,25 @@ abstract class TestCase extends AddonTestCase
     }
 
     /**
-     * Register the fieldtypes of the add-ons this one requires, after Statamic has booted.
+     * Register the fieldtypes and the fieldset namespace of the add-ons this one requires, after Statamic has booted.
      *
      * The shipped fieldsets use fieldtypes such as `subsection` that `aether-fieldtypes`
-     * provides. A host registers them through Statamic's add-on discovery, which Testbench
-     * does not extend to the dependencies of the package under test, so they are registered
-     * here from the dependency's own `Fieldtypes` folder.
+     * provides, and read the shared fields as `aether-shared::<fieldset>.<handle>`. A host
+     * registers both through Statamic's add-on discovery, which Testbench does not extend to
+     * the dependencies of the package under test, so they are registered here from each
+     * dependency's own folders.
      */
     #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Serve the `aether-shared` fieldsets under their namespace, from the installed package
+        $shared = dirname((string) new ReflectionClass(SharedServiceProvider::class)->getFileName(), 2);
+        Fieldset::addNamespace('aether-shared', "{$shared}/resources/fieldsets");
+
+        // Serve the `aether-geography` fieldset the shared video segment reads, from a stub, because that add-on is not a dependency
+        Fieldset::addNamespace('aether-geography', __DIR__.'/fixtures/geography-fieldsets');
 
         // Register each concrete fieldtype class the dependency ships
         $folder = dirname((string) new ReflectionClass(Subsection::class)->getFileName());

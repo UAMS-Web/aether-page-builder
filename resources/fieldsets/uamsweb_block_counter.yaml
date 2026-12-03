@@ -124,7 +124,7 @@ fields:
                       - sometimes
                 -
                   handle: start_inherit
-                  field: uamsweb_common.true_false
+                  field: aether-shared::uamsweb_common.true_false
                   config:
                     default: true
                     display: 'Inherit date and time?'

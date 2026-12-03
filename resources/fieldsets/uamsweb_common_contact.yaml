@@ -9,14 +9,14 @@ fields:
       fields:
         -
           handle: type
-          field: uamsweb_common_contact.sms_phone_type
+          field: aether-shared::uamsweb_common_contact.sms_phone_type
           config:
             validate:
               - required
               - sometimes
         -
           handle: phone
-          field: uamsweb_common_contact.phone
+          field: aether-shared::uamsweb_common_contact.phone
           config:
             if:
               type: 'equals phone'
@@ -25,7 +25,7 @@ fields:
               - sometimes
         -
           handle: sms_short_code
-          field: uamsweb_common_contact.sms_short_code
+          field: aether-shared::uamsweb_common_contact.sms_short_code
           config:
             if:
               type: 'equals sms_short_code'

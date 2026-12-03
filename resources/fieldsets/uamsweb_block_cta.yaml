@@ -67,7 +67,7 @@ fields:
       localizable: false
   -
     handle: button_text
-    field: uamsweb_common_link.link_text
+    field: aether-shared::uamsweb_common_link.link_text
     config:
       validate:
         - required
@@ -76,7 +76,7 @@ fields:
         action_type: 'equals url'
   -
     handle: button_url
-    field: uamsweb_common_link.link_url
+    field: aether-shared::uamsweb_common_link.link_url
     config:
       replicator_preview: false
       validate:
@@ -86,7 +86,7 @@ fields:
         action_type: 'equals url'
   -
     handle: button_target
-    field: uamsweb_common_link.new_window_query
+    field: aether-shared::uamsweb_common_link.new_window_query
     config:
       validate:
         - required
@@ -95,7 +95,7 @@ fields:
         action_type: 'equals url'
   -
     handle: button_link_description
-    field: uamsweb_common_link.link_description
+    field: aether-shared::uamsweb_common_link.link_description
     config:
       replicator_preview: false
       if:
@@ -124,7 +124,7 @@ fields:
       localizable: false
   -
     handle: phone
-    field: uamsweb_common_contact.phone
+    field: aether-shared::uamsweb_common_contact.phone
     config:
       validate:
         - required
@@ -199,7 +199,7 @@ fields:
       localizable: false
   -
     handle: email_address
-    field: uamsweb_common_contact.email_address
+    field: aether-shared::uamsweb_common_contact.email_address
     config:
       validate:
         - required
@@ -290,7 +290,7 @@ fields:
       replicator_preview: false
   -
     handle: display_media_credit
-    field: uamsweb_common.true_false
+    field: aether-shared::uamsweb_common.true_false
     config:
       display: 'Display Media Credit'
       instructions: "Overlay the background image's photographer/creator credit (from the asset's Creator field). Enable this only when the image's attribution or license terms require the credit to be shown — an overlay credit competes with the block's content, so it is off by default."

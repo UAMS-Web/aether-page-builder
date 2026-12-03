@@ -72,13 +72,13 @@ fields:
                       - 'dimensions:min_width=455,min_height=256'
                 -
                   handle: alt_override
-                  field: uamsweb_common_images.image_alt_text_override
+                  field: aether-shared::uamsweb_common_images.image_alt_text_override
                 -
                   handle: button_text
-                  field: uamsweb_common_link.link_text
+                  field: aether-shared::uamsweb_common_link.link_text
                 -
                   handle: button_url
-                  field: uamsweb_common_link.link_url
+                  field: aether-shared::uamsweb_common_link.link_url
                   config:
                     validate:
                       - required
@@ -87,7 +87,7 @@ fields:
                       button_text: 'not empty'
                 -
                   handle: button_target
-                  field: uamsweb_common_link.new_window_query
+                  field: aether-shared::uamsweb_common_link.new_window_query
                   config:
                     if:
                       button_text: 'not empty'
@@ -96,7 +96,7 @@ fields:
                       - sometimes
                 -
                   handle: button_link_description
-                  field: uamsweb_common_link.link_description
+                  field: aether-shared::uamsweb_common_link.link_description
                   config:
                     if:
                       button_text: 'not empty'
@@ -108,7 +108,7 @@ fields:
         - required
   -
     handle: more_heading
-    field: uamsweb_common_block_footer_link.more_heading
+    field: aether-shared::uamsweb_common_block_footer_link.more_heading
     config:
       validate:
         - required
@@ -117,7 +117,7 @@ fields:
         more_query: 'equals true'
   -
     handle: more_button_text
-    field: uamsweb_common_block_footer_link.more_button_text
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_text
     config:
       validate:
         - required
@@ -126,7 +126,7 @@ fields:
         more_query: 'equals true'
   -
     handle: more_button_url
-    field: uamsweb_common_block_footer_link.more_button_url
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_url
     config:
       validate:
         - required
@@ -135,7 +135,7 @@ fields:
         more_query: 'equals true'
   -
     handle: more_button_target
-    field: uamsweb_common_block_footer_link.more_button_target
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_target
     config:
       validate:
         - required
@@ -144,7 +144,7 @@ fields:
         more_query: 'equals true'
   -
     handle: more_button_link_description
-    field: uamsweb_common_block_footer_link.more_button_link_description
+    field: aether-shared::uamsweb_common_block_footer_link.more_button_link_description
     config:
       if:
         more_query: 'equals true'

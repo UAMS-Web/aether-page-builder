@@ -75,9 +75,9 @@ it('ships the page builder fieldsets: 34 moved, article_with_sets and 3 holding 
 });
 
 it('ships only the 10 moved fields of the shared library, under their unchanged handles', function (): void {
-    // Expect the three same-named fieldsets to hold exactly the listed fields, and none of the other 19 to exist
+    // Expect the three same-named fieldsets to hold exactly the listed fields, and none of the other 20 stubs to exist here
     $shared = fieldsetHandlesIn('tests/fixtures/host-fieldsets');
-    expect($shared)->toHaveCount(22)
+    expect($shared)->toHaveCount(23)
         ->and(array_values(array_intersect($shared, fieldsetHandlesIn('resources/fieldsets'))))->toBe(array_keys(MOVED_SHARED_FIELDS));
 
     foreach (MOVED_SHARED_FIELDS as $handle => $fields) {
@@ -129,14 +129,98 @@ it('references each moved fieldset and each moved shared field by its namespaced
     expect($unprefixed)->toBe([]);
 });
 
+/**
+ * The 18 shared fieldsets that `aether-shared` serves, which the add-on reads with the `aether-shared::` namespace.
+ *
+ * @var list<string>
+ */
+const SHARED_FIELDSETS = [
+    'uamsweb_common', 'uamsweb_common_address', 'uamsweb_common_block_footer_link', 'uamsweb_common_contact',
+    'uamsweb_common_fad', 'uamsweb_common_fad_hours', 'uamsweb_common_images', 'uamsweb_common_link',
+    'uamsweb_common_map', 'uamsweb_common_video', 'uamsweb_post_creator', 'uamsweb_post_creator_roles_all',
+    'uamsweb_post_creator_roles_video', 'uamsweb_post_creator_video', 'uamsweb_post_settings',
+    'uamsweb_post_video_segment', 'uamsweb_video_caption', 'uamsweb_audio_segment_local_file',
+];
+
+/**
+ * The expression that finds a reference to a shared fieldset with no namespace.
+ */
+function unprefixedSharedReference(): string
+{
+    return '/^\s*(?:-\s+)?(?:field|import):\s*[\'"]?('.implode('|', SHARED_FIELDSETS).')(?:\.[A-Za-z0-9_]+)?[\'"]?\s*$/m';
+}
+
+it('finds an unprefixed shared reference and not a namespaced one', function (): void {
+    // Expect the expression to match the shapes it must find, and to pass over the namespaced form
+    $pattern = unprefixedSharedReference();
+    expect(preg_match($pattern, "    field: uamsweb_common.true_false\n"))->toBe(1)
+        ->and(preg_match($pattern, "    import: uamsweb_video_caption\n"))->toBe(1)
+        ->and(preg_match($pattern, "    field: aether-shared::uamsweb_common.true_false\n"))->toBe(0)
+        ->and(preg_match($pattern, "    field: aether-page-builder::uamsweb_common.form\n"))->toBe(0);
+});
+
+it('leaves only the two Find-a-Doc references to a shared fieldset with no namespace', function (): void {
+    // Collect the references the shipped fieldsets make to a shared fieldset without the namespace
+    $found = [];
+    foreach (glob(__DIR__.'/../../resources/fieldsets/*.yaml') ?: [] as $file) {
+        $text = (string) file_get_contents($file);
+        preg_match_all(unprefixedSharedReference(), $text, $matches, PREG_SET_ORDER);
+        foreach ($matches as $match) {
+            $found[] = basename($file).': '.trim($match[0]);
+        }
+    }
+    sort($found);
+
+    // Expect the two fields `aether-clinical` will own, which UAMS-Web/aether-page-builder#51 resolves
+    expect($found)->toBe([
+        'uamsweb_block_fad_clinical_resources.yaml: field: uamsweb_common_fad.providers',
+        'uamsweb_block_fad_locations.yaml: field: uamsweb_common_fad.location_types',
+    ]);
+});
+
+it('reads each shared field through aether-shared, with the fieldset, the field and its type resolving', function (): void {
+    // Collect every namespaced reference the shipped fieldsets make
+    $references = [];
+    foreach (glob(__DIR__.'/../../resources/fieldsets/*.yaml') ?: [] as $file) {
+        $text = (string) file_get_contents($file);
+        preg_match_all('/^\s*(?:-\s+)?(field|import):\s*aether-shared::([A-Za-z0-9_]+)(?:\.([A-Za-z0-9_]+))?\s*$/m', $text, $matches, PREG_SET_ORDER);
+        foreach ($matches as $match) {
+            $references[] = [basename($file), $match[1], $match[2], $match[3] ?? ''];
+        }
+    }
+
+    // Expect the 141 references the move changed: 133 single fields and 8 whole imports
+    expect($references)->toHaveCount(141)
+        ->and(array_filter($references, fn (array $r): bool => $r[1] === 'import'))->toHaveCount(8);
+
+    // Expect each one to resolve to a fieldset, and each single field to a field with a type
+    foreach ($references as [$file, $kind, $handle, $field]) {
+        $fieldset = Fieldset::find("aether-shared::{$handle}");
+        if ($fieldset === null) {
+            throw new RuntimeException("{$file} reads 'aether-shared::{$handle}', which does not resolve.");
+        }
+
+        $fields = $fieldset->fields()->all();
+        expect($fields)->not->toBeEmpty();
+        if ($kind === 'field') {
+            $resolved = $fields->get($field);
+            if (! $resolved instanceof Field) {
+                throw new RuntimeException("{$file} reads {$handle}.{$field}, which the fieldset does not hold.");
+            }
+
+            expect($resolved->type())->toBeString()->not->toBeEmpty();
+        }
+    }
+});
+
 it('offers every registered block and set with every referenced field resolving', function (): void {
     // Create the collections the entries fields point at, which the host owns
-    foreach (['calculators', 'people', 'tables'] as $handle) {
+    foreach (['calculators', 'clinical_conditions', 'clinical_expertise', 'clinical_locations', 'clinical_resources', 'clinical_services', 'clinical_specializations', 'people', 'subject_matter', 'tables'] as $handle) {
         Collection::make($handle)->save();
     }
 
     // Create the asset containers the assets fields point at, which the host owns
-    foreach (['files', 'images', 'portraits', 'portraits_wide'] as $handle) {
+    foreach (['audio', 'captions', 'files', 'images', 'logos', 'portraits', 'portraits_wide'] as $handle) {
         /** @var Statamic\Assets\AssetContainer $container */
         $container = AssetContainer::make($handle);
         $container->disk('local');
