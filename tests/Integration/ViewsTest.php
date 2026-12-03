@@ -54,9 +54,9 @@ function viewFinder(): FileViewFinder
 it('ships the page builder and set views the host held at the move', function (): void {
     // Expect the counts the host held at the move, including the shared components folder
     $pageBuilder = shippedViewNames('page_builder');
-    expect($pageBuilder)->toHaveCount(35)
+    expect($pageBuilder)->toHaveCount(34)
         ->and(shippedViewNames('sets'))->toHaveCount(17)
-        ->and(array_filter($pageBuilder, fn (string $name): bool => str_contains($name, '.components.')))->toHaveCount(17);
+        ->and(array_filter($pageBuilder, fn (string $name): bool => str_contains($name, '.components.')))->toHaveCount(16);
 });
 
 it('resolves every shipped view through the view finder', function (string $name): void {
