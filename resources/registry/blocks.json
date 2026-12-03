@@ -166,35 +166,5 @@
             "group": "text",
             "order": 50
         }
-    },
-    "uamsweb_block_fad_expertise": {
-        "fieldset": "aether-page-builder::uamsweb_block_fad_expertise",
-        "options": {
-            "display": "Areas of Expertise",
-            "instructions": "Filtered list of areas of expertise",
-            "icon": "favorite-award",
-            "group": "uams_health",
-            "order": 10
-        }
-    },
-    "uamsweb_block_fad_clinical_resources": {
-        "fieldset": "aether-page-builder::uamsweb_block_fad_clinical_resources",
-        "options": {
-            "display": "Clinical Resources",
-            "instructions": "Filtered list of clinical resources",
-            "icon": "media-webcam-video",
-            "group": "uams_health",
-            "order": 20
-        }
-    },
-    "uamsweb_block_fad_locations": {
-        "fieldset": "aether-page-builder::uamsweb_block_fad_locations",
-        "options": {
-            "display": "Locations",
-            "instructions": "Filtered list of locations",
-            "icon": "home-house",
-            "group": "uams_health",
-            "order": 30
-        }
     }
 }

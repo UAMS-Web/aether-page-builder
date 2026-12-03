@@ -73,7 +73,7 @@ beforeEach(function (): void {
 it('registers the shipped blocks and sets on the application registry at boot', function (): void {
     // Expect the add-on's own provider to have filled the shared registry
     $registry = app(BlockRegistry::class);
-    expect($registry->handles(BlockRegistry::BLOCK))->toHaveCount(20)
+    expect($registry->handles(BlockRegistry::BLOCK))->toHaveCount(17)
         ->and($registry->handles(BlockRegistry::SET))->toHaveCount(14);
 });
 
@@ -94,7 +94,6 @@ it('registers the blocks in the order the replicator listed them', function (): 
             'uamsweb_block_call_out', 'uamsweb_block_content', 'uamsweb_block_bio', 'uamsweb_block_counter',
             'uamsweb_block_table_of_contents',
         ],
-        'uams_health' => ['uamsweb_block_fad_expertise', 'uamsweb_block_fad_clinical_resources', 'uamsweb_block_fad_locations'],
     ]);
 });
 
@@ -111,13 +110,13 @@ it('registers the sets in the order the Bard field listed them', function (): vo
     ]);
 });
 
-it('leaves the people block and set to the add-on that owns them', function (): void {
+it('leaves the people and Find-a-Doc blocks and the people set to the add-ons that own them', function (): void {
     // Register on a fresh registry
     $registry = new BlockRegistry;
     DefaultRegistrations::register($registry);
 
-    // Expect neither the people block nor the people set
-    expect($registry->handles(BlockRegistry::BLOCK))->not->toContain('uamsweb_block_people', 'uamsweb_block_fad_providers')
+    // Expect neither the people block, the four Find-a-Doc blocks nor the people set
+    expect($registry->handles(BlockRegistry::BLOCK))->not->toContain('uamsweb_block_people', 'uamsweb_block_fad_providers', 'uamsweb_block_fad_expertise', 'uamsweb_block_fad_clinical_resources', 'uamsweb_block_fad_locations')
         ->and($registry->handles(BlockRegistry::SET))->not->toContain('people');
 });
 

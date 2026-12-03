@@ -64,7 +64,7 @@ it('resolves every shipped view through the view finder', function (string $name
     expect(View::exists($name))->toBeTrue();
 })->with(fn (): array => [...shippedViewNames('page_builder'), ...shippedViewNames('sets')]);
 
-it('has a view for every registered block and set except the three the clinical add-on renders', function (): void {
+it('has a view for every registered block and set', function (): void {
     // Compare each registered handle with the shipped views
     $registry = app(BlockRegistry::class);
     $missing = [];
@@ -80,8 +80,8 @@ it('has a view for every registered block and set except the three the clinical 
         }
     }
 
-    // Expect only the three Find-a-Doc blocks, whose views stay with the clinical templates
-    expect($missing)->toBe(['uamsweb_block_fad_expertise', 'uamsweb_block_fad_clinical_resources', 'uamsweb_block_fad_locations']);
+    // Expect none, because the three Find-a-Doc blocks are registered by the clinical add-on
+    expect($missing)->toBe([]);
 });
 
 it('looks in the add-on views last, so a host view of the same name wins', function (): void {
