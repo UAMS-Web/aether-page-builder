@@ -136,7 +136,7 @@ it('offers every registered block and set with every referenced field resolving'
     }
 
     // Create the asset containers the assets fields point at, which the host owns
-    foreach (['files', 'images'] as $handle) {
+    foreach (['files', 'images', 'portraits', 'portraits_wide'] as $handle) {
         /** @var Statamic\Assets\AssetContainer $container */
         $container = AssetContainer::make($handle);
         $container->disk('local');
