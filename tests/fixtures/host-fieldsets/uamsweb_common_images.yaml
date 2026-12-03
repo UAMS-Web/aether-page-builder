@@ -18,19 +18,7 @@ fields:
 - handle: image
   field:
     type: text
-- handle: portrait
-  field:
-    type: text
-- handle: portrait_wide
-  field:
-    type: text
-- handle: image_1920x1080
-  field:
-    type: text
 - handle: image_1920x720
-  field:
-    type: text
-- handle: image_1920x960
   field:
     type: text
 - handle: image_1227x1635
@@ -49,9 +37,6 @@ fields:
   field:
     type: text
 - handle: image_992x806
-  field:
-    type: text
-- handle: image_455x256
   field:
     type: text
 - handle: image_1200x1600

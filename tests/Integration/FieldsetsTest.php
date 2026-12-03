@@ -33,25 +33,63 @@ function fieldsetHandlesIn(string $directory): array
     return $handles;
 }
 
+/**
+ * The handles of the fields a fieldset holds, failing loudly when the fieldset does not resolve.
+ *
+ * @param  string  $handle  The fieldset handle, namespaced for an add-on fieldset.
+ * @return list<string> The field handles, in the fieldset's order.
+ */
+function fieldHandlesOf(string $handle): array
+{
+    $fieldset = Fieldset::find($handle);
+    if ($fieldset === null) {
+        throw new RuntimeException("The fieldset '{$handle}' does not resolve.");
+    }
+
+    return array_values($fieldset->fields()->all()->keys()->all());
+}
+
 beforeEach(function (): void {
     // Serve the shared fieldsets from the stub copies, as the host application serves its own
     Fieldset::setDirectory(__DIR__.'/../fixtures/host-fieldsets');
 });
 
-it('ships the page builder fieldsets: 34 moved plus article_with_sets', function (): void {
-    // Expect the page builder, the common block, article_with_sets, 19 blocks and 13 sets
+/**
+ * The 10 fields only page builder content uses, by the shared fieldset the host served them from.
+ *
+ * @var array<string, list<string>>
+ */
+const MOVED_SHARED_FIELDS = [
+    'uamsweb_common' => ['align_image', 'form', 'files', 'import_wordpress_notes'],
+    'uamsweb_common_contact' => ['sms_phone_type_group_required'],
+    'uamsweb_common_images' => ['portrait', 'portrait_wide', 'image_1920x1080', 'image_1920x960', 'image_455x256'],
+];
+
+it('ships the page builder fieldsets: 34 moved, article_with_sets and 3 holding the moved shared fields', function (): void {
+    // Expect the page builder, the common block, article_with_sets, 19 blocks, 13 sets and the 3 shared-field fieldsets
     $handles = fieldsetHandlesIn('resources/fieldsets');
-    expect($handles)->toHaveCount(35)
-        ->and($handles)->toContain('page_builder', 'uamsweb_common_block', 'article_with_sets')
+    expect($handles)->toHaveCount(38)
+        ->and($handles)->toContain('page_builder', 'uamsweb_common_block', 'article_with_sets', ...array_keys(MOVED_SHARED_FIELDS))
         ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_block_')))->toHaveCount(19)
         ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_set_')))->toHaveCount(13);
 });
 
-it('does not ship any of the 22 shared fieldsets', function (): void {
-    // Expect the add-on to hold none of the host's shared library
+it('ships only the 10 moved fields of the shared library, under their unchanged handles', function (): void {
+    // Expect the three same-named fieldsets to hold exactly the listed fields, and none of the other 19 to exist
     $shared = fieldsetHandlesIn('tests/fixtures/host-fieldsets');
     expect($shared)->toHaveCount(22)
-        ->and(array_intersect($shared, fieldsetHandlesIn('resources/fieldsets')))->toBe([]);
+        ->and(array_values(array_intersect($shared, fieldsetHandlesIn('resources/fieldsets'))))->toBe(array_keys(MOVED_SHARED_FIELDS));
+
+    foreach (MOVED_SHARED_FIELDS as $handle => $fields) {
+        expect(fieldHandlesOf("aether-page-builder::{$handle}"))->toBe($fields);
+    }
+});
+
+it('no longer finds the 10 moved fields in the host copies of the shared fieldsets', function (): void {
+    // Expect the host stubs to be as the host is after the fields are deleted, so every reference resolves through the add-on
+    foreach (MOVED_SHARED_FIELDS as $handle => $fields) {
+        expect(array_intersect($fields, fieldHandlesOf($handle)))->toBe([]);
+    }
 });
 
 it('resolves every shipped fieldset with every field and import', function (string $handle): void {
@@ -69,16 +107,20 @@ it('resolves every shipped fieldset with every field and import', function (stri
     }
 })->with(fn (): array => fieldsetHandlesIn('resources/fieldsets'));
 
-it('references each moved fieldset by its namespaced handle', function (): void {
-    // Collect every import and field reference that names a shipped fieldset without the namespace
-    $moved = fieldsetHandlesIn('resources/fieldsets');
+it('references each moved fieldset and each moved shared field by its namespaced handle', function (): void {
+    // Collect every import and field reference that would resolve to a host copy of something this add-on ships
+    $moved = array_diff(fieldsetHandlesIn('resources/fieldsets'), array_keys(MOVED_SHARED_FIELDS));
     $unprefixed = [];
-    foreach ($moved as $handle) {
+    foreach (fieldsetHandlesIn('resources/fieldsets') as $handle) {
         $text = (string) file_get_contents(__DIR__."/../../resources/fieldsets/{$handle}.yaml");
-        preg_match_all('/^\s*(?:-\s+)?(?:import|field):\s*["\']?([A-Za-z0-9_]+)(?:\.[A-Za-z0-9_]+)?["\']?\s*$/m', $text, $matches);
-        foreach ($matches[1] as $target) {
-            if (in_array($target, $moved, true)) {
-                $unprefixed[] = "{$handle} -> {$target}";
+        preg_match_all('/^\s*(?:-\s+)?(?:import|field):\s*["\']?([A-Za-z0-9_]+)(?:\.([A-Za-z0-9_]+))?["\']?\s*$/m', $text, $matches, PREG_SET_ORDER);
+        foreach ($matches as $match) {
+            $target = $match[1];
+            $field = $match[2] ?? null;
+            $isMovedFieldset = in_array($target, $moved, true);
+            $isMovedField = $field !== null && in_array($field, MOVED_SHARED_FIELDS[$target] ?? [], true);
+            if ($isMovedFieldset || $isMovedField) {
+                $unprefixed[] = "{$handle} -> {$target}".($field === null ? '' : ".{$field}");
             }
         }
     }
@@ -94,7 +136,7 @@ it('offers every registered block and set with every referenced field resolving'
     }
 
     // Create the asset containers the assets fields point at, which the host owns
-    foreach (['files', 'images'] as $handle) {
+    foreach (['files', 'images', 'portraits', 'portraits_wide'] as $handle) {
         /** @var Statamic\Assets\AssetContainer $container */
         $container = AssetContainer::make($handle);
         $container->disk('local');

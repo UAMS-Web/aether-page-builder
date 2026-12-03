@@ -1,0 +1,40 @@
+title: 'UAMSWeb Common Reusable Fields'
+fields:
+  -
+    handle: align_image
+    field:
+      type: button_group
+      display: 'Size and Alignment'
+      options:
+        aligncenter: Center
+        alignleft: Left
+        alignright: Right
+        alignwide: Wide
+      default: aligncenter
+      localizable: false
+      validate:
+        - required
+        - sometimes
+  -
+    handle: form
+    field:
+      max_items: 1
+      type: form
+      display: Form
+      localizable: false
+  -
+    handle: files
+    field:
+      container: files
+      type: assets
+      display: Files
+      localizable: false
+  -
+    handle: import_wordpress_notes
+    field:
+      type: text
+      display: 'Import Notes'
+      instructions: 'Notes from WordPress import (e.g., original Formidable Forms ID).'
+      localizable: false
+      visibility: hidden
+      duplicate: false

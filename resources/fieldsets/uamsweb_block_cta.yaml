@@ -169,7 +169,7 @@ fields:
       localizable: false
   -
     handle: sms_phone_type_group
-    field: uamsweb_common_contact.sms_phone_type_group_required
+    field: aether-page-builder::uamsweb_common_contact.sms_phone_type_group_required
     config:
       validate:
         - required
@@ -277,7 +277,7 @@ fields:
         - required
   -
     handle: background_image
-    field: uamsweb_common_images.image_1920x960
+    field: aether-page-builder::uamsweb_common_images.image_1920x960
     config:
       display: 'Background Image'
       instructions: 'Recommended image dimensions: 5120x2560. Minimum image dimensions: 1920x960. The image will be automatically cropped to a 2:1 aspect ratio.'

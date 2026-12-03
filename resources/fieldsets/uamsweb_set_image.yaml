@@ -9,7 +9,7 @@ fields:
         - required
   -
     handle: align
-    field: uamsweb_common.align_image
+    field: aether-page-builder::uamsweb_common.align_image
     config:
       width: 50
       validate:

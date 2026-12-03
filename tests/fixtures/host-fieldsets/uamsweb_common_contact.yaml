@@ -27,9 +27,6 @@ fields:
 - handle: sms_phone_type_group
   field:
     type: text
-- handle: sms_phone_type_group_required
-  field:
-    type: text
 - handle: email_address
   field:
     type: text

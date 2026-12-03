@@ -2,7 +2,7 @@ title: 'UAMSWeb Bard Set, Form'
 fields:
   -
     handle: form
-    field: uamsweb_common.form
+    field: aether-page-builder::uamsweb_common.form
     config:
       validate:
         - required
@@ -36,7 +36,7 @@ fields:
         - sometimes
   -
     handle: import_wordpress_notes
-    field: uamsweb_common.import_wordpress_notes
+    field: aether-page-builder::uamsweb_common.import_wordpress_notes
     config:
       instructions: 'Notes from WordPress import (e.g., original Formidable Forms ID).'
       localizable: false

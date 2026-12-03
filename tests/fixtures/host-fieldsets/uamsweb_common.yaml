@@ -57,25 +57,13 @@ fields:
 - handle: day
   field:
     type: text
-- handle: align_image
-  field:
-    type: text
 - handle: align_other
   field:
     type: text
 - handle: utility_colors
   field:
     type: text
-- handle: form
-  field:
-    type: text
-- handle: files
-  field:
-    type: text
 - handle: date_field
-  field:
-    type: text
-- handle: import_wordpress_notes
   field:
     type: text
 - handle: is_password_hashed
