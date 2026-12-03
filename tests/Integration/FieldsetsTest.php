@@ -65,19 +65,19 @@ const MOVED_SHARED_FIELDS = [
     'uamsweb_common_images' => ['portrait', 'portrait_wide', 'image_1920x1080', 'image_1920x960', 'image_455x256'],
 ];
 
-it('ships the page builder fieldsets: 34 moved, article_with_sets and 3 holding the moved shared fields', function (): void {
-    // Expect the page builder, the common block, article_with_sets, 19 blocks, 13 sets and the 3 shared-field fieldsets
+it('ships the page builder fieldsets: 31 moved, article_with_sets and 3 holding the moved shared fields', function (): void {
+    // Expect the page builder, the common block, article_with_sets, 16 blocks, 13 sets and the 3 shared-field fieldsets
     $handles = fieldsetHandlesIn('resources/fieldsets');
-    expect($handles)->toHaveCount(38)
+    expect($handles)->toHaveCount(35)
         ->and($handles)->toContain('page_builder', 'uamsweb_common_block', 'article_with_sets', ...array_keys(MOVED_SHARED_FIELDS))
-        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_block_')))->toHaveCount(19)
+        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_block_')))->toHaveCount(16)
         ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_set_')))->toHaveCount(13);
 });
 
 it('ships only the 10 moved fields of the shared library, under their unchanged handles', function (): void {
-    // Expect the three same-named fieldsets to hold exactly the listed fields, and none of the other 20 stubs to exist here
+    // Expect the three same-named fieldsets to hold exactly the listed fields, and none of the other 17 stubs to exist here
     $shared = fieldsetHandlesIn('tests/fixtures/host-fieldsets');
-    expect($shared)->toHaveCount(23)
+    expect($shared)->toHaveCount(20)
         ->and(array_values(array_intersect($shared, fieldsetHandlesIn('resources/fieldsets'))))->toBe(array_keys(MOVED_SHARED_FIELDS));
 
     foreach (MOVED_SHARED_FIELDS as $handle => $fields) {
@@ -130,7 +130,7 @@ it('references each moved fieldset and each moved shared field by its namespaced
 });
 
 /**
- * The 18 shared fieldsets that `aether-shared` serves, which the add-on reads with the `aether-shared::` namespace.
+ * The shared fieldsets that `aether-shared` serves, which the add-on reads with the `aether-shared::` namespace.
  *
  * @var list<string>
  */
@@ -159,7 +159,7 @@ it('finds an unprefixed shared reference and not a namespaced one', function ():
         ->and(preg_match($pattern, "    field: aether-page-builder::uamsweb_common.form\n"))->toBe(0);
 });
 
-it('leaves only the two Find-a-Doc references to a shared fieldset with no namespace', function (): void {
+it('leaves no reference to a shared fieldset with no namespace', function (): void {
     // Collect the references the shipped fieldsets make to a shared fieldset without the namespace
     $found = [];
     foreach (glob(__DIR__.'/../../resources/fieldsets/*.yaml') ?: [] as $file) {
@@ -171,11 +171,8 @@ it('leaves only the two Find-a-Doc references to a shared fieldset with no names
     }
     sort($found);
 
-    // Expect the two fields `aether-clinical` will own, which UAMS-Web/aether-page-builder#51 resolves
-    expect($found)->toBe([
-        'uamsweb_block_fad_clinical_resources.yaml: field: uamsweb_common_fad.providers',
-        'uamsweb_block_fad_locations.yaml: field: uamsweb_common_fad.location_types',
-    ]);
+    // Expect none, because the only two were in the Find-a-Doc fieldsets that `aether-clinical` now serves
+    expect($found)->toBe([]);
 });
 
 it('reads each shared field through aether-shared, with the fieldset, the field and its type resolving', function (): void {
@@ -189,8 +186,8 @@ it('reads each shared field through aether-shared, with the fieldset, the field 
         }
     }
 
-    // Expect the 141 references the move changed: 133 single fields and 8 whole imports
-    expect($references)->toHaveCount(141)
+    // Expect the 115 references that remain: 107 single fields and 8 whole imports
+    expect($references)->toHaveCount(115)
         ->and(array_filter($references, fn (array $r): bool => $r[1] === 'import'))->toHaveCount(8);
 
     // Expect each one to resolve to a fieldset, and each single field to a field with a type
