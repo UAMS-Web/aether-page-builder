@@ -19,7 +19,7 @@
 
 	{{# Only render if all required fields (and conditionals) have values #}}
 
-		{{ $block_valid = block_heading && body && action_type && layout && size && background_color && background_image_query }}
+		{{ $block_valid = block_heading && body && action_type && layout && size && background_color }}
 		{{ if $block_valid && action_type == 'url' }}
 			{{ $block_valid = button_text && button_url }}
 		{{ /if }}
