@@ -75,9 +75,9 @@ it('ships the page builder fieldsets: 34 moved, article_with_sets and 3 holding 
 });
 
 it('ships only the 10 moved fields of the shared library, under their unchanged handles', function (): void {
-    // Expect the three same-named fieldsets to hold exactly the listed fields, and none of the other 19 to exist
+    // Expect the three same-named fieldsets to hold exactly the listed fields, and none of the other 20 stubs to exist here
     $shared = fieldsetHandlesIn('tests/fixtures/host-fieldsets');
-    expect($shared)->toHaveCount(22)
+    expect($shared)->toHaveCount(23)
         ->and(array_values(array_intersect($shared, fieldsetHandlesIn('resources/fieldsets'))))->toBe(array_keys(MOVED_SHARED_FIELDS));
 
     foreach (MOVED_SHARED_FIELDS as $handle => $fields) {
