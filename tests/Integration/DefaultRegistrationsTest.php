@@ -74,7 +74,7 @@ it('registers the shipped blocks and sets on the application registry at boot', 
     // Expect the add-on's own provider to have filled the shared registry
     $registry = app(BlockRegistry::class);
     expect($registry->handles(BlockRegistry::BLOCK))->toHaveCount(17)
-        ->and($registry->handles(BlockRegistry::SET))->toHaveCount(14);
+        ->and($registry->handles(BlockRegistry::SET))->toHaveCount(13);
 });
 
 it('registers the blocks in the order the replicator listed them', function (): void {
@@ -105,7 +105,7 @@ it('registers the sets in the order the Bard field listed them', function (): vo
     // Expect each group to list its sets as the article_with_sets field did, by handle
     expect(groupedHandles($registry, BlockRegistry::SET))->toBe([
         'interactive' => ['audio', 'calculator', 'file', 'form', 'map'],
-        'text' => ['pull_quote', 'table'],
+        'text' => ['pull_quote'],
         'image_video' => ['image', 'portrait', 'portrait_wide', 'gallery', 'youtube', 'vimeo', 'box'],
     ]);
 });

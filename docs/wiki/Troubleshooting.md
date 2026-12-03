@@ -40,6 +40,8 @@ A page or an article fails with "Fieldset not found" for a handle such as `uamsw
 
 v0.4.0 also stops shipping the three Find-a-Doc blocks (`uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations`), which `aether-clinical` v0.4.0 or later registers. A host that does not install it loses those blocks from the picker.
 
+The release after v0.4.1 also stops shipping the `table` Bard set, which `aether-tables` v0.4.0 or later registers. A host that does not install it loses the set from the picker.
+
 **Fix:** install the owning add-on, and change the import to its namespace, for example `aether-reusable-content::uamsweb_set_reusable_content_basic_page`.
 
 ## Fixed
