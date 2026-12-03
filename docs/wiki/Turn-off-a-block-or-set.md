@@ -1,4 +1,4 @@
-Written against v0.2.0.
+Written against v0.3.0.
 
 A site does not want one of the registered blocks, or one of the Bard sets, in its pickers. The configuration turns it off by handle, and the configuration wins over a registration.
 

@@ -1,4 +1,4 @@
-Written against v0.2.0.
+Written against v0.3.0.
 
 The settings, registry methods, fieldtypes, views and tag the add-on provides.
 
