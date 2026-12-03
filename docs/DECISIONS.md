@@ -35,3 +35,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Keeping the page builder inside the main application: other add-ons could not use it without depending on the application. Copying it into each add-on: the copies drift and each fix is made several times.
 
 **Companion.** `UAMS-Web/uams-statamic#1606` and `UAMS-Web/uams-statamic#1608`.
+
+## 2026-12-03: The table set is served by `aether-tables` (UAMS-Web/aether-page-builder#51)
+
+**Decision.** The page builder stops shipping the `table` Bard set, and `aether-tables` registers it. The 19 table fields stay under `aether-tables::`, which that add-on has served since v0.4.0, and the `sets/_table` view stays in the page builder.
+
+**Why.** The page builder's copy read the fields by unprefixed handle, which resolves only from host fieldsets, and `UAMS-Web/uams-statamic#1702` deletes them. `aether-tables` already carries a copy of the set that differs only in those 19 reference lines, and it registers the set whenever the page builder does not. The same pattern removed the blocks of other add-ons (`UAMS-Web/aether-page-builder#33` and `UAMS-Web/aether-page-builder#55`).
+
+**Rejected.** Requiring `aether-tables` and reading its fields by namespace: `aether-tables` already requires the page builder, so the dependency would be circular. Keeping host copies: `UAMS-Web/uams-statamic#1702` deletes them. Shipping the three fieldsets under `aether-page-builder::`: two copies of 19 fields can drift, and the fields belong to `aether-tables`.
+
+**Companion.** `UAMS-Web/aether-page-builder#51`, with the follow-ups `UAMS-Web/aether-page-builder#62` and `UAMS-Web/aether-page-builder#63`.
