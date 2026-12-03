@@ -299,7 +299,7 @@ fields:
       localizable: false
   -
     handle: image
-    field: uamsweb_common_images.image_1920x1080
+    field: aether-page-builder::uamsweb_common_images.image_1920x1080
     config:
       display: Image
       instructions: 'Recommended image dimensions: 5120x2880. Minimum image dimensions: 1920x1080. The image will be automatically cropped to a 16:9 aspect ratio.'

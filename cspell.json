@@ -27,7 +27,7 @@
     "overrides": [
         {
             "filename": "resources/fieldsets/**",
-            "words": ["aligncenter", "alignfull", "alignwide", "horizontalrule", "inputmode", "livewhale", "lwcw", "orderedlist", "removeformat", "shortdescr", "strikethrough", "unorderedlist"]
+            "words": ["aligncenter", "alignfull", "alignleft", "alignright", "alignwide", "horizontalrule", "inputmode", "livewhale", "lwcw", "orderedlist", "removeformat", "shortdescr", "strikethrough", "unorderedlist"]
         },
         {
             "filename": "scripts/check-*.php",

@@ -39,7 +39,7 @@ fields:
         - required
   -
     handle: form
-    field: uamsweb_common.form
+    field: aether-page-builder::uamsweb_common.form
     config:
       validate:
         - required

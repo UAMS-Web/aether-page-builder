@@ -2,7 +2,7 @@ title: 'UAMSWeb Bard Set, File'
 fields:
   -
     handle: file
-    field: uamsweb_common.files
+    field: aether-page-builder::uamsweb_common.files
     config:
       max_files: 1
       validate:
