@@ -7,6 +7,7 @@ namespace UAMSWeb\Aether\PageBuilder\Tests;
 use Illuminate\Foundation\Application;
 use ReflectionClass;
 use RuntimeException;
+use Statamic\Facades\Fieldset;
 use Statamic\Fields\Fieldtype;
 use Statamic\Testing\AddonTestCase;
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Subsection;
@@ -25,22 +26,6 @@ abstract class TestCase extends AddonTestCase
      * @var string Class name of this add-on's service provider.
      */
     protected string $addonServiceProvider = ServiceProvider::class;
-
-    /**
-     * Register `aether-shared` beside this add-on, because the shipped fieldsets read the shared fields as
-     * `aether-shared::<fieldset>.<handle>` and Statamic serves that namespace from the package's provider.
-     *
-     * @param  Application  $app  The application being configured.
-     * @return list<class-string> The providers Statamic's test case registers, plus the shared add-on's.
-     */
-    #[\Override]
-    protected function getPackageProviders($app): array
-    {
-        /** @var list<class-string> $providers */
-        $providers = parent::getPackageProviders($app);
-
-        return [...$providers, SharedServiceProvider::class];
-    }
 
     /**
      * Give each parallel worker its own license-check cache, after Statamic's
@@ -73,17 +58,22 @@ abstract class TestCase extends AddonTestCase
     }
 
     /**
-     * Register the fieldtypes of the add-ons this one requires, after Statamic has booted.
+     * Register the fieldtypes and the fieldset namespace of the add-ons this one requires, after Statamic has booted.
      *
      * The shipped fieldsets use fieldtypes such as `subsection` that `aether-fieldtypes`
-     * provides. A host registers them through Statamic's add-on discovery, which Testbench
-     * does not extend to the dependencies of the package under test, so they are registered
-     * here from the dependency's own `Fieldtypes` folder.
+     * provides, and read the shared fields as `aether-shared::<fieldset>.<handle>`. A host
+     * registers both through Statamic's add-on discovery, which Testbench does not extend to
+     * the dependencies of the package under test, so they are registered here from each
+     * dependency's own folders.
      */
     #[\Override]
     protected function setUp(): void
     {
         parent::setUp();
+
+        // Serve the `aether-shared` fieldsets under their namespace, from the installed package
+        $shared = dirname((string) new ReflectionClass(SharedServiceProvider::class)->getFileName(), 2);
+        Fieldset::addNamespace('aether-shared', "{$shared}/resources/fieldsets");
 
         // Register each concrete fieldtype class the dependency ships
         $folder = dirname((string) new ReflectionClass(Subsection::class)->getFileName());
