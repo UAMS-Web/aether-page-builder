@@ -1,4 +1,4 @@
-Written against v0.4.0.
+Written against v0.4.1.
 
 An add-on that owns a block offers it in the page builder by registering it from its service provider. The page builder requires none of the add-ons that register blocks, so a block whose add-on is not installed is never registered and is absent from the picker.
 

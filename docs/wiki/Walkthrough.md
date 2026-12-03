@@ -1,4 +1,4 @@
-Written against v0.4.0.
+Written against v0.4.1.
 
 By the end of this page a collection has a page builder field, and an entry of that collection holds a Button block that renders on the front end.
 
