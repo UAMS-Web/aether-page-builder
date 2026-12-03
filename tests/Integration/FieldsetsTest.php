@@ -215,12 +215,12 @@ it('reads each shared field through aether-shared, with the fieldset, the field 
 
 it('offers every registered block and set with every referenced field resolving', function (): void {
     // Create the collections the entries fields point at, which the host owns
-    foreach (['calculators', 'people', 'tables'] as $handle) {
+    foreach (['calculators', 'clinical_conditions', 'clinical_expertise', 'clinical_locations', 'clinical_resources', 'clinical_services', 'clinical_specializations', 'people', 'subject_matter', 'tables'] as $handle) {
         Collection::make($handle)->save();
     }
 
     // Create the asset containers the assets fields point at, which the host owns
-    foreach (['files', 'images', 'portraits', 'portraits_wide'] as $handle) {
+    foreach (['audio', 'captions', 'files', 'images', 'logos', 'portraits', 'portraits_wide'] as $handle) {
         /** @var Statamic\Assets\AssetContainer $container */
         $container = AssetContainer::make($handle);
         $container->disk('local');

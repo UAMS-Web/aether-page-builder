@@ -75,6 +75,9 @@ abstract class TestCase extends AddonTestCase
         $shared = dirname((string) new ReflectionClass(SharedServiceProvider::class)->getFileName(), 2);
         Fieldset::addNamespace('aether-shared', "{$shared}/resources/fieldsets");
 
+        // Serve the `aether-geography` fieldset the shared video segment reads, from a stub, because that add-on is not a dependency
+        Fieldset::addNamespace('aether-geography', __DIR__.'/fixtures/geography-fieldsets');
+
         // Register each concrete fieldtype class the dependency ships
         $folder = dirname((string) new ReflectionClass(Subsection::class)->getFileName());
         foreach (glob("{$folder}/*.php") ?: [] as $file) {
