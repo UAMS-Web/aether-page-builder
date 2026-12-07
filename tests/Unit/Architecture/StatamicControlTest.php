@@ -13,7 +13,7 @@ use UAMSWeb\Aether\PageBuilder\ServiceProvider;
  *
  * @command  vendor/bin/pest tests/Unit/Architecture/StatamicControlTest.php
  */
-// Control for FrameworkIndependenceRuleTest: it sees a Statamic class where one is used
-arch('the framework check sees a Statamic class where one is used')
+// Control for StatamicRuleTest: it sees a Statamic class where one is used
+arch('the Statamic check sees a Statamic class where one is used')
     ->expect(ServiceProvider::class)
     ->toUse('Statamic');

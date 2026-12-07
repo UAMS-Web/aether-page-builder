@@ -12,8 +12,8 @@ use UAMSWeb\Aether\PageBuilder\SideBySideAlignmentResolver;
  * share ceiling. A rule is paired with a control file that must see a known violation, so a
  * rule that matches nothing cannot pass silently.
  *
- * @command  vendor/bin/pest tests/Unit/Architecture/FrameworkIndependenceRuleTest.php
+ * @command  vendor/bin/pest tests/Unit/Architecture/StatamicRuleTest.php
  */
-arch('the block registry and the alignment resolver use no framework class')
+arch('the block registry and the alignment resolver use no Statamic class')
     ->expect([BlockRegistry::class, SideBySideAlignmentResolver::class])
-    ->not->toUse(['Illuminate', 'Statamic']);
+    ->not->toUse('Statamic');

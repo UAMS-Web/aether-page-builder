@@ -13,7 +13,7 @@ use UAMSWeb\Aether\PageBuilder\ServiceProvider;
  *
  * @command  vendor/bin/pest tests/Unit/Architecture/IlluminateControlTest.php
  */
-// Control for FrameworkIndependenceRuleTest: it sees an Illuminate class where one is used
-arch('the framework check sees an Illuminate class where one is used')
+// Control for IlluminateRuleTest: it sees an Illuminate class where one is used
+arch('the Illuminate check sees an Illuminate class where one is used')
     ->expect(ServiceProvider::class)
     ->toUse('Illuminate');
