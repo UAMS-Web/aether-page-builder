@@ -172,3 +172,31 @@ it('refuses a registry file that holds a scalar', function (): void {
     expect(fn () => DefaultRegistrations::register(new BlockRegistry, $directory))
         ->toThrow(RuntimeException::class, "registry file '{$directory}/blocks.json' must hold a JSON object");
 });
+
+it('names a namespaced fieldset in every registry file entry', function (string $file): void {
+    // Read the shipped registry file
+    /** @var array<string, array{fieldset: string}> $entries */
+    $entries = json_decode((string) file_get_contents(__DIR__."/../../resources/registry/{$file}"), true, 512, JSON_THROW_ON_ERROR);
+
+    // Collect each entry whose fieldset has no namespace, which would resolve only from a host copy
+    $bare = [];
+    foreach ($entries as $handle => $entry) {
+        if (! str_contains($entry['fieldset'], '::')) {
+            $bare[] = "{$handle} => {$entry['fieldset']}";
+        }
+    }
+
+    // Expect none
+    expect($bare)->toBe([]);
+})->with(['blocks.json', 'sets.json']);
+
+it('reads the map block and the map set from the shared map fieldset, with a gps field', function (): void {
+    // Register on a fresh registry
+    $registry = new BlockRegistry;
+    DefaultRegistrations::register($registry);
+
+    // Expect both to import the namespaced fieldset, whose map field is a gps field
+    expect(importedFieldsets($registry, BlockRegistry::BLOCK)['uamsweb_block_map'])->toBe('aether-shared::uamsweb_common_map')
+        ->and(importedFieldsets($registry, BlockRegistry::SET)['map'])->toBe('aether-shared::uamsweb_common_map')
+        ->and(Fieldset::find('aether-shared::uamsweb_common_map')?->field('map')?->type())->toBe('gps');
+});
