@@ -40,7 +40,7 @@
         }
     },
     "map": {
-        "fieldset": "uamsweb_common_map",
+        "fieldset": "aether-shared::uamsweb_common_map",
         "options": {
             "display": "Map",
             "instructions": "Embed an interactive map at a coordinate.",
