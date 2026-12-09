@@ -1,5 +1,3 @@
-Written against v0.5.2.
-
 By the end of this page a collection has a page builder field, and an entry of that collection holds a Button block that renders on the front end.
 
 It assumes the add-on is installed (see [Installation (README)](https://github.com/UAMS-Web/aether-page-builder#installation)) in a Statamic 6 site that also has [`uams-web/aether-fieldtypes`](https://github.com/UAMS-Web/aether-fieldtypes) and the shared fieldsets the README lists.
