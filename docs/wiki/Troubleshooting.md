@@ -1,5 +1,3 @@
-Written against v0.5.2.
-
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
 - [The Control Panel says a component does not exist](#the-control-panel-says-a-component-does-not-exist)

@@ -1,5 +1,3 @@
-Written against v0.5.2.
-
 The settings, registry methods, fieldtypes, views and tag the add-on provides.
 
 ## Configuration

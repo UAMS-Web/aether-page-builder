@@ -1,5 +1,3 @@
-Written against v0.5.2.
-
 A site does not want one of the registered blocks, or one of the Bard sets, in its pickers. The configuration turns it off by handle, and the configuration wins over a registration.
 
 ## Steps
