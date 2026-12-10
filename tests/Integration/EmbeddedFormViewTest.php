@@ -8,6 +8,7 @@ use Statamic\Contracts\Addons\Settings;
 use Statamic\Contracts\Addons\SettingsRepository;
 use Statamic\Facades\Addon;
 use Statamic\Facades\Antlers;
+use Statamic\Fields\Blueprint;
 use Statamic\Fields\Validator as FieldValidator;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
 
@@ -134,8 +135,11 @@ it('tells the editor on save when an address will not be shown', function (strin
 ]);
 
 it('offers the allowed list as a Control Panel setting and publishes the start script', function (): void {
-    $addon = Addon::get('uams-web/aether-page-builder');
+    $blueprint = Addon::get('uams-web/aether-page-builder')->settingsBlueprint();
+    if (! $blueprint instanceof Blueprint) {
+        throw new RuntimeException('The add-on offers no settings blueprint.');
+    }
 
-    expect($addon->settingsBlueprint()?->fields()->get('allowed_origins')?->type())->toBe('list')
+    expect($blueprint->field('allowed_origins')?->type())->toBe('list')
         ->and(array_map(basename(...), array_keys(ServiceProvider::pathsToPublish(ServiceProvider::class, 'aether-page-builder'))))->toContain('frontend');
 });
