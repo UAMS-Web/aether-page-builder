@@ -4,7 +4,7 @@ The page builder shared by the UAMS Aether Statamic add-ons. It lives in its own
 
 The add-on ships the `page_builder` replicator and `article_with_sets` Bard fieldsets, the common block fieldset and the generic block and set fieldsets, all served as `aether-page-builder::<handle>`. Blocks and sets come from a registry: this add-on registers its own at boot, and any other add-on registers its blocks from its provider with `BlockRegistry::registerBlock()` and `registerSet()`. The page builder requires none of the add-ons that register blocks. Blueprints use the fieldtype handles `aether_page_builder` and `aether_article_with_sets`, never the stock `replicator` or `bard`, because the stock fieldtypes read only the sets stored in the blueprint file. Turn a block or set off by handle in the `blocks.disabled` and `sets.disabled` config lists; the config wins over registration. The Sets panel of the blueprint builder is empty for these fields, because the sets are owned by the code that registers them.
 
-The add-on also ships the views that render them: 34 under `page_builder` (17 blocks, the common block and 16 shared components) and 17 under `sets`, named as templates already call them (`partial:page_builder/uamsweb_block_cta`, `partial:sets/image`). The add-on's view folder is the last place a view is looked for, so a view of the same name in the host's `resources/views` wins. The shipped views call partials the host owns: `typography/media_credit`, `typography/caption`, `layout/page-header/entry-meta/creator_roles`, `map`, `components/new_window_indicator`, `components/form` and `partials/calculator`.
+The add-on also ships the views that render them: 37 under `page_builder` (19 blocks, the common block and 17 shared components) and 17 under `sets`, named as templates already call them (`partial:page_builder/uamsweb_block_cta`, `partial:sets/image`). The add-on's view folder is the last place a view is looked for, so a view of the same name in the host's `resources/views` wins. The shipped views call partials the host owns: `typography/media_credit`, `typography/caption`, `layout/page-header/entry-meta/creator_roles`, `map`, `components/new_window_indicator`, `components/form` and `partials/calculator`.
 
 The blocks and sets that another add-on owns are not shipped here: `uamsweb_block_logo_list` (`aether-logo-list`), `uamsweb_block_news` (`aether-posts`), `uamsweb_block_kb_topics` (`aether-knowledge-base`), the three Find-a-Doc blocks `uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations` (`aether-clinical` v0.4.0 or later), and `uamsweb_block_reusable_content_landing_page` with the `reusable_content` Bard set (`aether-reusable-content`), and the `table` Bard set (`aether-tables` v0.4.0 or later). Each add-on registers its own, so the picker lists one only when its add-on is installed.
 
@@ -30,6 +30,10 @@ The add-on registers itself through Statamic's add-on discovery. To change its s
 php artisan vendor:publish --tag=aether-page-builder-config
 ```
 
+## Embedded forms
+
+The **Embedded Form** and **UAMS Embedded Form** blocks show a form from another site in a frame sized to the form. Nothing embeds until a site administrator adds the form's origin in the Control Panel, in the settings of the add-on (**Addons**, then **Aether Page Builder**, then **Settings**). The [reference](docs/wiki/Reference.md#embedded-forms) covers the settings, the published script, and what the form's own site has to provide.
+
 ## Development
 
 [The development guide](docs/DEVELOPMENT.md) covers developing against a host application and the commands to run. [The submission checklist](docs/SUBMISSION.md) covers the Packagist and Marketplace steps.
@@ -39,3 +43,5 @@ The add-on's gate is `composer ci`.
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
+
+The Embedded Form blocks load [iframe-resizer](https://iframe-resizer.com) from jsDelivr. It is not part of this add-on and has its own license, GPL-3.0 or commercial.

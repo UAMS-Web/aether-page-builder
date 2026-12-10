@@ -1,0 +1,15 @@
+{{#
+	@name Embedded Form Page Builder Block
+	@desc A form from an allowed site, alone, in a frame sized to the form. Renders nothing
+	      when the address is missing or its origin is not on the allowed list.
+	@set page.page_builder.uamsweb_block_embedded_form
+#}}
+
+{{ aether_embedded_form :url="form_url" }}
+	{{ if embed_allowed }}
+		{{ block_id = {page_builder_block_auto_id} }}
+		<div class="embedded-form" id="{{ block_id }}">
+			{{ partial:page_builder/components/embedded_form frame_id="{block_id}-frame" frame_title="" }}
+		</div>
+	{{ /if }}
+{{ /aether_embedded_form }}

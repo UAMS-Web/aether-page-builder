@@ -1,0 +1,26 @@
+{{#
+	@name UAMS Embedded Form frame
+	@desc The frame, the optional fallback link and the scripts that size the frame.
+	      Called inside `aether_embedded_form`, which supplies the `embed_*` values,
+	      and only when `embed_allowed` is true.
+	@set page.page_builder.uamsweb_block_embedded_form*
+#}}
+
+<iframe
+	{{ frame_id | attribute:id }}
+	class="embedded-form__frame"
+	src="{{ embed_src | sanitize }}"
+	title="{{ frame_title ? (frame_title | strip_tags | sanitize) : 'Embedded form' }}"
+	style="display: block; width: 100%; height: 100vh; border: 0;"
+	data-aether-embedded-form
+	data-origin="{{ embed_origin | sanitize }}"
+></iframe>
+{{ if show_fallback_link }}
+	<p class="embedded-form__fallback"><a href="{{ embed_url | sanitize }}" target="_blank" rel="noopener">Trouble with the form? Open it in a new tab.</a></p>
+{{ /if }}
+<script
+	src="{{ embed_resizer_src | sanitize }}"
+	{{ if embed_resizer_integrity }}integrity="{{ embed_resizer_integrity | sanitize }}" crossorigin="anonymous"{{ /if }}
+	defer
+></script>
+<script src="{{ embed_script_src | sanitize }}" defer></script>

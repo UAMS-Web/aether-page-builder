@@ -1,0 +1,34 @@
+{{#
+	@name UAMS Embedded Form Page Builder Block
+	@desc A landing page module with a heading, a description and a form from an allowed site.
+	      Renders nothing when the address is missing or its origin is not on the allowed list.
+	@set page.page_builder.uamsweb_block_embedded_form_module
+#}}
+
+{{ aether_embedded_form :url="form_url" }}
+	{{ if embed_allowed }}
+		{{ module_dom_id = {page_builder_block_auto_id} }}
+		{{ block_id = block_heading ? module_dom_id : null }}
+		{{# The description is a textarea, so it is escaped before the header prints it as markup #}}
+		{{ $safe_description = block_description ? (block_description | sanitize) : '' }}
+		{{# Without a heading there is nothing for `aria-labelledby` to name, so the section takes no id from the wrapper #}}
+		{{
+			partial:page_builder/uamsweb_block
+			:auto_block_id="block_heading ? true : false"
+			block_class="embedded-form-module"
+		}}
+			{{ partial:page_builder/components/container_row }}
+				{{ if block_heading }}
+					{{ partial:page_builder/components/block_header :heading="block_heading" :description="$safe_description" }}
+				{{ elseif $safe_description }}
+					<div class="col-12">
+						<div class="module-description"><p>{{ $safe_description }}</p></div>
+					</div>
+				{{ /if }}
+				<div class="col-12">
+					{{ partial:page_builder/components/embedded_form frame_id="{module_dom_id}-frame" :frame_title="block_heading" }}
+				</div>
+			{{ /partial:page_builder/components/container_row }}
+		{{ /partial:page_builder/uamsweb_block }}
+	{{ /if }}
+{{ /aether_embedded_form }}
