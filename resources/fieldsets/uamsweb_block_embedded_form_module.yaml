@@ -1,0 +1,29 @@
+title: 'UAMSWeb Block, UAMS Embedded Form'
+fields:
+  -
+    handle: block_heading
+    field: aether-page-builder::uamsweb_common_block.block_heading
+    config:
+      display: 'Module Heading'
+      instructions: 'Even if this heading is hidden, it is necessary for the page hierarchy.'
+  -
+    handle: hide_block_heading
+    field: aether-page-builder::uamsweb_common_block.hide_block_heading
+    config:
+      display: 'Hide the Module Heading?'
+  -
+    handle: block_description
+    field: aether-page-builder::uamsweb_common_block.description_textarea_centered
+    config:
+      display: 'Description'
+  -
+    handle: background_color
+    field: aether-page-builder::uamsweb_common_block.background_color_simple
+    config:
+      display: 'Background Color'
+  -
+    handle: form_url
+    field: aether-page-builder::uamsweb_block_embedded_form.form_url
+  -
+    handle: show_fallback_link
+    field: aether-page-builder::uamsweb_block_embedded_form.show_fallback_link

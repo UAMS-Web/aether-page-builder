@@ -36,6 +36,16 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
+     * The front-end script of the Embedded Form blocks, which the host publishes to
+     * `public/vendor/aether-page-builder/frontend` (`php please install` does).
+     *
+     * @var array<string, string>
+     */
+    protected $publishables = [
+        'resources/frontend' => 'frontend',
+    ];
+
+    /**
      * Bind the block registry as one shared instance, so every add-on fills the same one.
      */
     public function register(): void

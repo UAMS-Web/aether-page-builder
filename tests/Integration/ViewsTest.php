@@ -51,12 +51,12 @@ function viewFinder(): FileViewFinder
     return $finder;
 }
 
-it('ships the page builder and set views the host held at the move', function (): void {
-    // Expect the counts the host held at the move, including the shared components folder
+it('ships the page builder and set views: those the host held at the move and the embedded form blocks', function (): void {
+    // Expect the counts the host held at the move, plus two embedded form blocks and their frame component
     $pageBuilder = shippedViewNames('page_builder');
-    expect($pageBuilder)->toHaveCount(34)
+    expect($pageBuilder)->toHaveCount(37)
         ->and(shippedViewNames('sets'))->toHaveCount(17)
-        ->and(array_filter($pageBuilder, fn (string $name): bool => str_contains($name, '.components.')))->toHaveCount(16);
+        ->and(array_filter($pageBuilder, fn (string $name): bool => str_contains($name, '.components.')))->toHaveCount(17);
 });
 
 it('resolves every shipped view through the view finder', function (string $name): void {

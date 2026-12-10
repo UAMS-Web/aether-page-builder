@@ -9,6 +9,18 @@ The file is `config/aether-page-builder.php` after `php artisan vendor:publish -
 | `blocks.disabled` | a list of block handles | `[]` | Blocks left out of the page builder even when an add-on registers them. The list wins over registration. |
 | `sets.disabled` | a list of Bard set handles | `[]` | Bard sets left out of the article-with-sets field, with the same precedence. |
 | `side_by_side.collections` | a list of collection handles | `['pages', 'reusable_content', 'clinical_locations', 'clinical_expertise']` | Collections that get the `side_by_side_alignments` computed value the Side-by-Side Image & Text block's auto-alternating options read. List only collections whose `page_builder` field is the replicator, because a Bard `page_builder` cannot hold the block. |
+| `embedded_forms.resizer_src` | a script URL | the pinned `@iframe-resizer/parent` 5.5.9 build on jsDelivr | The library that sizes an embedded form's frame. |
+| `embedded_forms.resizer_integrity` | an integrity hash, or `null` | the hash of the default script | The `integrity` attribute of that script. Change it with `resizer_src`, or set `null` for none. |
+
+## Embedded forms
+
+The **Embedded Form** block (`uamsweb_block_embedded_form`) is a form alone. The **UAMS Embedded Form** block (`uamsweb_block_embedded_form_module`) is a module with a heading, which can be hidden from view, a description of up to 290 characters and a background of auto, white or gray. Both have a form address and a fallback link, off by default, that opens the form in a new tab.
+
+- **Allowed origins.** The list is a setting of the add-on in the Control Panel, one host or URL per line. Only https is accepted. It is empty after installation, so no form shows. A block whose address is off the list prints nothing on the page, and the entry does not save until the address is allowed.
+- **Published script.** The frames are started by a script the host publishes to `public/vendor/aether-page-builder/frontend` with `php artisan vendor:publish --tag=aether-page-builder --force`, which `php please install` also runs.
+- **The form's site** supplies the [iframe-resizer child script](https://iframe-resizer.com) and a `frame-ancestors` policy that allows this site. The add-on adds `embedded` to the form address so the form can tell it is framed.
+- **Content security policy.** A site that sends one has to allow the resizer script's host in `script-src` and the form's origin in `frame-src`.
+- **License.** iframe-resizer is not part of this add-on. It is GPL-3.0 or commercially licensed, and the frames are started with the `GPLv3` key.
 
 ## Registry
 
@@ -44,7 +56,7 @@ The Sets panel of the blueprint builder is empty for both, because the code that
 
 ## Views
 
-The add-on ships 34 views under `page_builder` and 17 under `sets`, named as templates already call them, such as `partial:page_builder/uamsweb_block_cta` and `partial:sets/image`. A view of the same name in the host's `resources/views` wins over the add-on's. The three Find-a-Doc blocks (`uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations`) are registered here, but their views stay with the clinical templates.
+The add-on ships 37 views under `page_builder` and 17 under `sets`, named as templates already call them, such as `partial:page_builder/uamsweb_block_cta` and `partial:sets/image`. A view of the same name in the host's `resources/views` wins over the add-on's. The three Find-a-Doc blocks (`uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations`) are registered here, but their views stay with the clinical templates.
 
 ## Tag
 

@@ -29,6 +29,26 @@
             "order": 30
         }
     },
+    "uamsweb_block_embedded_form": {
+        "fieldset": "aether-page-builder::uamsweb_block_embedded_form",
+        "options": {
+            "display": "Embedded Form",
+            "instructions": "A form from an allowed site.",
+            "icon": "mail-chat-bubble-text",
+            "group": "interactive",
+            "order": 35
+        }
+    },
+    "uamsweb_block_embedded_form_module": {
+        "fieldset": "aether-page-builder::uamsweb_block_embedded_form_module",
+        "options": {
+            "display": "UAMS Embedded Form",
+            "instructions": "A module with a heading, a description and a form from an allowed site.",
+            "icon": "mail-chat-bubble-text",
+            "group": "interactive",
+            "order": 36
+        }
+    },
     "uamsweb_block_form": {
         "fieldset": "aether-page-builder::uamsweb_block_form",
         "options": {
