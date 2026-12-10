@@ -13,7 +13,7 @@
 		<h3 class="h5">
 			<a
 				class="stretched-link"
-				href="{{ url }}"
+				{{ url | attribute:href }}
 				{{ $target_attr | attribute:target }}
 				{{ $rel_attr | attribute:rel }}
 				{{ aria_label | attribute:aria-label }}

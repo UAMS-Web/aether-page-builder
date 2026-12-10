@@ -46,11 +46,12 @@
 
 				{{# Handle different field types for url #}}
 				{{ if type == 'asset_file' }}
-					{{# Asset file - use first element directly #}}
-					{{ $item_url = url[0] }}
+					{{# Asset fields can return an asset or a list containing one asset. #}}
+					{{ $item_asset = url[0] ?? url }}
+					{{ $item_url = $item_asset:url ?? $item_asset }}
 				{{ else }}
-					{{# External URL - use directly #}}
-					{{ $item_url = url }}
+					{{# Resolve the link field to a URL before passing it to the partial. #}}
+					{{ $item_url = url | to_string }}
 				{{ /if }}
 				{{ $item_text = heading | widont }}
 				{{ $item_body = body | widont }}
