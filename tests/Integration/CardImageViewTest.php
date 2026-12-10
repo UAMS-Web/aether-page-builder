@@ -59,3 +59,21 @@ it('preserves all responsive sources, the fallback image, and alt text', functio
     ])->and($html)->toMatch('/<img\s+src="\/test-image\/455x256"\s+alt="Asset description"/')
         ->and(renderCardImageView($image, 'Card description'))->toContain('alt="Card description"');
 });
+
+/** @param  array{id?: string, url: string}  $image */
+it('builds each focal crop once from the asset ID or URL fallback', function (array $image, string $expectedSource): void {
+    renderCardImageView($image);
+
+    expect(CardImageViewGlide::$calls)->toBe(array_map(
+        static fn (array $size): array => [
+            'source' => $expectedSource,
+            'width' => $size[0],
+            'height' => $size[1],
+            'fit' => 'crop_focal',
+        ],
+        [[455, 256], [910, 512], [433, 244], [866, 487]],
+    ));
+})->with([
+    'asset ID' => [['id' => 'images::photo.jpg', 'url' => '/images/photo.jpg'], 'images::photo.jpg'],
+    'URL fallback' => [['url' => '/images/legacy.jpg'], '/images/legacy.jpg'],
+]);
