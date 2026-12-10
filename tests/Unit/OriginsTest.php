@@ -35,8 +35,8 @@ it('refuses an address that is not a plain https one', function (string $url): v
 ]);
 
 it('keeps the distinct https origins of a saved list', function (): void {
-    expect(Origins::parseList(['forms.example.org', 'https://forms.example.org/x', 'http://no.example', 7, "a.example, b.example\nc.example", '']))
-        ->toBe(['https://forms.example.org', 'https://a.example', 'https://b.example', 'https://c.example']);
+    expect(Origins::parseList(['forms.example.org', 'https://forms.example.org/x', 'http://no.example', 7, 'a.example', 'forms.example.org # intake', '*.example.org', '']))
+        ->toBe(['https://forms.example.org', 'https://a.example']);
 });
 
 it('allows only an absolute address on a listed origin', function (string $url, ?string $expected): void {

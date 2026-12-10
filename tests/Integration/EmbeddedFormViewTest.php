@@ -3,13 +3,16 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use Statamic\Addons\FileSettingsRepository;
 use Statamic\Contracts\Addons\Settings;
 use Statamic\Contracts\Addons\SettingsRepository;
 use Statamic\Facades\Addon;
 use Statamic\Facades\Antlers;
+use Statamic\Facades\Fieldset;
 use Statamic\Fields\Blueprint;
 use Statamic\Fields\Field;
+use Statamic\Fields\Fields;
 use Statamic\Fields\Validator as FieldValidator;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
 
@@ -149,3 +152,65 @@ it('offers the allowed list as a Control Panel setting and publishes the start s
     expect($field->type())->toBe('list')
         ->and(array_map(basename(...), array_keys(ServiceProvider::pathsToPublish(ServiceProvider::class, 'aether-page-builder'))))->toContain('frontend');
 });
+
+/**
+ * The validator Statamic builds when these values are saved.
+ *
+ * @param  mixed  $fields  The fields of a blueprint or a fieldset.
+ * @param  array<string, mixed>  $values  The values being saved.
+ */
+function fieldValidator(mixed $fields, array $values): FieldValidator
+{
+    if (! $fields instanceof Fields) {
+        throw new RuntimeException('There are no fields to validate.');
+    }
+
+    $filled = $fields->addValues($values);
+    if (! $filled instanceof Fields) {
+        throw new RuntimeException('The values could not be added to the fields.');
+    }
+
+    $validator = $filled->validator();
+    if (! $validator instanceof FieldValidator) {
+        throw new RuntimeException('The fields offer no validator.');
+    }
+
+    return $validator;
+}
+
+it('refuses on save an allowed list line that nothing could embed from', function (string $line, bool $passes): void {
+    $blueprint = Addon::get('uams-web/aether-page-builder')->settingsBlueprint();
+    if (! $blueprint instanceof Blueprint) {
+        throw new RuntimeException('The add-on offers no settings blueprint.');
+    }
+
+    $validator = fieldValidator($blueprint->fields(), ['allowed_origins' => ['forms.example.org', $line]]);
+    $validate = fn () => $validator->validate();
+
+    if ($passes) {
+        expect($validate)->not->toThrow(ValidationException::class);
+    } else {
+        expect($validate)->toThrow(ValidationException::class, 'is not an https origin');
+    }
+})->with([
+    'a second host' => ['https://a.example:8443/path', true],
+    'wildcard' => ['*.example.org', false],
+    'comment after a host' => ['forms.example.org # intake', false],
+    'http' => ['http://a.example', false],
+]);
+
+it('limits the module description to 290 characters on save', function (int $length, bool $passes): void {
+    $description = Fieldset::find('aether-page-builder::uamsweb_block_embedded_form_module')?->fields()->only('block_description');
+    if ($description === null) {
+        throw new RuntimeException('The module fieldset does not resolve.');
+    }
+
+    $validator = fieldValidator($description, ['block_description' => str_repeat('a', $length)]);
+    $validate = fn () => $validator->validate();
+
+    if ($passes) {
+        expect($validate)->not->toThrow(ValidationException::class);
+    } else {
+        expect($validate)->toThrow(ValidationException::class, '290');
+    }
+})->with([[290, true], [291, false]]);

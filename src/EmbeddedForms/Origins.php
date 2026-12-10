@@ -66,8 +66,7 @@ final class Origins
     public static function parseList(array $entries): array
     {
         $origins = [];
-        $text = implode("\n", array_filter($entries, is_string(...)));
-        foreach (preg_split('/[\s,]+/', $text, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $line) {
+        foreach (array_filter($entries, is_string(...)) as $line) {
             $origin = self::originOf($line);
             if ($origin !== null && ! in_array($origin, $origins, true)) {
                 $origins[] = $origin;

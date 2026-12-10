@@ -16,6 +16,8 @@ fields:
     field: aether-page-builder::uamsweb_common_block.description_textarea_centered
     config:
       display: 'Description'
+      validate:
+        - 'max:290'
   -
     handle: background_color
     field: aether-page-builder::uamsweb_common_block.background_color_simple
