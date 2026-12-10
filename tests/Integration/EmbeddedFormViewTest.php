@@ -14,6 +14,7 @@ use Statamic\Fields\Blueprint;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
 use Statamic\Fields\Validator as FieldValidator;
+use UAMSWeb\Aether\PageBuilder\Rules\FormOrigin;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
 
 /**
@@ -214,3 +215,35 @@ it('limits the module description to 290 characters on save', function (int $len
         expect($validate)->toThrow(ValidationException::class, '290');
     }
 })->with([[290, true], [291, false]]);
+
+it('prints the addresses without the spaces an editor pasted around them', function (): void {
+    expect(renderEmbeddedForm('uamsweb_block_embedded_form', ['form_url' => '  https://forms.example.org/f  ', 'show_fallback_link' => true]))
+        ->toContain('src="https://forms.example.org/f?embedded"')
+        ->toContain('href="https://forms.example.org/f"');
+});
+
+it('hands a view no address for a refused form', function (): void {
+    $out = Antlers::parse(
+        '{{ aether_embedded_form url="https://evil.example/f" }}[{{ embed_src }}|{{ embed_url }}|{{ embed_origin }}]{{ /aether_embedded_form }}',
+        [],
+        true,
+    );
+
+    expect((string) $out)->toBe('[||]');
+});
+
+it('prints an empty script address when the configured one is not text', function (): void {
+    config()->set('aether-page-builder.embedded_forms.resizer_src');
+
+    expect(renderEmbeddedForm('uamsweb_block_embedded_form', ['form_url' => 'https://forms.example.org/f']))->toContain('src=""');
+});
+
+it('names the refused line, or its type, in the allowed list message', function (mixed $value, string $named): void {
+    $validator = Validator::make(['allowed_origins' => $value], ['allowed_origins' => [new FormOrigin]]);
+
+    expect($validator->errors()->first('allowed_origins'))->toContain("'{$named}' is not an https origin");
+})->with([
+    'a line in a list' => [['*.example.org'], '*.example.org'],
+    'a single value' => ['*.example.org', '*.example.org'],
+    'not text' => [[7], 'int'],
+]);

@@ -41,6 +41,9 @@ class ServiceProvider extends AddonServiceProvider
      *
      * @var array<string, string>
      */
+    // A property default holds no executable line, so coverage reports the item as uncovered
+    // although tests/Integration/EmbeddedFormViewTest.php pins the published folder.
+    // @pest-mutate-ignore: RemoveArrayItem
     protected $publishables = [
         'resources/frontend' => 'frontend',
     ];

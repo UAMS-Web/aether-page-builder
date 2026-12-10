@@ -24,7 +24,7 @@ final class AllowedFormOrigin implements ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (is_string($value) && Origins::allowedOrigin(trim($value), AllowedList::origins()) !== null) {
+        if (is_string($value) && Origins::allowedOrigin($value, AllowedList::origins()) !== null) {
             return;
         }
 

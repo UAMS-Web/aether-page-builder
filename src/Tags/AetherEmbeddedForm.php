@@ -23,6 +23,8 @@ class AetherEmbeddedForm extends Tags
     {
         // Check the address against the saved list
         $url = $this->params->get('url');
+        // Equivalent mutant: anything put in place of the empty string is no https address, so it is refused the same way
+        // @pest-mutate-ignore: EmptyStringToNotEmpty
         $url = is_string($url) ? trim($url) : '';
 
         $origin = Origins::allowedOrigin($url, AllowedList::origins());
