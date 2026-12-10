@@ -9,6 +9,7 @@ use Statamic\Contracts\Addons\SettingsRepository;
 use Statamic\Facades\Addon;
 use Statamic\Facades\Antlers;
 use Statamic\Fields\Blueprint;
+use Statamic\Fields\Field;
 use Statamic\Fields\Validator as FieldValidator;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
 
@@ -140,6 +141,11 @@ it('offers the allowed list as a Control Panel setting and publishes the start s
         throw new RuntimeException('The add-on offers no settings blueprint.');
     }
 
-    expect($blueprint->field('allowed_origins')?->type())->toBe('list')
+    $field = $blueprint->field('allowed_origins');
+    if (! $field instanceof Field) {
+        throw new RuntimeException('The settings blueprint holds no allowed list.');
+    }
+
+    expect($field->type())->toBe('list')
         ->and(array_map(basename(...), array_keys(ServiceProvider::pathsToPublish(ServiceProvider::class, 'aether-page-builder'))))->toContain('frontend');
 });
