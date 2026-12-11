@@ -44,10 +44,7 @@ final class ResponseAllowances
      */
     public function record(string $origin): void
     {
-        if (config('aether-page-builder.embedded_forms.csp_allowances') !== true) {
-            return;
-        }
-
+        // Recorded with the option off too, so a page cached then is ready when it is turned on
         $request = app(Request::class);
         $request->attributes->set(self::ATTRIBUTE, [...self::recorded($request), $origin]);
     }
@@ -62,7 +59,8 @@ final class ResponseAllowances
         $origins = self::recorded($event->request);
 
         if ($origins !== []) {
-            $event->response->headers->set(self::HEADER, implode(' ', array_unique($origins)));
+            // Keep what a cached page already carries: a hit renders only its `nocache` regions
+            $event->response->headers->set(self::HEADER, implode(' ', [...$event->response->headers->all(self::HEADER), ...$origins]));
         }
     }
 
@@ -75,11 +73,14 @@ final class ResponseAllowances
     {
         $headers = $event->response->headers;
 
-        // Collect what the cached page carried and what this request rendered
-        $found = [
-            ...explode(' ', (string) $headers->get(self::HEADER)),
-            ...self::recorded($event->request),
-        ];
+        // Collect what the response carries and what this request rendered, which an error
+        // page holds on the request alone
+        $found = [...$headers->all(self::HEADER), ...self::recorded($event->request)];
+
+        if ($found === []) {
+            return;
+        }
+
         $headers->remove(self::HEADER);
 
         if (config('aether-page-builder.embedded_forms.csp_allowances') !== true) {
@@ -87,7 +88,7 @@ final class ResponseAllowances
         }
 
         // Keep only what is still on the allowed list, which a cached page may predate
-        $frames = array_values(array_intersect(AllowedList::origins(), $found));
+        $frames = array_values(array_intersect(AllowedList::origins(), explode(' ', implode(' ', $found))));
 
         if ($frames === []) {
             return;
@@ -96,7 +97,7 @@ final class ResponseAllowances
         $script = self::scriptSource(config('aether-page-builder.embedded_forms.resizer_src'));
 
         foreach (self::POLICY_HEADERS as $name) {
-            $policies = array_values(array_filter($headers->all(strtolower($name)), is_string(...)));
+            $policies = array_values(array_filter($headers->all($name), is_string(...)));
 
             if ($policies !== []) {
                 $headers->set($name, array_map(

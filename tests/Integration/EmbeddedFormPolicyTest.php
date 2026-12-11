@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Statamic\Addons\FileSettingsRepository;
@@ -12,6 +13,7 @@ use Statamic\Facades\Addon;
 use Statamic\Facades\Antlers;
 use Statamic\StaticCaching\Middleware\Cache;
 use Symfony\Component\HttpFoundation\Response;
+use Illuminate\Http\Response as LaravelResponse;
 use UAMSWeb\Aether\PageBuilder\EmbeddedForms\ResponseAllowances;
 
 /**
@@ -69,7 +71,11 @@ beforeEach(function (): void {
     Route::get('/{segments?}', static function (Request $request): string {
         WritesSitePolicy::$renders++;
 
-        return implode('', array_map(
+        $live = $request->query('live')
+            ? (string) Antlers::parse('{{ nocache }}{{ aether_embedded_form url="https://two.example.org/b" }}{{ embed_src }}{{ /aether_embedded_form }}{{ /nocache }}', [], true)
+            : '';
+
+        return $live.implode('', array_map(
             static fn (mixed $url): string => (string) Antlers::parse('{{ aether_embedded_form :url="url" }}{{ embed_src }}{{ /aether_embedded_form }}', ['url' => $url], true),
             (array) $request->query('forms', []),
         ));
@@ -168,4 +174,52 @@ it('adds nothing to a response without a policy', function (): void {
     $this->get(formPage('https://forms.example.org/a'))
         ->assertHeaderMissing('Content-Security-Policy')
         ->assertHeaderMissing('Content-Security-Policy-Report-Only');
+});
+
+it('keeps the cached sources beside those of a nocache region on a half static cache hit', function (): void {
+    config()->set('statamic.static_caching.strategy', 'half');
+    $url = formPage('https://forms.example.org/a').'&live=1';
+    $both = "frame-src 'self' https://forms.example.org https://two.example.org;";
+
+    // The first render, then the hit
+    expect((string) $this->get($url)->headers->get('Content-Security-Policy'))->toContain($both);
+    expect((string) $this->get($url)->headers->get('Content-Security-Policy'))->toContain($both);
+
+    expect(WritesSitePolicy::$renders)->toBe(1);
+});
+
+it('widens a page that was cached while the option was off, once it is on', function (): void {
+    config()->set('statamic.static_caching.strategy', 'half');
+    config()->set('aether-page-builder.embedded_forms.csp_allowances', false);
+
+    $url = formPage('https://forms.example.org/a');
+    $this->get($url)->assertHeader('Content-Security-Policy', SITE_POLICY);
+
+    config()->set('aether-page-builder.embedded_forms.csp_allowances', true);
+
+    $this->get($url)->assertHeader('Content-Security-Policy', FORM_POLICY);
+    expect(WritesSitePolicy::$renders)->toBe(1);
+});
+
+it('widens a response that was never prepared by the router, from the request alone', function (): void {
+    $request = Request::create('/missing');
+    $request->attributes->set(ResponseAllowances::ATTRIBUTE, ['https://forms.example.org']);
+
+    $response = new LaravelResponse('', 404, ['Content-Security-Policy' => SITE_POLICY]);
+
+    app(ResponseAllowances::class)->apply(new RequestHandled($request, $response));
+
+    expect($response->headers->get('Content-Security-Policy'))->toBe(FORM_POLICY);
+});
+
+it('does not read the allowed list for a response that showed no form', function (): void {
+    app()->instance(SettingsRepository::class, new class extends FileSettingsRepository
+    {
+        public function find(string $addon): Settings
+        {
+            throw new RuntimeException('The settings were read.');
+        }
+    });
+
+    $this->get(formPage())->assertOk()->assertHeader('Content-Security-Policy', SITE_POLICY);
 });
