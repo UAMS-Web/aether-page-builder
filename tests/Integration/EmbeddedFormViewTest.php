@@ -139,7 +139,7 @@ it('tells the editor on save when an address will not be shown', function (strin
     'off the list' => ['https://evil.example/f', false],
 ]);
 
-it('offers the allowed list as a Control Panel setting and publishes the start script', function (): void {
+it('offers the allowed list as a Control Panel setting', function (): void {
     $blueprint = Addon::get('uams-web/aether-page-builder')->settingsBlueprint();
     if (! $blueprint instanceof Blueprint) {
         throw new RuntimeException('The add-on offers no settings blueprint.');
@@ -150,8 +150,17 @@ it('offers the allowed list as a Control Panel setting and publishes the start s
         throw new RuntimeException('The settings blueprint holds no allowed list.');
     }
 
-    expect($field->type())->toBe('list')
-        ->and(array_map(basename(...), array_keys(ServiceProvider::pathsToPublish(ServiceProvider::class, 'aether-page-builder'))))->toContain('frontend');
+    expect($field->type())->toBe('list');
+});
+
+it('publishes the start script from the package, wherever the host runs from', function (): void {
+    $paths = ServiceProvider::pathsToPublish(ServiceProvider::class, 'aether-page-builder');
+    $origin = array_search(public_path('vendor/aether-page-builder/frontend'), $paths, true);
+
+    // A relative origin would resolve against the host's directory, where no such folder is
+    $source = dirname((string) new ReflectionClass(ServiceProvider::class)->getFileName());
+    expect($origin)->toStartWith("{$source}/..")
+        ->and(is_file("{$origin}/embedded-forms.js"))->toBeTrue();
 });
 
 /**
