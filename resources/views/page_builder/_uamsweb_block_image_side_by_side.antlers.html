@@ -121,6 +121,7 @@
 {{# Render the Block #}}
 
 {{ if $block_valid }}
+	{{ $side_by_side_image_source = image:id ?? image:url }}
 	{{ block_id = {page_builder_block_auto_id} }}
 	{{ partial:page_builder/uamsweb_block
 		auto_block_id="true"
@@ -132,20 +133,20 @@
 			<div class="col-12 col-md-6 image-container" aria-label="{{ image:alt }}" role="img">
 				<style nonce="{{ csp_nonce }}">
 					#{{ block_id }} .image-container {
-						--bg-xxs:    url("{{ glide :src='image:url' w='576'  h='324'  :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-xxs-2x: url("{{ glide :src='image:url' w='1152' h='648'  :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-xs:     url("{{ glide :src='image:url' w='768'  h='432'  :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-xs-2x:  url("{{ glide :src='image:url' w='1536' h='864'  :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-sm:     url("{{ glide :src='image:url' w='992'  h='558'  :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-sm-2x:  url("{{ glide :src='image:url' w='1984' h='1116' :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-md:     url("{{ glide :src='image:url' w='1200' h='675'  :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-md-2x:  url("{{ glide :src='image:url' w='2400' h='1350' :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-lg:     url("{{ glide :src='image:url' w='1500' h='844'  :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-lg-2x:  url("{{ glide :src='image:url' w='3000' h='1688' :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-xl:     url("{{ glide :src='image:url' w='1921' h='1081' :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-xl-2x:  url("{{ glide :src='image:url' w='3842' h='2161' :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-xxl:    url("{{ glide :src='image:url' w='2560' h='1440' :fit='$side_by_side_fit' absolute='true' }}");
-						--bg-xxl-2x: url("{{ glide :src='image:url' w='5120' h='2880' :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-xxs:    url("{{ glide :src='$side_by_side_image_source' w='576'  h='324'  :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-xxs-2x: url("{{ glide :src='$side_by_side_image_source' w='1152' h='648'  :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-xs:     url("{{ glide :src='$side_by_side_image_source' w='768'  h='432'  :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-xs-2x:  url("{{ glide :src='$side_by_side_image_source' w='1536' h='864'  :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-sm:     url("{{ glide :src='$side_by_side_image_source' w='992'  h='558'  :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-sm-2x:  url("{{ glide :src='$side_by_side_image_source' w='1984' h='1116' :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-md:     url("{{ glide :src='$side_by_side_image_source' w='1200' h='675'  :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-md-2x:  url("{{ glide :src='$side_by_side_image_source' w='2400' h='1350' :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-lg:     url("{{ glide :src='$side_by_side_image_source' w='1500' h='844'  :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-lg-2x:  url("{{ glide :src='$side_by_side_image_source' w='3000' h='1688' :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-xl:     url("{{ glide :src='$side_by_side_image_source' w='1921' h='1081' :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-xl-2x:  url("{{ glide :src='$side_by_side_image_source' w='3842' h='2161' :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-xxl:    url("{{ glide :src='$side_by_side_image_source' w='2560' h='1440' :fit='$side_by_side_fit' absolute='true' }}");
+						--bg-xxl-2x: url("{{ glide :src='$side_by_side_image_source' w='5120' h='2880' :fit='$side_by_side_fit' absolute='true' }}");
 					}
 				</style>
 				<div class="image-inner-container"></div>

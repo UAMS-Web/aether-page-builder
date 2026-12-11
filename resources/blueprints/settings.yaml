@@ -1,0 +1,15 @@
+tabs:
+  main:
+    display: Main
+    sections:
+      -
+        display: 'Embedded forms'
+        fields:
+          -
+            handle: allowed_origins
+            field:
+              type: list
+              display: 'Allowed form origins'
+              instructions: 'The Embedded Form blocks only show forms from these origins. Add one per line, as a host (`forms.example.org`) or a URL. Only https is accepted, and anything after the host is dropped.'
+              validate:
+                - 'new UAMSWeb\Aether\PageBuilder\Rules\FormOrigin'

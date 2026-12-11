@@ -73,7 +73,7 @@ beforeEach(function (): void {
 it('registers the shipped blocks and sets on the application registry at boot', function (): void {
     // Expect the add-on's own provider to have filled the shared registry
     $registry = app(BlockRegistry::class);
-    expect($registry->handles(BlockRegistry::BLOCK))->toHaveCount(17)
+    expect($registry->handles(BlockRegistry::BLOCK))->toHaveCount(19)
         ->and($registry->handles(BlockRegistry::SET))->toHaveCount(13);
 });
 
@@ -85,7 +85,8 @@ it('registers the blocks in the order the replicator listed them', function (): 
     // Expect each group to list its blocks as the page_builder fieldset did, by handle
     expect(groupedHandles($registry, BlockRegistry::BLOCK))->toBe([
         'interactive' => [
-            'uamsweb_block_action_bar', 'uamsweb_block_button', 'uamsweb_block_cta', 'uamsweb_block_form',
+            'uamsweb_block_action_bar', 'uamsweb_block_button', 'uamsweb_block_cta', 'uamsweb_block_embedded_form',
+            'uamsweb_block_embedded_form_module', 'uamsweb_block_form',
             'uamsweb_block_gallery', 'uamsweb_block_link_list', 'uamsweb_block_livewhale',
             'uamsweb_block_map', 'uamsweb_block_rss',
             'uamsweb_block_image_side_by_side', 'uamsweb_block_stacked', 'uamsweb_block_overlay',

@@ -1,0 +1,22 @@
+title: 'UAMSWeb Block, Embedded Form'
+fields:
+  -
+    handle: form_url
+    field:
+      type: text
+      input_type: url
+      display: 'Form Address'
+      instructions: 'The https address of the form. Its origin must be on the allowed list.'
+      localizable: false
+      validate:
+        - required
+        - 'new UAMSWeb\Aether\PageBuilder\Rules\AllowedFormOrigin'
+  -
+    handle: show_fallback_link
+    field: aether-shared::uamsweb_common.true_false
+    config:
+      display: 'Show the fallback link?'
+      instructions: 'Prints "Trouble with the form? Open it in a new tab." under the form.'
+      default: false
+      replicator_preview: false
+      localizable: false

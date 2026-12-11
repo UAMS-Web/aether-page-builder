@@ -21,15 +21,20 @@
 		] | classes | collapse_whitespace
 	}}"
 >
+	{{ $card_image_source = image:id ?? image:url }}
+	{{ $card_image_455 = {glide :src="$card_image_source" w="455" h="256" fit="crop_focal"} }}
+	{{ $card_image_910 = {glide :src="$card_image_source" w="910" h="512" fit="crop_focal"} }}
+	{{ $card_image_433 = {glide :src="$card_image_source" w="433" h="244" fit="crop_focal"} }}
+	{{ $card_image_866 = {glide :src="$card_image_source" w="866" h="487" fit="crop_focal"} }}
 	<picture>
-		<source srcset="{{ glide :src="image:url" w="455" h="256" fit="crop_focal" }} 1x, {{ glide :src="image:url" w="910" h="512" fit="crop_focal" }} 2x" media="(min-width: 1921px)">
-		<source srcset="{{ glide :src="image:url" w="433" h="244" fit="crop_focal" }} 1x, {{ glide :src="image:url" w="866" h="487" fit="crop_focal" }} 2x" media="(min-width: 1500px)">
-		<source srcset="{{ glide :src="image:url" w="455" h="256" fit="crop_focal" }} 1x, {{ glide :src="image:url" w="910" h="512" fit="crop_focal" }} 2x" media="(min-width: 992px)">
-		<source srcset="{{ glide :src="image:url" w="433" h="244" fit="crop_focal" }} 1x, {{ glide :src="image:url" w="866" h="487" fit="crop_focal" }} 2x" media="(min-width: 768px)">
-		<source srcset="{{ glide :src="image:url" w="455" h="256" fit="crop_focal" }} 1x, {{ glide :src="image:url" w="910" h="512" fit="crop_focal" }} 2x" media="(min-width: 1px)">
+		<source srcset="{{ $card_image_455 }} 1x, {{ $card_image_910 }} 2x" media="(min-width: 1921px)">
+		<source srcset="{{ $card_image_433 }} 1x, {{ $card_image_866 }} 2x" media="(min-width: 1500px)">
+		<source srcset="{{ $card_image_455 }} 1x, {{ $card_image_910 }} 2x" media="(min-width: 992px)">
+		<source srcset="{{ $card_image_433 }} 1x, {{ $card_image_866 }} 2x" media="(min-width: 768px)">
+		<source srcset="{{ $card_image_455 }} 1x, {{ $card_image_910 }} 2x" media="(min-width: 1px)">
 		{{# Fallback #}}
 		<img
-			src="{{ glide :src="image:url" w="455" h="256" fit="crop_focal" }}"
+			src="{{ $card_image_455 }}"
 			alt="{{ alt_override ?? image:alt }}"
 			{{ itemprop | attribute:itemprop }}
 			{{ ( itemprop ? image:url : null) | attribute:content }}

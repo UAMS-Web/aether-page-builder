@@ -65,12 +65,12 @@ const MOVED_SHARED_FIELDS = [
     'uamsweb_common_images' => ['portrait', 'portrait_wide', 'image_1920x1080', 'image_1920x960', 'image_455x256'],
 ];
 
-it('ships the page builder fieldsets: 30 moved, article_with_sets and 3 holding the moved shared fields', function (): void {
-    // Expect the page builder, the common block, article_with_sets, 16 blocks, 12 sets and the 3 shared-field fieldsets
+it('ships the page builder fieldsets: 30 moved, article_with_sets, 3 holding the moved shared fields and 2 embedded form blocks', function (): void {
+    // Expect the page builder, the common block, article_with_sets, 18 blocks, 12 sets and the 3 shared-field fieldsets
     $handles = fieldsetHandlesIn('resources/fieldsets');
-    expect($handles)->toHaveCount(34)
+    expect($handles)->toHaveCount(36)
         ->and($handles)->toContain('page_builder', 'uamsweb_common_block', 'article_with_sets', ...array_keys(MOVED_SHARED_FIELDS))
-        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_block_')))->toHaveCount(16)
+        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_block_')))->toHaveCount(18)
         ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_set_')))->toHaveCount(12);
 });
 
@@ -186,8 +186,8 @@ it('reads each shared field through aether-shared, with the fieldset, the field 
         }
     }
 
-    // Expect the 111 references that remain: 103 single fields and 8 whole imports
-    expect($references)->toHaveCount(111)
+    // Expect the 112 references that remain: 104 single fields and 8 whole imports
+    expect($references)->toHaveCount(112)
         ->and(array_filter($references, fn (array $r): bool => $r[1] === 'import'))->toHaveCount(8);
 
     // Expect each one to resolve to a fieldset, and each single field to a field with a type
