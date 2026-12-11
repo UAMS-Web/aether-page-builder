@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as LaravelResponse;
 use Illuminate\Support\Facades\Route;
 use Statamic\Addons\FileSettingsRepository;
 use Statamic\Contracts\Addons\Settings;
@@ -13,7 +14,6 @@ use Statamic\Facades\Addon;
 use Statamic\Facades\Antlers;
 use Statamic\StaticCaching\Middleware\Cache;
 use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Http\Response as LaravelResponse;
 use UAMSWeb\Aether\PageBuilder\EmbeddedForms\ResponseAllowances;
 
 /**
