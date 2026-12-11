@@ -137,7 +137,9 @@ it('drops an origin from a cached page once it leaves the list or the option is 
 })->with([
     'off the list' => [function (): void {
         $settings = app(SettingsRepository::class);
-        assert(property_exists($settings, 'origins'));
+        if (! property_exists($settings, 'origins')) {
+            throw new RuntimeException('The in-memory settings repository is not bound.');
+        }
         $settings->origins = [];
     }],
     'option off' => [function (): void {
