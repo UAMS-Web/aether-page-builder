@@ -45,6 +45,8 @@ final class ResponseAllowances
     {
         // Recorded with the option off too, so a page cached then is ready when it is turned on
         $request = app(Request::class);
+        // Equivalent mutant: the order of the record never shows, as the allowed list orders what is added
+        // @pest-mutate-ignore: ConcatSwitchSides
         $request->attributes->set(self::ATTRIBUTE, $request->attributes->getString(self::ATTRIBUTE)." {$origin}");
     }
 
