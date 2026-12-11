@@ -32,7 +32,7 @@ php artisan vendor:publish --tag=aether-page-builder-config
 
 ## Embedded forms
 
-The **Embedded Form** and **UAMS Embedded Form** blocks show a form from another site in a frame sized to the form. Nothing embeds until a site administrator adds the form's origin in the Control Panel, in the settings of the add-on (**Addons**, then **Aether Page Builder**, then **Settings**). The [reference](docs/wiki/Reference.md#embedded-forms) covers the settings, the published script, and what the form's own site has to provide.
+The **Embedded Form** and **UAMS Embedded Form** blocks show a form from another site in a frame sized to the form. Nothing embeds until a site administrator adds the form's origin in the Control Panel, in the settings of the add-on (**Addons**, then **Aether Page Builder**, then **Settings**). A site that sends a content security policy can set `embedded_forms.csp_allowances` to `true`, and the add-on adds the form's origin and the resizer script to the policy of the pages that show a form, and of no others. The [reference](docs/wiki/Reference.md#embedded-forms) covers the settings, the published script, and what the form's own site has to provide.
 
 ## Development
 

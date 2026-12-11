@@ -10,6 +10,7 @@ The file is `config/aether-page-builder.php` after `php artisan vendor:publish -
 | `sets.disabled` | a list of Bard set handles | `[]` | Bard sets left out of the article-with-sets field, with the same precedence. |
 | `side_by_side.collections` | a list of collection handles | `['pages', 'reusable_content', 'clinical_locations', 'clinical_expertise']` | Collections that get the `side_by_side_alignments` computed value the Side-by-Side Image & Text block's auto-alternating options read. List only collections whose `page_builder` field is the replicator, because a Bard `page_builder` cannot hold the block. |
 | `embedded_forms.resizer_src` | a script URL | the pinned `@iframe-resizer/parent` 5.5.9 build on jsDelivr | The library that sizes an embedded form's frame. |
+| `embedded_forms.csp_allowances` | `true` or `false` | `false` | Whether a response that shows a form has the form's origin and `resizer_src` added to its content security policy. |
 | `embedded_forms.resizer_integrity` | an integrity hash, or `null` | the hash of the default script | The `integrity` attribute of that script. Change it with `resizer_src`, or set `null` for none. |
 
 ## Embedded forms
@@ -19,7 +20,7 @@ The **Embedded Form** block (`uamsweb_block_embedded_form`) is a form alone. The
 - **Allowed origins.** The list is a setting of the add-on in the Control Panel, one host or URL per line. Only https is accepted. It is empty after installation, so no form shows. A block whose address is off the list prints nothing on the page, and the entry does not save until the address is allowed.
 - **Published script.** The frames are started by a script the host publishes to `public/vendor/aether-page-builder/frontend` with `php artisan vendor:publish --tag=aether-page-builder --force`, which `php please install` also runs.
 - **The form's site** supplies the [iframe-resizer child script](https://iframe-resizer.com) and a `frame-ancestors` policy that allows this site. The add-on adds `embedded` to the form address so the form can tell it is framed.
-- **Content security policy.** A site that sends one has to allow the resizer script's host in `script-src` and the form's origin in `frame-src`.
+- **Content security policy.** A site that sends one has to allow the resizer script in `script-src` and the form's origin in `frame-src`. With `embedded_forms.csp_allowances` set to `true`, the add-on does this for the responses that show an allowed form and leaves every other response as it was. It changes the `Content-Security-Policy` and `Content-Security-Policy-Report-Only` headers after the application's middleware has written them, and a `half` static cache hit gets the same sources. It does not reach a policy the web server adds, or pages under `full` static caching, which are served as files. A policy using `'strict-dynamic'` ignores source addresses, so the script stays blocked there, and a `<meta>` policy is not changed. A script address on the site itself is left to the policy's `'self'`.
 - **License.** iframe-resizer is not part of this add-on. It is GPL-3.0 or commercially licensed, and the frames are started with the `GPLv3` key.
 
 ## Registry

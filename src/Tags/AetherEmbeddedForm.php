@@ -7,6 +7,7 @@ namespace UAMSWeb\Aether\PageBuilder\Tags;
 use Statamic\Tags\Tags;
 use UAMSWeb\Aether\PageBuilder\EmbeddedForms\AllowedList;
 use UAMSWeb\Aether\PageBuilder\EmbeddedForms\Origins;
+use UAMSWeb\Aether\PageBuilder\EmbeddedForms\ResponseAllowances;
 
 /**
  * Decides whether an Embedded Form block's address may be framed, and gives its
@@ -28,6 +29,11 @@ class AetherEmbeddedForm extends Tags
         $url = is_string($url) ? trim($url) : '';
 
         $origin = Origins::allowedOrigin($url, AllowedList::origins());
+
+        // Let the response's content security policy admit the frame and its script
+        if ($origin !== null) {
+            app(ResponseAllowances::class)->record($origin);
+        }
 
         $src = config('aether-page-builder.embedded_forms.resizer_src');
         $integrity = config('aether-page-builder.embedded_forms.resizer_integrity');

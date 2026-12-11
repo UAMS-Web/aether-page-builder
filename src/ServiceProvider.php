@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\PageBuilder;
 
+use Illuminate\Foundation\Http\Events\RequestHandled;
+use Illuminate\Routing\Events\ResponsePrepared;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Statamic\Providers\AddonServiceProvider;
+use UAMSWeb\Aether\PageBuilder\EmbeddedForms\ResponseAllowances;
 
 /**
  * Service provider for the add-on.
@@ -62,6 +66,11 @@ class ServiceProvider extends AddonServiceProvider
      */
     public function bootAddon(): void
     {
+        // Widen the content security policy of responses that show an embedded form. This
+        // listens at boot, so it runs before the static cacher's own listener stores the response.
+        Event::listen(ResponsePrepared::class, [ResponseAllowances::class, 'stamp']);
+        Event::listen(RequestHandled::class, [ResponseAllowances::class, 'apply']);
+
         // Add the views as the last place a view is looked for, so a host copy of any of them wins
         View::addLocation(__DIR__.'/../resources/views');
 

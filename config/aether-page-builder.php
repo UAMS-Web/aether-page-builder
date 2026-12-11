@@ -49,6 +49,11 @@ return [
         'resizer_src' => 'https://cdn.jsdelivr.net/npm/@iframe-resizer/parent@5.5.9/index.umd.js',
         'resizer_integrity' => 'sha384-V7Ws2OLvmVX9OHhKQE7gpeas2BOreYvhdNBge/zgsKG5JX1jm8dgoJ/l9kd9V/cB',
 
+        // Whether a response that shows a form gets the form's origin added to `frame-src`,
+        // and `resizer_src` to `script-src`, in the content security policy your application
+        // sends. Other responses are left alone. Off, nothing touches your policy.
+        'csp_allowances' => false,
+
     ],
 
     'side_by_side' => [
