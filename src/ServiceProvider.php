@@ -49,7 +49,7 @@ class ServiceProvider extends AddonServiceProvider
     // although tests/Integration/EmbeddedFormViewTest.php pins the published folder.
     // @pest-mutate-ignore: RemoveArrayItem
     protected $publishables = [
-        'resources/frontend' => 'frontend',
+        __DIR__.'/../resources/frontend' => 'frontend',
     ];
 
     /**
