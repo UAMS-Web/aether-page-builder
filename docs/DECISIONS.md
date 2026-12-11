@@ -45,3 +45,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Requiring `aether-tables` and reading its fields by namespace: `aether-tables` already requires the page builder, so the dependency would be circular. Keeping host copies: `UAMS-Web/uams-statamic#1702` deletes them. Shipping the three fieldsets under `aether-page-builder::`: two copies of 19 fields can drift, and the fields belong to `aether-tables`.
 
 **Companion.** `UAMS-Web/aether-page-builder#51`, with the follow-ups `UAMS-Web/aether-page-builder#62` and `UAMS-Web/aether-page-builder#63`.
+
+## 2026-12-11: The Embedded Form blocks get a resizer of our own (UAMS-Web/aether-page-builder#105)
+
+**Decision.** The Embedded Form blocks stop depending on iframe-resizer. A parent script of our own sizes the frames and speaks the message protocol of the iframe-resizer v5 child script the form sites already serve. It lives in its own repository in the `UAMS-Web` organization, under a name that does not start with `aether-`, and the page builder switches to it.
+
+**Why.** The GPL grant is not established for this use. The pinned parent script's header limits the GPL to non-commercial use, the vendor's pricing page lists cross-origin iframes as a commercial-tier feature and asks open-source users to publish under GPL v3, and this repository and `UAMS-Web/uams-statamic` are public under MIT.
+
+**Rejected.** Buying a Professional or Business license: it ties every consumer of the add-on to a purchase and a key. Asking the vendor in writing: it settles one reading of the terms and leaves the dependency in place.
+
+**Companion.** `UAMS-Web/aether-page-builder#105` for the reasoning and `UAMS-Web/aether-page-builder#120` for creating the repository and the script, and `UAMS-Web/aether-page-builder#122` for the page builder's switch. Open: the repository's name, the form sites' child script has its own license question, and cross-origin behavior of the GPL edition was not tested.
