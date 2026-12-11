@@ -40,19 +40,6 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     /**
-     * The front-end script of the Embedded Form blocks, which the host publishes to
-     * `public/vendor/aether-page-builder/frontend` (`php please install` does).
-     *
-     * @var array<string, string>
-     */
-    // A property default holds no executable line, so coverage reports the item as uncovered
-    // although tests/Integration/EmbeddedFormViewTest.php pins the published folder.
-    // @pest-mutate-ignore: RemoveArrayItem
-    protected $publishables = [
-        __DIR__.'/../resources/frontend' => 'frontend',
-    ];
-
-    /**
      * Bind the block registry as one shared instance, so every add-on fills the same one.
      */
     public function register(): void
@@ -81,5 +68,24 @@ class ServiceProvider extends AddonServiceProvider
         /** @var list<string> $collections */
         $collections = config('aether-page-builder.side_by_side.collections', []);
         $this->app->make(SideBySideAlignmentComputedsRegistrar::class)->register($collections);
+    }
+
+    /**
+     * Publish the front-end script of the Embedded Form blocks to
+     * `public/vendor/aether-page-builder/frontend` (`php please install` does).
+     *
+     * The origin starts at this package's directory, because a relative one resolves against
+     * the host's. It is set here rather than in the property's default, so that a test covers it.
+     *
+     * @return $this
+     */
+    #[\Override]
+    protected function bootPublishables()
+    {
+        $this->publishables = [__DIR__.'/../resources/frontend' => 'frontend'];
+
+        parent::bootPublishables();
+
+        return $this;
     }
 }
