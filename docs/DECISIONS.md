@@ -54,4 +54,4 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 **Rejected.** Buying a Professional or Business license: it ties every consumer of the add-on to a purchase and a key. Asking the vendor in writing: it settles one reading of the terms and leaves the dependency in place.
 
-**Companion.** `UAMS-Web/aether-page-builder#105` for the reasoning and `UAMS-Web/aether-page-builder#120` for creating the repository and the script, and `UAMS-Web/aether-page-builder#122` for the page builder's switch. Open: the form sites' child script has its own license question, and cross-origin behavior of the GPL edition was not tested.
+**Companion.** `UAMS-Web/aether-page-builder#105` for the reasoning and `UAMS-Web/uams-iframe-resizer#3` for creating the repository and the script, and `UAMS-Web/aether-page-builder#122` for the page builder's switch. Open: the form sites' child script has its own license question, and cross-origin behavior of the GPL edition was not tested.
