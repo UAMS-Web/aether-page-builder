@@ -161,6 +161,7 @@ it('adds a script source only for an https address that can stand in a policy', 
     expect($policy)->toEndWith($source === null ? "script-src 'self'" : "script-src 'self' {$source}");
 })->with([
     'a query is left off' => ['https://cdn.example.net:8443/r.js?v=1', 'https://cdn.example.net:8443/r.js'],
+    'no path' => ['https://cdn.example.net', 'https://cdn.example.net'],
     'a file on this site' => ['/js/resizer.js', null],
     'plain http' => ['http://cdn.example.net/r.js', null],
     'a path that would end the directive' => ['https://cdn.example.net/r.js;x', null],
@@ -203,7 +204,7 @@ it('widens a page that was cached while the option was off, once it is on', func
 
 it('widens a response that was never prepared by the router, from the request alone', function (): void {
     $request = Request::create('/missing');
-    $request->attributes->set(ResponseAllowances::ATTRIBUTE, ['https://forms.example.org']);
+    $request->attributes->set(ResponseAllowances::ATTRIBUTE, 'https://forms.example.org');
 
     $response = new LaravelResponse('', 404, ['Content-Security-Policy' => SITE_POLICY]);
 
@@ -222,4 +223,17 @@ it('does not read the allowed list for a response that showed no form', function
     });
 
     $this->get(formPage())->assertOk()->assertHeader('Content-Security-Policy', SITE_POLICY);
+});
+
+it('widens a policy sent as two headers', function (): void {
+    $request = Request::create('/page');
+    $request->attributes->set(ResponseAllowances::ATTRIBUTE, 'https://forms.example.org');
+
+    $response = new LaravelResponse('');
+    $response->headers->set('Content-Security-Policy', ["frame-src 'self'", "frame-src 'none'"]);
+
+    app(ResponseAllowances::class)->apply(new RequestHandled($request, $response));
+
+    expect($response->headers->all('content-security-policy'))
+        ->toBe(["frame-src 'self' https://forms.example.org, frame-src https://forms.example.org"]);
 });

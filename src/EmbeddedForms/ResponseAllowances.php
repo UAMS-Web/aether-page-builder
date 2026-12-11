@@ -7,7 +7,6 @@ namespace UAMSWeb\Aether\PageBuilder\EmbeddedForms;
 use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Events\ResponsePrepared;
-use Symfony\Component\HttpFoundation\Request as BaseRequest;
 
 /**
  * Widens the content security policy of the responses that show an embedded form,
@@ -46,7 +45,7 @@ final class ResponseAllowances
     {
         // Recorded with the option off too, so a page cached then is ready when it is turned on
         $request = app(Request::class);
-        $request->attributes->set(self::ATTRIBUTE, [...self::recorded($request), $origin]);
+        $request->attributes->set(self::ATTRIBUTE, $request->attributes->getString(self::ATTRIBUTE)." {$origin}");
     }
 
     /**
@@ -56,11 +55,11 @@ final class ResponseAllowances
      */
     public function stamp(ResponsePrepared $event): void
     {
-        $origins = self::recorded($event->request);
+        $origins = $event->request->attributes->getString(self::ATTRIBUTE);
 
-        if ($origins !== []) {
+        if ($origins !== '') {
             // Keep what a cached page already carries: a hit renders only its `nocache` regions
-            $event->response->headers->set(self::HEADER, implode(' ', [...$event->response->headers->all(self::HEADER), ...$origins]));
+            $event->response->headers->set(self::HEADER, implode(' ', [...$event->response->headers->all(self::HEADER), $origins]));
         }
     }
 
@@ -75,12 +74,13 @@ final class ResponseAllowances
 
         // Collect what the response carries and what this request rendered, which an error
         // page holds on the request alone
-        $found = [...$headers->all(self::HEADER), ...self::recorded($event->request)];
+        $recorded = $event->request->attributes->getString(self::ATTRIBUTE);
 
-        if ($found === []) {
+        if (! $headers->has(self::HEADER) && $recorded === '') {
             return;
         }
 
+        $found = implode(' ', [...$headers->all(self::HEADER), $recorded]);
         $headers->remove(self::HEADER);
 
         if (config('aether-page-builder.embedded_forms.csp_allowances') !== true) {
@@ -88,7 +88,7 @@ final class ResponseAllowances
         }
 
         // Keep only what is still on the allowed list, which a cached page may predate
-        $frames = array_values(array_intersect(AllowedList::origins(), explode(' ', implode(' ', $found))));
+        $frames = array_intersect(AllowedList::origins(), explode(' ', $found));
 
         if ($frames === []) {
             return;
@@ -97,28 +97,11 @@ final class ResponseAllowances
         $script = self::scriptSource(config('aether-page-builder.embedded_forms.resizer_src'));
 
         foreach (self::POLICY_HEADERS as $name) {
-            $policies = array_values(array_filter($headers->all($name), is_string(...)));
-
-            if ($policies !== []) {
-                $headers->set($name, array_map(
-                    static fn (string $policy): string => ContentSecurityPolicy::widen($policy, $frames, $script),
-                    $policies,
-                ));
+            // Several headers of one name mean what one header with commas means
+            if ($headers->has($name)) {
+                $headers->set($name, ContentSecurityPolicy::widen(implode(', ', $headers->all($name)), $frames, $script));
             }
         }
-    }
-
-    /**
-     * The origins recorded on a request.
-     *
-     * @param  BaseRequest  $request  The request.
-     * @return list<string> The origins.
-     */
-    private static function recorded(BaseRequest $request): array
-    {
-        $origins = $request->attributes->get(self::ATTRIBUTE);
-
-        return is_array($origins) ? array_values(array_filter($origins, is_string(...))) : [];
     }
 
     /**

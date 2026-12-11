@@ -19,7 +19,7 @@ final class ContentSecurityPolicy
      * the directive nor a fallback is left as it is, so nothing gets narrower.
      *
      * @param  string  $policy  The header value.
-     * @param  list<string>  $frames  Origins to allow in a frame.
+     * @param  array<string>  $frames  Origins to allow in a frame.
      * @param  ?string  $script  The script address to allow, if any.
      * @return string The widened header value.
      */
@@ -35,7 +35,7 @@ final class ContentSecurityPolicy
      * One policy with the sources added.
      *
      * @param  string  $policy  The policy.
-     * @param  list<string>  $frames  Origins to allow in a frame.
+     * @param  array<string>  $frames  Origins to allow in a frame.
      * @param  ?string  $script  The script address to allow, if any.
      * @return string The widened policy.
      */
@@ -44,7 +44,7 @@ final class ContentSecurityPolicy
         // Read the directives by name, keeping the first of a repeated one as browsers do
         $directives = [];
         foreach (explode(';', $policy) as $part) {
-            $words = preg_split('/\s+/', $part, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $words = preg_split('/\s+/', $part, flags: PREG_SPLIT_NO_EMPTY) ?: [];
             if ($words !== []) {
                 $directives[strtolower($words[0])] ??= $words;
             }
@@ -66,11 +66,11 @@ final class ContentSecurityPolicy
     /**
      * The directives with sources added to one of them.
      *
-     * @param  array<string, non-empty-list<string>>  $directives  Each directive's name and sources.
+     * @param  array<string, non-empty-array<string>>  $directives  Each directive's name and sources.
      * @param  string  $name  The directive to widen.
      * @param  list<string>  $fallbacks  The directives that govern when it is not set, nearest first.
-     * @param  list<string>  $sources  The sources to add.
-     * @return array<string, non-empty-list<string>> The directives.
+     * @param  array<string>  $sources  The sources to add.
+     * @return array<string, non-empty-array<string>> The directives.
      */
     private static function allow(array $directives, string $name, array $fallbacks, array $sources): array
     {
@@ -90,7 +90,7 @@ final class ContentSecurityPolicy
         // 'none' only counts alone, so it goes when a source arrives
         $kept = array_filter(array_slice($governing, 1), static fn (string $word): bool => strtolower($word) !== "'none'");
 
-        $directives[$name] = [$name, ...array_values(array_unique([...$kept, ...$sources]))];
+        $directives[$name] = [$name, ...array_unique([...$kept, ...$sources])];
 
         return $directives;
     }
