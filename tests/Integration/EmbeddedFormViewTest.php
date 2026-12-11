@@ -158,7 +158,8 @@ it('publishes the start script from the package, wherever the host runs from', f
     $origin = array_search(public_path('vendor/aether-page-builder/frontend'), $paths, true);
 
     // A relative origin would resolve against the host's directory, where no such folder is
-    expect($origin)->toStartWith(dirname((string) new ReflectionClass(ServiceProvider::class)->getFileName()))
+    $source = dirname((string) new ReflectionClass(ServiceProvider::class)->getFileName());
+    expect($origin)->toStartWith("{$source}/..")
         ->and(is_file("{$origin}/embedded-forms.js"))->toBeTrue();
 });
 
