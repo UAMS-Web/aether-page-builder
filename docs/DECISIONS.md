@@ -55,3 +55,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Buying a Professional or Business license: it ties every consumer of the add-on to a purchase and a key. Asking the vendor in writing: it settles one reading of the terms and leaves the dependency in place.
 
 **Companion.** `UAMS-Web/aether-page-builder#105` for the reasoning and `UAMS-Web/uams-iframe-resizer#3` for creating the repository and the script, and `UAMS-Web/aether-page-builder#122` for the page builder's switch. Open: the form sites' child script has its own license question, and cross-origin behavior of the GPL edition was not tested.
+
+## 2026-12-12: The Embedded Form blocks carry a copy of the resizer and drop its settings (UAMS-Web/aether-page-builder#122)
+
+**Decision.** The add-on keeps a copy of `uams-iframe-resizer` 0.2.0's parent script in `resources/frontend/`, published to the host's own origin beside the start script, with the resizer's license and a record of the version and SHA-256 that a test checks. The settings `embedded_forms.resizer_src` and `embedded_forms.resizer_integrity` and the `script-src` allowance are removed, and the content security policy handling widens `frame-src` only. A form's page is sized when it loads the resizer's own child script, and a frame whose form never answers keeps its starting height and scrolls, with the existing fallback link toggle as the only control for the link. This replaces the earlier plan, in the entry above, of a parent that speaks the iframe-resizer v5 child protocol.
+
+**Why.** The resizer's first release with a cross-origin path is its own protocol and child script, and compatibility with the vendor's child is built only if a form needs it (`UAMS-Web/uams-iframe-resizer#16`). A copy needs no Packagist listing, which stays with the owner (`UAMS-Web/uams-iframe-resizer#7`), and no `repositories` entry in every consumer's `composer.json`. Served from the host's own origin, the script needs no CDN, no integrity attribute and no policy change.
+
+**Rejected.** Requiring the package through Composer: it is not on Packagist, and a `vcs` entry is read only from a root `composer.json`, so each consumer would have to add one. Keeping `resizer_src` as a setting: it exists to point at a third-party CDN and no longer has one to point at.
+
+**Companion.** `UAMS-Web/aether-page-builder#122`; `UAMS-Web/uams-iframe-resizer#14` for the child script. Open: the form sites must add the child script with `data-parent-origin` for the frames to be sized, and a viewport-sized page grows to the resizer's `maxHeight` (`UAMS-Web/uams-iframe-resizer#19`).

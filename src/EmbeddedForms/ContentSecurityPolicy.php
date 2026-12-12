@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\PageBuilder\EmbeddedForms;
 
 /**
- * Adds a form's origin and the resizer script to a content security policy that
+ * Adds a form's origin to the frame sources of a content security policy that
  * somebody else wrote.
  */
 final class ContentSecurityPolicy
 {
     /**
-     * The policy with the frame and script sources added.
+     * The policy with the frame sources added.
      *
      * A header value may hold several policies separated by commas, and the browser
      * enforces every one, so each is widened. A directive the policy does not set
@@ -20,26 +20,24 @@ final class ContentSecurityPolicy
      *
      * @param  string  $policy  The header value.
      * @param  array<string>  $frames  Origins to allow in a frame.
-     * @param  ?string  $script  The script address to allow, if any.
      * @return string The widened header value.
      */
-    public static function widen(string $policy, array $frames, ?string $script): string
+    public static function widen(string $policy, array $frames): string
     {
         return implode(', ', array_map(
-            static fn (string $one): string => self::widenOne($one, $frames, $script),
+            static fn (string $one): string => self::widenOne($one, $frames),
             explode(',', $policy),
         ));
     }
 
     /**
-     * One policy with the sources added.
+     * One policy with the frame sources added.
      *
      * @param  string  $policy  The policy.
      * @param  array<string>  $frames  Origins to allow in a frame.
-     * @param  ?string  $script  The script address to allow, if any.
      * @return string The widened policy.
      */
-    private static function widenOne(string $policy, array $frames, ?string $script): string
+    private static function widenOne(string $policy, array $frames): string
     {
         // Read the directives by name, keeping the first of a repeated one as browsers do
         $directives = [];
@@ -52,12 +50,6 @@ final class ContentSecurityPolicy
 
         // Widen what governs a frame
         $directives = self::allow($directives, 'frame-src', ['child-src', 'default-src'], $frames);
-
-        // Widen what governs a script element, which `script-src-elem` does ahead of `script-src`
-        if ($script !== null) {
-            $name = isset($directives['script-src-elem']) ? 'script-src-elem' : 'script-src';
-            $directives = self::allow($directives, $name, ['default-src'], [$script]);
-        }
 
         // Write the policy back in its own order
         return implode('; ', array_map(static fn (array $words): string => implode(' ', $words), $directives));

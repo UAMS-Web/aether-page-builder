@@ -58,6 +58,7 @@
         "public/vendor/**",
         "build/**",
         "dist/**",
+        "resources/frontend/uams-iframe-resizer.js",
         "storage/**",
         "bootstrap/cache/**",
         "**/*.lock",

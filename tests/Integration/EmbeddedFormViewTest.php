@@ -55,8 +55,10 @@ it('frames an allowed address in either block', function (string $view): void {
         ->toContain('src="https://forms.example.org/intake?a=1&amp;b=&quot;x&quot;&amp;embedded"')
         ->toContain('data-origin="https://forms.example.org"')
         ->toContain('title="Embedded form"')
-        ->toContain('integrity="sha384-')
+        ->toContain('vendor/aether-page-builder/frontend/uams-iframe-resizer.js')
         ->toContain('vendor/aether-page-builder/frontend/embedded-forms.js')
+        ->not->toContain('integrity=')
+        ->not->toContain('jsdelivr')
         ->not->toContain('Trouble with the form?');
 })->with(['uamsweb_block_embedded_form', 'uamsweb_block_embedded_form_module']);
 
@@ -72,13 +74,10 @@ it('prints the fallback link under the frame when it is turned on', function (st
         ->and(strstr($out, '</iframe>'))->toContain('Trouble with the form?');
 })->with(['uamsweb_block_embedded_form', 'uamsweb_block_embedded_form_module']);
 
-it('leaves out the script integrity attribute when none is configured', function (): void {
-    config()->set('aether-page-builder.embedded_forms.resizer_src', '/js/resizer.js');
-    config()->set('aether-page-builder.embedded_forms.resizer_integrity');
+it('loads the resizer from this site, ahead of the script that starts it', function (): void {
+    $out = renderEmbeddedForm('uamsweb_block_embedded_form', ['form_url' => 'https://forms.example.org/f']);
 
-    expect(renderEmbeddedForm('uamsweb_block_embedded_form', ['form_url' => 'https://forms.example.org/f']))
-        ->toContain('src="/js/resizer.js"')
-        ->not->toContain('integrity=');
+    expect($out)->toMatch('~frontend/uams-iframe-resizer\.js.*frontend/embedded-forms\.js~s');
 });
 
 it('renders the module heading, description and background', function (string $background): void {
@@ -239,12 +238,6 @@ it('hands a view no address for a refused form', function (): void {
     );
 
     expect((string) $out)->toBe('[||]');
-});
-
-it('prints an empty script address when the configured one is not text', function (): void {
-    config()->set('aether-page-builder.embedded_forms.resizer_src');
-
-    expect(renderEmbeddedForm('uamsweb_block_embedded_form', ['form_url' => 'https://forms.example.org/f']))->toContain('src=""');
 });
 
 it('names the refused line, or its type, in the allowed list message', function (mixed $value, string $named): void {

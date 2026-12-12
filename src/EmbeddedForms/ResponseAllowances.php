@@ -96,33 +96,11 @@ final class ResponseAllowances
             return;
         }
 
-        $script = self::scriptSource(config('aether-page-builder.embedded_forms.resizer_src'));
-
         foreach (self::POLICY_HEADERS as $name) {
             // Several headers of one name mean what one header with commas means
             if ($headers->has($name)) {
-                $headers->set($name, ContentSecurityPolicy::widen(implode(', ', $headers->all($name)), $frames, $script));
+                $headers->set($name, ContentSecurityPolicy::widen(implode(', ', $headers->all($name)), $frames));
             }
         }
-    }
-
-    /**
-     * The policy source for the resizer script: its address without a query. Null for
-     * an address on this site, which the policy's own `'self'` covers, and for one
-     * that cannot stand in a policy.
-     *
-     * @param  mixed  $src  The configured script address.
-     * @return ?string The source.
-     */
-    private static function scriptSource(mixed $src): ?string
-    {
-        if (! is_string($src) || ! str_starts_with($src, 'https://')) {
-            return null;
-        }
-
-        $origin = Origins::originOf($src);
-        $path = (string) parse_url($src, PHP_URL_PATH);
-
-        return $origin === null || preg_match('/[;,\s\'"]/', $path) === 1 ? null : $origin.$path;
     }
 }
