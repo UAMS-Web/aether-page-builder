@@ -75,3 +75,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Leaving the option off and making each site opt in per frame: every Embedded Form frame is a form the site already trusts to size it, and the option widens nothing beyond showing that same frame.
 
 **Companion.** `UAMS-Web/aether-page-builder#122` for the copy; `UAMS-Web/uams-iframe-resizer#28` for the option. Open: `nativeSizing` is a separate decision (`UAMS-Web/uams-iframe-resizer#27`), and each form site has to load the 0.3.0 child script and call `bringIntoView()` after a step.
+
+## 2026-12-12: The Embedded Form blocks leave the resizer's `nativeSizing` off (UAMS-Web/aether-page-builder#127)
+
+**Decision.** The start script does not pass `nativeSizing`. A form on another origin is sized only when its page loads the resizer's child script, and a frame whose form never answers keeps its starting height and scrolls.
+
+**Why.** The option rests on an early draft specification and works only in Chrome and Edge 154 and later. Its only audience is a form owner who can add a `responsive-embedded-sizing` meta tag and a `window.requestResize()` call but not a script, and no such form has been identified. On a hosted service neither may be possible.
+
+**Rejected.** Always on: it carries the specification risk for every host with no known beneficiary. A setting: it adds an option, configuration, documentation and tests for the same absent audience.
+
+**Companion.** `UAMS-Web/aether-page-builder#126` for the copy; `UAMS-Web/uams-iframe-resizer#27` for the option. Revisit when a named form owner can add the meta tag but not a script, or when the specification stops being a draft.
