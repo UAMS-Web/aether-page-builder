@@ -85,3 +85,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Always on: it carries the specification risk for every host with no known beneficiary. A setting: it adds an option, configuration, documentation and tests for the same absent audience.
 
 **Companion.** `UAMS-Web/aether-page-builder#126` for the copy; `UAMS-Web/uams-iframe-resizer#27` for the option. Revisit when a named form owner can add the meta tag but not a script, or when the specification stops being a draft.
+
+## 2026-12-12: The Embedded Form blocks move to resizer 0.4.0 and bring a frame back into view when it loads its next step (UAMS-Web/aether-page-builder#135)
+
+**Decision.** The copy in `resources/frontend/` is `uams-iframe-resizer` 0.4.0, byte-identical to the tag's `dist/uams-iframe-resizer.js`, and the record names that version and SHA-256. The start script passes `{ bringIntoView: true, bringIntoViewOnLoad: true }` for every frame.
+
+**Why.** `bringIntoView` acts only for a form page that loads the child script and asks. A form that changes nothing can still leave a visitor partway down the page after a step, and `bringIntoViewOnLoad` covers a step that loads a new page without any change to the form's page.
+
+**Rejected.** Leaving the option off until each form asks through the child script: who controls a form's page differs from form to form, and some cannot be changed. A setting: no site has been identified that needs the option off.
+
+**Companion.** `UAMS-Web/aether-page-builder#126` for the earlier option; `UAMS-Web/uams-iframe-resizer#31` for this one. Accepted limits are those the resizer's README lists, among them a step that changes without loading a new page, and a slow step pulling back a visitor who scrolled on.
