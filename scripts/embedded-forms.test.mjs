@@ -1,8 +1,10 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 
-const source = readFileSync(new URL('../resources/frontend/embedded-forms.js', import.meta.url), 'utf8');
+const frontend = (name) => new URL(`../resources/frontend/${name}`, import.meta.url);
+const source = readFileSync(frontend('embedded-forms.js'), 'utf8');
 
 function frame(origin) {
     const attributes = { 'data-origin': origin };
@@ -20,7 +22,7 @@ function page(frames, readyState = 'complete') {
     const calls = [];
     const listeners = [];
     const context = {
-        window: { iframeResize: (options, element) => calls.push({ options, element }) },
+        window: { uamsIframeResize: (element, origin, ...rest) => calls.push({ element, origin, rest }) },
         document: {
             readyState,
             addEventListener: (event, listener) => listeners.push([event, listener]),
@@ -43,9 +45,9 @@ describe('the embedded forms start script', () => {
         run();
         run();
 
-        expect(calls.map((call) => [call.element, call.options.checkOrigin, call.options.license])).toEqual([
-            [frames[0], ['https://a.example'], 'GPLv3'],
-            [frames[1], ['https://b.example'], 'GPLv3'],
+        expect(calls.map((call) => [call.element, call.origin, call.rest])).toEqual([
+            [frames[0], 'https://a.example', []],
+            [frames[1], 'https://b.example', []],
         ]);
     });
 
@@ -60,13 +62,35 @@ describe('the embedded forms start script', () => {
         expect(calls).toHaveLength(1);
     });
 
-    it('does nothing without the resizer library', () => {
+    it('does nothing without the resizer', () => {
         const element = frame('https://a.example');
         const { run, context } = page([element]);
-        delete context.window.iframeResize;
+        delete context.window.uamsIframeResize;
 
         run();
 
         expect(element.attributes).not.toHaveProperty('data-aether-started');
+    });
+});
+
+describe('the resizer copy', () => {
+    const record = JSON.parse(readFileSync(frontend('uams-iframe-resizer.json'), 'utf8'));
+
+    it('is the file the record names', () => {
+        const digest = createHash('sha256').update(readFileSync(frontend('uams-iframe-resizer.js'))).digest('hex');
+
+        expect(digest).toBe(record.sha256);
+    });
+
+    it('defines the one global the start script calls', () => {
+        const context = { window: {} };
+        runInNewContext(`${readFileSync(frontend('uams-iframe-resizer.js'), 'utf8')};window.uamsIframeResize = uamsIframeResize`, context);
+
+        expect(typeof context.window.uamsIframeResize).toBe('function');
+    });
+
+    it('carries the license of the resizer', () => {
+        expect(readFileSync(frontend('uams-iframe-resizer.LICENSE'), 'utf8')).toMatch(/^MIT License/);
+        expect(record.license).toBe('MIT');
     });
 });

@@ -1,28 +1,19 @@
 /**
- * Start iframe-resizer on every embedded form frame on the page.
- *
- * Each frame trusts messages from its own form's origin only (data-origin, which the
- * server set from the allowed list). Each block prints this script, so a frame that is
+ * Start the resizer on every embedded form frame on the page, each trusted to its own origin only.
+ * The resizer is `uams-iframe-resizer.js`, published beside this file. A frame that was
  * already started is skipped.
  */
 (function () {
     'use strict'
 
     function start() {
-        if (typeof window.iframeResize !== 'function') {
+        if (typeof window.uamsIframeResize !== 'function') {
             return
         }
 
         document.querySelectorAll('iframe[data-aether-embedded-form]:not([data-aether-started])').forEach(function (frame) {
             frame.setAttribute('data-aether-started', '')
-            window.iframeResize(
-                {
-                    license: 'GPLv3',
-                    checkOrigin: [frame.getAttribute('data-origin')],
-                    log: false,
-                },
-                frame,
-            )
+            window.uamsIframeResize(frame, frame.getAttribute('data-origin'))
         })
     }
 

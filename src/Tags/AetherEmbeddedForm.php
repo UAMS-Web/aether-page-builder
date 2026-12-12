@@ -18,7 +18,7 @@ class AetherEmbeddedForm extends Tags
     /**
      * The values for the address in the `url` parameter.
      *
-     * @return array{embed_allowed: bool, embed_src: string, embed_url: string, embed_origin: string, embed_resizer_src: string, embed_resizer_integrity: string, embed_script_src: string}
+     * @return array{embed_allowed: bool, embed_src: string, embed_url: string, embed_origin: string, embed_resizer_src: string, embed_script_src: string}
      */
     public function index(): array
     {
@@ -30,21 +30,17 @@ class AetherEmbeddedForm extends Tags
 
         $origin = Origins::allowedOrigin($url, AllowedList::origins());
 
-        // Let the response's content security policy admit the frame and its script
+        // Let the response's content security policy admit the frame
         if ($origin !== null) {
             app(ResponseAllowances::class)->record($origin);
         }
-
-        $src = config('aether-page-builder.embedded_forms.resizer_src');
-        $integrity = config('aether-page-builder.embedded_forms.resizer_integrity');
 
         return [
             'embed_allowed' => $origin !== null,
             'embed_src' => $origin === null ? '' : Origins::embedUrl($url),
             'embed_url' => $origin === null ? '' : $url,
             'embed_origin' => $origin ?? '',
-            'embed_resizer_src' => is_string($src) ? $src : '',
-            'embed_resizer_integrity' => is_string($integrity) ? $integrity : '',
+            'embed_resizer_src' => asset('vendor/aether-page-builder/frontend/uams-iframe-resizer.js'),
             'embed_script_src' => asset('vendor/aether-page-builder/frontend/embedded-forms.js'),
         ];
     }

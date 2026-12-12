@@ -32,7 +32,7 @@ php artisan vendor:publish --tag=aether-page-builder-config
 
 ## Embedded forms
 
-The **Embedded Form** and **UAMS Embedded Form** blocks show a form from another site in a frame sized to the form. Nothing embeds until a site administrator adds the form's origin in the Control Panel, in the settings of the add-on (**Addons**, then **Aether Page Builder**, then **Settings**). A site that sends a content security policy can set `embedded_forms.csp_allowances` to `true`, and the add-on adds the form's origin and the resizer script to the policy of the pages that show a form, and of no others. The [reference](docs/wiki/Reference.md#embedded-forms) covers the settings, the published script, and what the form's own site has to provide.
+The **Embedded Form** and **UAMS Embedded Form** blocks show a form from another site in a frame sized to the form. Nothing embeds until a site administrator adds the form's origin in the Control Panel, in the settings of the add-on (**Addons**, then **Aether Page Builder**, then **Settings**). A site that sends a content security policy can set `embedded_forms.csp_allowances` to `true`, and the add-on adds the form's origin to the policy of the pages that show a form, and of no others. The [reference](docs/wiki/Reference.md#embedded-forms) covers the settings, the published script, and what the form's own site has to provide.
 
 ## Development
 
@@ -44,4 +44,4 @@ The add-on's gate is `composer ci`.
 
 MIT. See [`LICENSE`](LICENSE).
 
-The Embedded Form blocks load [iframe-resizer](https://iframe-resizer.com) from jsDelivr. It is not part of this add-on and has its own license, GPL-3.0 or commercial.
+The Embedded Form blocks size their frames with a copy of [`uams-iframe-resizer`](https://github.com/UAMS-Web/uams-iframe-resizer), also MIT, kept in `resources/frontend/` with its license.

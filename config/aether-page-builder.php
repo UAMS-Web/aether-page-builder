@@ -42,16 +42,10 @@ return [
 
     'embedded_forms' => [
 
-        // The iframe-resizer parent script that sizes an embedded form's frame, and its
-        // integrity hash, which the browser checks the file against. iframe-resizer is not part of this add-on: it is
-        // GPL-3.0 or commercially licensed. To serve your own copy, change `resizer_src`
-        // and set `resizer_integrity` to that file's hash, or to null for none.
-        'resizer_src' => 'https://cdn.jsdelivr.net/npm/@iframe-resizer/parent@5.5.9/index.umd.js',
-        'resizer_integrity' => 'sha384-V7Ws2OLvmVX9OHhKQE7gpeas2BOreYvhdNBge/zgsKG5JX1jm8dgoJ/l9kd9V/cB',
-
-        // Whether a response that shows a form gets the form's origin added to `frame-src`,
-        // and `resizer_src` to `script-src`, in the content security policy your application
-        // sends. Other responses are left alone. Off, nothing touches your policy.
+        // Whether a response that shows a form gets the form's origin added to `frame-src`
+        // in the content security policy your application sends. The scripts that size the
+        // frame are published to your own site, so `script-src` needs nothing added.
+        // Other responses are left alone. Off, nothing touches your policy.
         'csp_allowances' => false,
 
     ],

@@ -45,7 +45,7 @@ final class WritesSitePolicy
 
 const SITE_POLICY = "default-src 'self'; frame-src 'self'; script-src 'self'";
 
-const FORM_POLICY = "default-src 'self'; frame-src 'self' https://forms.example.org; script-src 'self' https://cdn.jsdelivr.net/npm/@iframe-resizer/parent@5.5.9/index.umd.js";
+const FORM_POLICY = "default-src 'self'; frame-src 'self' https://forms.example.org; script-src 'self'";
 
 beforeEach(function (): void {
     // Serve the saved list from memory, so parallel workers share no settings file
@@ -151,22 +151,6 @@ it('drops an origin from a cached page once it leaves the list or the option is 
     'option off' => [function (): void {
         config()->set('aether-page-builder.embedded_forms.csp_allowances', false);
     }],
-]);
-
-it('adds a script source only for an https address that can stand in a policy', function (mixed $src, ?string $source): void {
-    config()->set('aether-page-builder.embedded_forms.resizer_src', $src);
-
-    $policy = (string) $this->get(formPage('https://forms.example.org/a'))->headers->get('Content-Security-Policy');
-
-    expect($policy)->toEndWith($source === null ? "script-src 'self'" : "script-src 'self' {$source}");
-})->with([
-    'a query is left off' => ['https://cdn.example.net:8443/r.js?v=1', 'https://cdn.example.net:8443/r.js'],
-    'no path' => ['https://cdn.example.net', 'https://cdn.example.net'],
-    'a file on this site' => ['/js/resizer.js', null],
-    'plain http' => ['http://cdn.example.net/r.js', null],
-    'a path that would end the directive' => ['https://cdn.example.net/r.js;x', null],
-    'no host' => ['https://', null],
-    'not text' => [null, null],
 ]);
 
 it('adds nothing to a response without a policy', function (): void {
