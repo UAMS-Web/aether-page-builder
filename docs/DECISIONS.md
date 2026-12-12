@@ -65,3 +65,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Requiring the package through Composer: it is not on Packagist, and a `vcs` entry is read only from a root `composer.json`, so each consumer would have to add one. Keeping `resizer_src` as a setting: it exists to point at a third-party CDN and no longer has one to point at.
 
 **Companion.** `UAMS-Web/aether-page-builder#122`; `UAMS-Web/uams-iframe-resizer#14` for the child script. Open: the form sites must add the child script with `data-parent-origin` for the frames to be sized, and a viewport-sized page grows to the resizer's `maxHeight` (`UAMS-Web/uams-iframe-resizer#19`).
+
+## 2026-12-12: The Embedded Form blocks move to resizer 0.3.0 and let each frame be brought into view (UAMS-Web/aether-page-builder#126)
+
+**Decision.** The copy in `resources/frontend/` is `uams-iframe-resizer` 0.3.0, byte-identical to the tag's `dist/uams-iframe-resizer.js`, and the record names that version and SHA-256. The start script passes `{ bringIntoView: true }` for every frame. The option lets a frame's own `data-origin` ask for its own frame to be shown, and nothing moves until the form's page calls `uamsIframeResizeChild.bringIntoView()`. A site with a fixed or sticky header sets `scroll-margin-top` on the frame, documented in the wiki reference.
+
+**Why.** A multi-step form can leave a visitor partway down the page after a step, and the option is the resizer's way for the form to correct that. The option is inert for a form that never asks, so a form still carrying the 0.2.0 child script is sized as before.
+
+**Rejected.** Leaving the option off and making each site opt in per frame: every Embedded Form frame is a form the site already trusts to size it, and the option widens nothing beyond showing that same frame.
+
+**Companion.** `UAMS-Web/aether-page-builder#122` for the copy; `UAMS-Web/uams-iframe-resizer#28` for the option. Open: `nativeSizing` is a separate decision (`UAMS-Web/uams-iframe-resizer#27`), and each form site has to load the 0.3.0 child script and call `bringIntoView()` after a step.
