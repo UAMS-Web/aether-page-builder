@@ -1,7 +1,7 @@
 {
     "package": "uams-web/uams-iframe-resizer",
-    "version": "0.2.0",
-    "source": "https://github.com/UAMS-Web/uams-iframe-resizer/blob/v0.2.0/dist/uams-iframe-resizer.js",
+    "version": "0.3.0",
+    "source": "https://github.com/UAMS-Web/uams-iframe-resizer/blob/v0.3.0/dist/uams-iframe-resizer.js",
     "license": "MIT",
-    "sha256": "c3fa74f35a53b5885e87197eb7afe2bfa45efcc0c9798aa73c5910e69f8b11b4"
+    "sha256": "c69df20ca5c569fd6acf45f29cc1cd16d91ccdefc115bc113f0452fc4e4f794c"
 }

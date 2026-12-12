@@ -46,8 +46,8 @@ describe('the embedded forms start script', () => {
         run();
 
         expect(calls.map((call) => [call.element, call.origin, call.rest])).toEqual([
-            [frames[0], 'https://a.example', []],
-            [frames[1], 'https://b.example', []],
+            [frames[0], 'https://a.example', [{ bringIntoView: true }]],
+            [frames[1], 'https://b.example', [{ bringIntoView: true }]],
         ]);
     });
 
