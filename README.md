@@ -13,8 +13,8 @@ The Side-by-Side Image & Text block's auto-alternating alignment options read a 
 ## Requirements
 
 - PHP 8.4 or later
-- Statamic 6.35 or later
-- [`uams-web/aether-fieldtypes`](https://github.com/UAMS-Web/aether-fieldtypes), which provides fieldtypes the shipped fieldsets use, such as `subsection`
+- Statamic 6.43.2 or later
+- [`uams-web/aether-fieldtypes`](https://github.com/UAMS-Web/aether-fieldtypes) `>=0.3 <1.0`, which provides fieldtypes the shipped fieldsets use, such as `subsection`
 - [`uams-web/aether-shared`](https://github.com/UAMS-Web/aether-shared) `>=0.3 <1.0`, which serves the shared fieldsets that the blocks and sets read as `aether-shared::<fieldset>.<handle>`, such as `aether-shared::uamsweb_common.true_false`
 - The add-on serves 10 fields of three shared fieldsets itself, under the same handles in its own namespace (such as `aether-page-builder::uamsweb_common.form`): `align_image`, `form`, `files` and `import_wordpress_notes` of `uamsweb_common`, `sms_phone_type_group_required` of `uamsweb_common_contact`, and `portrait`, `portrait_wide`, `image_1920x1080`, `image_1920x960` and `image_455x256` of `uamsweb_common_images`. The add-on's tests use stub copies of the host fieldsets under `tests/fixtures/host-fieldsets`, without those 10 fields.
 
