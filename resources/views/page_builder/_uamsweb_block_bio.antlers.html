@@ -9,13 +9,24 @@
 	      manual Image/Body fields are hidden and the block sources the portrait
 	      (with a `portrait_wide` fallback) and the selected `bio*` field from that
 	      person — keeping the bio DRY. An empty selected bio renders nothing.
+
+	      A connected person who is Editors Only (`editors_only`) is treated as if no
+	      person were connected, so nothing of theirs is printed
+	      (UAMS-Web/aether-page-builder#138).
 	@set page.page_builder.uamsweb_block_bio
 #}}
 
 {{# Render if the heading has a value and there is a bio source: a connected person
-    or the manual body (the manual body is hidden when a person is connected). #}}
+    who may be shown, or the manual body (the manual body is hidden when a person is
+    connected). #}}
 	{{ $bio_class = 'content-block bio-block' }}
-	{{ $block_valid = block_heading && ( bio_person || body ) }}
+	{{# Read the flag inside the pair: `bio_person` is an entry, or a query when
+	    `statamic.system.always_augment_to_query` is on, and only the pair reads both. #}}
+	{{ $public_person = false }}
+	{{ bio_person }}
+		{{ if !no_results && !editors_only }}{{ $public_person = true }}{{ /if }}
+	{{ /bio_person }}
+	{{ $block_valid = block_heading && ( $public_person || body ) }}
 
 {{ if $block_valid }}
 	{{ block_id = {page_builder_block_auto_id} }}
@@ -28,7 +39,7 @@
 		{{ partial:page_builder/components/container_row }}
 			{{ partial:page_builder/components/block_header }}
 			<div class="module-body">
-				{{ if bio_person }}
+				{{ if $public_person }}
 					{{# Single source of truth (UAMS-Web/uams-statamic-archive#1418): portrait + selected biography from
 					    the connected person. `bio_field` (from the block scope) names which
 					    of the 12 bio variants to render. #}}
