@@ -53,6 +53,12 @@ beforeEach(function (): void {
     $finder->prependLocation("{$this->root}/views");
 });
 
+// A site can augment a single relationship to a query instead of an entry
+dataset('augmentation', [
+    'an entry' => [false],
+    'a query' => [true],
+]);
+
 afterEach(function (): void {
     // Remove everything this test wrote
     File::deleteDirectory($this->root);
@@ -92,7 +98,9 @@ function renderBioBlock(array $person, array $block = []): string
     ], $block), true));
 }
 
-it('renders the portrait and biography of a connected person who is not Editors Only', function (?bool $editorsOnly): void {
+it('renders the portrait and biography of a connected person who is not Editors Only', function (?bool $editorsOnly, bool $asQuery): void {
+    config()->set('statamic.system.always_augment_to_query', $asQuery);
+
     $out = renderBioBlock($editorsOnly === null ? [] : ['editors_only' => $editorsOnly]);
 
     expect($out)->toContain('<section id="bio">')
@@ -101,13 +109,17 @@ it('renders the portrait and biography of a connected person who is not Editors 
 })->with([
     'toggle off' => [false],
     'toggle never set' => [null],
-]);
+])->with('augmentation');
 
-it('renders nothing when the only source is an Editors Only person', function (): void {
+it('renders nothing when the only source is an Editors Only person', function (bool $asQuery): void {
+    config()->set('statamic.system.always_augment_to_query', $asQuery);
+
     expect(renderBioBlock(['editors_only' => true]))->toBe('');
-});
+})->with('augmentation');
 
-it('renders the manual portrait and text, and nothing of an Editors Only person', function (): void {
+it('renders the manual portrait and text, and nothing of an Editors Only person', function (bool $asQuery): void {
+    config()->set('statamic.system.always_augment_to_query', $asQuery);
+
     $out = renderBioBlock(['editors_only' => true], [
         'image' => [['url' => '/manual-portrait.jpg', 'alt' => 'Manual portrait']],
         'body' => [['type' => 'text', 'text' => '<p>Manual biography.</p>']],
@@ -119,4 +131,4 @@ it('renders the manual portrait and text, and nothing of an Editors Only person'
         ->not->toContain('Connected biography.')
         ->not->toContain('/connected-portrait.jpg')
         ->not->toContain('Pat Example');
-});
+})->with('augmentation');

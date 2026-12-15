@@ -20,7 +20,12 @@
     who may be shown, or the manual body (the manual body is hidden when a person is
     connected). #}}
 	{{ $bio_class = 'content-block bio-block' }}
-	{{ $public_person = bio_person && !bio_person:editors_only }}
+	{{# Read the flag inside the pair: `bio_person` is an entry, or a query when
+	    `statamic.system.always_augment_to_query` is on, and only the pair reads both. #}}
+	{{ $public_person = false }}
+	{{ bio_person }}
+		{{ if !no_results && !editors_only }}{{ $public_person = true }}{{ /if }}
+	{{ /bio_person }}
 	{{ $block_valid = block_heading && ( $public_person || body ) }}
 
 {{ if $block_valid }}
