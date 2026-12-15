@@ -31,9 +31,10 @@ describe('ci.yml', () => {
         expect(runs('compatibility-php85')).not.toContain('composer stan')
     })
 
-    // The chain compares `tests/Unit` alone unless told otherwise (#150).
+    // The chain compares `tests/Unit` alone unless told otherwise, and treats a directory not listed
+    // as source, which would leave a new fixture behind (#150).
     it('compares both suites with the base branch', () => {
-        expect(WORKFLOW.jobs.checks.with['changed-tests-paths'].split(' ')).toEqual(['tests/Unit', 'tests/Integration'])
+        expect(WORKFLOW.jobs.checks.with['changed-tests-paths'].split(' ')).toEqual(['tests/Unit', 'tests/Integration', 'tests/fixtures'])
     })
 })
 

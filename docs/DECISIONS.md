@@ -100,7 +100,7 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 
 **Decision.** `composer.json` requires `statamic/cms` `^6.43.2` and `uams-web/aether-fieldtypes` `>=0.3 <1.0`, and the lowest-versions CI job lowers `statamic/cms`, `aether-fieldtypes` and `aether-shared`.
 
-**Why.** The repository owner set the `statamic/cms` floor for every repository on 2026-12-14; older releases were not tested against the patches in use. `src/Fieldtypes/PageBuilder.php` extends a class that `aether-fieldtypes` 0.1.0 and 0.2.0 do not have, so a floor of 0.1 admitted installs that cannot run.
+**Why.** The repository owner set the `statamic/cms` floor for every repository on 2026-12-14; older releases were not tested. `src/Fieldtypes/PageBuilder.php` extends a class that `aether-fieldtypes` 0.1.0 and 0.2.0 do not have, so a floor of 0.1 admitted installs that cannot run.
 
 **Rejected.** Leaving the fieldtypes floor and only testing the locked version: Composer could install a release the add-on fails on.
 

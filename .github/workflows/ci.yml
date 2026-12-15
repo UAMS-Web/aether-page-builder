@@ -57,8 +57,9 @@ on:
     - cron: '17 6 * * 1'
 
 # A new push to a pull request cancels that pull request's stale run. Every other run (a push to
-# `main`, the schedule, a manual run) gets a group of its own, keyed on the commit: GitHub keeps one
-# running and one pending run per group and cancels the pending one when another is queued.
+# `main`, the schedule, a manual run) is grouped by its commit, so runs of different commits never
+# share a group: GitHub keeps one running and one pending run per group and cancels the pending one
+# when another is queued.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -75,8 +76,9 @@ jobs:
     with:
       linux-only: true
       mutate-paths: src
-      # Both suites run without a host application, so both are compared with the base branch.
-      changed-tests-paths: tests/Unit tests/Integration
+      # Both suites run without a host application, so both are compared with the base branch, with
+      # the fixtures they read laid over it as part of the test side.
+      changed-tests-paths: tests/Unit tests/Integration tests/fixtures
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
