@@ -10,9 +10,10 @@
 	      (with a `portrait_wide` fallback) and the selected `bio*` field from that
 	      person — keeping the bio DRY. An empty selected bio renders nothing.
 
-	      A connected person who is Editors Only (`editors_only`) is treated as if no
-	      person were connected, so nothing of theirs is printed
-	      (UAMS-Web/aether-page-builder#138).
+	      A connected person who is Editors Only (`editors_only`) or who has a protection
+	      scheme (`protect`, the value Statamic reads to gate the person's own page) is
+	      treated as if no person were connected, so nothing of theirs is printed
+	      (UAMS-Web/aether-page-builder#138, UAMS-Web/aether-page-builder#154).
 	@set page.page_builder.uamsweb_block_bio
 #}}
 
@@ -24,7 +25,7 @@
 	    `statamic.system.always_augment_to_query` is on, and only the pair reads both. #}}
 	{{ $public_person = false }}
 	{{ bio_person }}
-		{{ if !no_results && !editors_only }}{{ $public_person = true }}{{ /if }}
+		{{ if !no_results && !editors_only && !protect }}{{ $public_person = true }}{{ /if }}
 	{{ /bio_person }}
 	{{ $block_valid = block_heading && ( $public_person || body ) }}
 

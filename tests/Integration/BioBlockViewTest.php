@@ -16,7 +16,8 @@ use Statamic\Fields\Value;
 use Statamic\Stache\Stores\Store;
 
 /**
- * The Bio partial prints nothing about a connected person who is Editors Only (UAMS-Web/aether-page-builder#138).
+ * The Bio partial prints nothing about a connected person who is Editors Only (UAMS-Web/aether-page-builder#138)
+ * or who has a protection scheme (UAMS-Web/aether-page-builder#154).
  *
  * @command  vendor/bin/pest tests/Integration/BioBlockViewTest.php
  */
@@ -115,6 +116,33 @@ it('renders nothing when the only source is an Editors Only person', function (b
     config()->set('statamic.system.always_augment_to_query', $asQuery);
 
     expect(renderBioBlock(['editors_only' => true]))->toBe('');
+})->with('augmentation');
+
+it('renders a connected person whose protection scheme is empty', function (bool $asQuery): void {
+    config()->set('statamic.system.always_augment_to_query', $asQuery);
+
+    expect(renderBioBlock(['protect' => null]))->toContain('Connected biography.');
+})->with('augmentation');
+
+it('renders nothing when the only source is a protected person', function (bool $asQuery): void {
+    config()->set('statamic.system.always_augment_to_query', $asQuery);
+
+    expect(renderBioBlock(['protect' => 'password']))->toBe('');
+})->with('augmentation');
+
+it('renders the manual portrait and text, and nothing of a protected person', function (bool $asQuery): void {
+    config()->set('statamic.system.always_augment_to_query', $asQuery);
+
+    $out = renderBioBlock(['protect' => 'password'], [
+        'image' => [['url' => '/manual-portrait.jpg', 'alt' => 'Manual portrait']],
+        'body' => [['type' => 'text', 'text' => '<p>Manual biography.</p>']],
+    ]);
+
+    expect($out)->toContain('Manual biography.')
+        ->toContain('/manual-portrait.jpg')
+        ->not->toContain('Connected biography.')
+        ->not->toContain('/connected-portrait.jpg')
+        ->not->toContain('Pat Example');
 })->with('augmentation');
 
 it('renders the manual portrait and text, and nothing of an Editors Only person', function (bool $asQuery): void {
