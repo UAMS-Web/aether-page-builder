@@ -10,7 +10,7 @@ See the [`design-decision-forks`](../.claude/rules/design-decision-forks.md) rul
 
 ## How to add an entry
 
-Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
+Oldest first, one entry per closed decision, so **a new entry is appended to the end of the file**. Keep it terse; the issue carries the depth. Each entry is preceded by exactly one blank line, which `.claude/skills/decision-log/scripts/check-decision-log-order.mjs` enforces along with the date order. The file is marked `merge=union` in `.gitattributes`, so two branches that each append an entry merge without a conflict.
 
 ```markdown
 ## YYYY-MM-DD: <short decision title> (<#issue or area>)
@@ -95,3 +95,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Leaving the option off until each form asks through the child script: who controls a form's page differs from form to form, and some cannot be changed. A setting: no site has been identified that needs the option off.
 
 **Companion.** `UAMS-Web/aether-page-builder#126` for the earlier option; `UAMS-Web/uams-iframe-resizer#31` for this one. Accepted limits are those the resizer's README lists, among them a step that changes without loading a new page, and a slow step pulling back a visitor who scrolled on.
+
+## 2026-12-14: The `statamic/cms` floor is `^6.43.2` and the `aether-fieldtypes` floor is `>=0.3` (UAMS-Web/aether-page-builder#143, #145)
+
+**Decision.** `composer.json` requires `statamic/cms` `^6.43.2` and `uams-web/aether-fieldtypes` `>=0.3 <1.0`, and the lowest-versions CI job lowers `statamic/cms`, `aether-fieldtypes` and `aether-shared`.
+
+**Why.** The repository owner set the `statamic/cms` floor for every repository on 2026-12-14; older releases were not tested. `src/Fieldtypes/PageBuilder.php` extends a class that `aether-fieldtypes` 0.1.0 and 0.2.0 do not have, so a floor of 0.1 admitted installs that cannot run.
+
+**Rejected.** Leaving the fieldtypes floor and only testing the locked version: Composer could install a release the add-on fails on.
+
+**Companion.** `UAMS-Web/aether-page-builder#140`, the CI audit that found the untested floors.
