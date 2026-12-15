@@ -95,7 +95,7 @@ function renderBioBlock(array $person, array $block = []): string
 it('renders the portrait and biography of a connected person who is not Editors Only', function (?bool $editorsOnly): void {
     $out = renderBioBlock($editorsOnly === null ? [] : ['editors_only' => $editorsOnly]);
 
-    expect($out)->toContain('Meet the director')
+    expect($out)->toContain('<section id="bio">')
         ->toContain('Connected biography.')
         ->toContain('/connected-portrait.jpg');
 })->with([
@@ -113,7 +113,7 @@ it('renders the manual portrait and text, and nothing of an Editors Only person'
         'body' => [['type' => 'text', 'text' => '<p>Manual biography.</p>']],
     ]);
 
-    expect($out)->toContain('Meet the director')
+    expect($out)->toContain('<section id="bio">')
         ->toContain('Manual biography.')
         ->toContain('/manual-portrait.jpg')
         ->not->toContain('Connected biography.')
