@@ -57,10 +57,13 @@ function bioRowValidationErrors(array $row): array
         ],
     ]]);
 
+    /** @var Fields $filled */
+    $filled = $fields->addValues(['page_builder' => [['id' => 'row-1', 'type' => 'bio'] + $row]]);
+
     try {
-        $fields->addValues(['page_builder' => [['id' => 'row-1', 'type' => 'bio'] + $row]])->validate();
-    } catch (ValidationException $exception) {
-        return array_keys($exception->errors());
+        $filled->validate();
+    } catch (ValidationException $validationException) {
+        return array_keys($validationException->errors());
     }
 
     return [];
