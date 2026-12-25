@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\PageBuilder\Fieldtypes;
 
 use Statamic\Fields\Field;
-use Statamic\Fields\Fieldtype;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
 /**
@@ -50,6 +49,22 @@ trait UsesRegisteredSets
     }
 
     /**
+     * The stock fieldtype's meta, without the fill {@see self::preload()} adds.
+     *
+     * A separate method so the copy built in `preload()` asks the stock fieldtype for its meta
+     * and never re-enters `preload()`.
+     *
+     * @return array<string, mixed> The meta as the stock fieldtype builds it.
+     */
+    protected function stockPreload()
+    {
+        /** @var array<string, mixed> $meta */
+        $meta = parent::preload();
+
+        return $meta;
+    }
+
+    /**
      * The meta the editor reads, with `new` and `defaults` filled for every registered set.
      *
      * Statamic leaves both out when the field's parent has a blueprint with a fully qualified
@@ -63,29 +78,24 @@ trait UsesRegisteredSets
      */
     public function preload()
     {
-        /** @var array<string, mixed> $meta */
-        $meta = parent::preload();
+        $meta = $this->stockPreload();
 
-        // Leave a meta the parent filled as it built it, which fills `new` and `defaults` together or not at all
-        if (($meta['new'] ?? null) !== null) {
-            return $meta;
+        // Fill the keys when the stock fieldtype left them out, which it does for both together
+        if (! isset($meta['new'])) {
+            // Build them from a copy that no blueprint handle can keep from filling them
+            /** @var Field $field The stock call has already read it, so it is set. */
+            $field = $this->field();
+            /** @var Field $standalone */
+            $standalone = $field->newInstance();
+            $standalone->setParent(null);
+
+            /** @var self $standaloneFieldtype */
+            $standaloneFieldtype = $standalone->fieldtype();
+            $standaloneMeta = $standaloneFieldtype->stockPreload();
+
+            $meta['new'] = $standaloneMeta['new'] ?? null;
+            $meta['defaults'] = $standaloneMeta['defaults'] ?? null;
         }
-
-        // Build the missing keys from a copy that no blueprint handle can keep from filling them
-        /** @var Field $field The parent's call has already read it, so it is set. */
-        $field = $this->field();
-        /** @var Field $standalone */
-        $standalone = $field->newInstance();
-        $standalone->setParent(null);
-
-        /** @var Fieldtype $standaloneFieldtype */
-        $standaloneFieldtype = $standalone->fieldtype();
-
-        /** @var array<string, mixed> $standaloneMeta */
-        $standaloneMeta = $standaloneFieldtype->preload();
-
-        $meta['new'] = $standaloneMeta['new'] ?? null;
-        $meta['defaults'] = $standaloneMeta['defaults'] ?? null;
 
         return $meta;
     }
