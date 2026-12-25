@@ -12,7 +12,7 @@ A site does not want one of the registered blocks, or one of the Bard sets, in i
 
    ```php
    'blocks' => [
-       'disabled' => ['uamsweb_block_rss'],
+       'disabled' => ['uamsweb_block_gallery'],
    ],
    'sets' => [
        'disabled' => ['calculator'],

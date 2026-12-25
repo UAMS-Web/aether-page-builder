@@ -9,58 +9,6 @@ use Statamic\Modifiers\Modifier;
 use Statamic\Tags\Tags;
 
 /**
- * Stands in for the host's `rss_feed` tag with one feed item.
- */
-class SwitchOffRssFeed extends Tags
-{
-    /**
-     * The handle templates use.
-     *
-     * @var list<string>|string
-     */
-    protected static $handle = 'rss_feed';
-
-    /**
-     * One item, under the alias the template asks for.
-     *
-     * @return array<string, mixed> The scope the tag pair renders with.
-     */
-    public function index(): array
-    {
-        /** @var array<string, mixed> $scope */
-        $scope = $this->aliasedResult([['title' => 'A post', 'permalink' => '/a-post']]);
-
-        return $scope;
-    }
-}
-
-/**
- * Stands in for the host's `sanitize_url` modifier, which the RSS template uses and this package does not ship.
- */
-class SwitchOffSanitizeUrl extends Modifier
-{
-    /**
-     * The handle templates use.
-     *
-     * @var list<string>|string
-     */
-    protected static $handle = 'sanitize_url';
-
-    /**
-     * Return the value as it is.
-     *
-     * @param  mixed  $value  The value to pass.
-     * @param  array<int, mixed>  $params  Unused.
-     * @param  array<string, mixed>  $context  Unused.
-     * @return mixed The value.
-     */
-    public function index($value, $params, $context): mixed
-    {
-        return $value;
-    }
-}
-
-/**
  * Stands in for the host's `safe_count` modifier, which the side-by-side template uses and this package does not ship.
  */
 class SwitchOffSafeCount extends Modifier
@@ -124,9 +72,7 @@ beforeEach(function (): void {
     $finder->prependLocation($this->host);
 
     // Register the stand-ins for the host's tags and modifiers
-    app('statamic.tags')->put('rss_feed', SwitchOffRssFeed::class);
     app('statamic.tags')->put('glide', SwitchOffGlide::class);
-    SwitchOffSanitizeUrl::register();
     SwitchOffSafeCount::register();
 });
 
@@ -138,64 +84,6 @@ afterEach(function (): void {
     @rmdir("{$this->host}/components");
     @rmdir($this->host);
 });
-
-/**
- * Render the RSS block with the link fields given over a valid base.
- *
- * @param  array<mixed>  $fields  Fields that replace or add to the base.
- * @return string The rendered markup, trimmed.
- */
-function renderRssBlock(array $fields): string
-{
-    $block = array_merge([
-        'block_heading' => 'News',
-        'feed_url' => 'https://example.org/feed',
-        'item_limit' => 3,
-        'background_color' => 'bg-auto',
-    ], $fields);
-
-    return trim((string) Antlers::parse('{{ partial:page_builder/uamsweb_block_rss }}', array_merge($block, ['block' => $block]), true));
-}
-
-/**
- * The link fields of a switched-on RSS block.
- *
- * @return array<string, mixed> The link fields.
- */
-function rssLinkFields(): array
-{
-    return [
-        'more_query' => true,
-        'more_heading' => 'Read more news',
-        'more_button_text' => 'All news',
-        'more_button_url' => '/news',
-    ];
-}
-
-it('renders the RSS block with its link switch off, unset or null, and prints no link', function (array $fields): void {
-    $out = renderRssBlock($fields);
-
-    // Expect the feed, and no footer link
-    expect($out)->toContain('feed-list')
-        ->toContain('A post')
-        ->not->toContain('class="col-12 more"');
-})->with([
-    'off' => [['more_query' => false]],
-    'unset' => [[]],
-    'null' => [['more_query' => null]],
-]);
-
-it('renders the RSS block with its link switch on and prints the link', function (): void {
-    // Expect the feed and the footer link
-    expect(renderRssBlock(rssLinkFields()))->toContain('feed-list')
-        ->toContain('class="col-12 more"')
-        ->toContain('href="/news"');
-});
-
-it('hides the RSS block when its link switch is on and a link field is missing', function (string $missing): void {
-    // Expect nothing printed
-    expect(renderRssBlock(array_merge(rssLinkFields(), [$missing => null])))->toBe('');
-})->with(['more_heading', 'more_button_text', 'more_button_url']);
 
 it('renders the side-by-side block with its "include more" switch off, unset or null', function (array $fields): void {
     $block = array_merge([
