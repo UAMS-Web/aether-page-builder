@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Statamic\Facades\Fieldset;
+use Statamic\Statamic;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\PageBuilder\DefaultRegistrations;
 
@@ -201,3 +202,52 @@ it('reads the map block and the map set from the shared map fieldset, with a gps
         ->and(importedFieldsets($registry, BlockRegistry::SET)['map'])->toBe('aether-shared::uamsweb_common_map')
         ->and(Fieldset::find('aether-shared::uamsweb_common_map')?->field('map')?->type())->toBe('gps');
 });
+
+/**
+ * Whether Statamic ships an icon of this name.
+ *
+ * @param  string  $name  The icon name a registration carries.
+ * @return bool True when `resources/svg/icons/<name>.svg` exists in the installed `statamic/cms`.
+ */
+function statamicHasIcon(string $name): bool
+{
+    // Refuse anything that is not a plain icon name, so a path cannot reach another file
+    if (preg_match('/\A[a-z0-9-]+\z/', $name) !== 1) {
+        return false;
+    }
+
+    $root = dirname((string) new ReflectionClass(Statamic::class)->getFileName(), 2);
+
+    return is_file("{$root}/resources/svg/icons/{$name}.svg");
+}
+
+it('tells a Statamic icon from a name Statamic does not have', function (): void {
+    // Expect a name Statamic ships to be found and an invented one, an empty one and a path to be refused
+    expect(statamicHasIcon('user-avatar'))->toBeTrue()
+        ->and(statamicHasIcon('no-such-icon-name'))->toBeFalse()
+        ->and(statamicHasIcon(''))->toBeFalse()
+        ->and(statamicHasIcon('../icons/user-avatar'))->toBeFalse();
+});
+
+it('registers only icons that Statamic has, for every entry and group', function (string $kind): void {
+    // Register on a fresh registry
+    $registry = new BlockRegistry;
+    DefaultRegistrations::register($registry);
+
+    // Collect each group's icon and each entry's icon, by where it is registered
+    /** @var array<string, array{icon?: string, sets: array<string, array{icon?: string}>}> $grouped */
+    $grouped = $registry->grouped($kind);
+    $icons = [];
+    foreach ($grouped as $group => $config) {
+        $icons["{$kind} group '{$group}'"] = $config['icon'] ?? '';
+        foreach ($config['sets'] as $handle => $set) {
+            $icons["{$kind} '{$handle}'"] = $set['icon'] ?? '';
+        }
+    }
+
+    // Expect every one found in Statamic's icon files, and a registration to have been read for each entry
+    expect($icons)->not->toBeEmpty();
+    foreach ($icons as $where => $icon) {
+        expect(statamicHasIcon($icon))->toBeTrue("{$where} registers the icon '{$icon}', which Statamic does not have");
+    }
+})->with([BlockRegistry::BLOCK, BlockRegistry::SET]);

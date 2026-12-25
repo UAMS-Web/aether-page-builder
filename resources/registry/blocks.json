@@ -162,7 +162,7 @@
         "options": {
             "display": "Bio",
             "instructions": "Right-aligned image beside constrained text",
-            "icon": "user-single",
+            "icon": "user-avatar",
             "group": "text",
             "order": 30
         }
