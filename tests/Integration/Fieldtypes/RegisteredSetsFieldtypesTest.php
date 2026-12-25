@@ -277,6 +277,23 @@ function preloadOf(Field $field, string $key): mixed
     return $meta[$key];
 }
 
+/**
+ * A field's whole preload, which is the meta the editor reads.
+ *
+ * @param  Field  $field  The field to preload.
+ * @return array<string, mixed> The meta.
+ */
+function wholePreloadOf(Field $field): array
+{
+    /** @var Fieldtype $fieldtype */
+    $fieldtype = $field->fieldtype();
+
+    /** @var array<string, mixed> $meta */
+    $meta = $fieldtype->preload();
+
+    return $meta;
+}
+
 it('preloads new and defaults for every registered entry on a parent with a saved blueprint', function (string $type, array $config, array $handles): void {
     // Build the field on an entry's parent
     $field = entryField(['type' => $type] + $config);
@@ -392,7 +409,6 @@ YAML);
     Fieldset::addNamespace('nested-test', $directory);
     app(BlockRegistry::class)->registerBlock('uamsweb_block_nested_deep', 'nested-test::nested_deep', [
         'display' => 'Nested deep',
-        'instructions' => null,
         'icon' => 'link',
         'group' => 'text',
         'order' => 0,
@@ -431,7 +447,7 @@ it('preloads new and defaults for a replicator nested in a saved block on an ent
         $field = entryField(['type' => 'aether_page_builder'], nestedDeepValue());
 
         /** @var array<string, mixed> $meta */
-        $meta = $field->fieldtype()->preload();
+        $meta = wholePreloadOf($field);
 
         // Expect the rows field of the saved block to carry both keys, for the set it offers
         $rows = nestedMetaAt($meta, ['row1', 'rows']);
@@ -459,10 +475,10 @@ it('fills a nested replicator the same on an entry as on a field with no parent'
         $onEntry = entryField(['type' => 'aether_page_builder'], nestedDeepValue());
 
         /** @var array<string, mixed> $bareMeta */
-        $bareMeta = $bare->fieldtype()->preload();
+        $bareMeta = wholePreloadOf($bare);
 
         /** @var array<string, mixed> $entryMeta */
-        $entryMeta = $onEntry->fieldtype()->preload();
+        $entryMeta = wholePreloadOf($onEntry);
 
         // Expect the entry's nested meta to match what a field with no parent builds
         expect(nestedMetaAt($entryMeta, ['row1', 'rows'])['new'])->toEqual(nestedMetaAt($bareMeta, ['row1', 'rows'])['new'])
@@ -481,7 +497,7 @@ it('leaves a nested replicator without new and defaults on a stock replicator, a
     ], [['_id' => 'row1', 'type' => 'block', 'rows' => []]]);
 
     /** @var array<string, mixed> $meta */
-    $meta = $field->fieldtype()->preload();
+    $meta = wholePreloadOf($field);
 
     // Expect the gap the page builder fills
     expect(nestedMetaAt($meta, ['row1', 'rows'])['new'])->toBeNull();
