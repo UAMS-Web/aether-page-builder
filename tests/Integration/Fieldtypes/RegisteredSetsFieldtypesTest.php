@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Statamic\Facades\Fieldset;
 use Statamic\Fields\Blueprint;
 use Statamic\Fields\Field;
+use Statamic\Fields\Fieldtype;
 use Statamic\Fields\Value;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\PageBuilder\Fieldtypes\ArticleWithSets;
@@ -231,9 +232,30 @@ function entryParent(): object
          */
         public function blueprint(): Blueprint
         {
-            return (new Blueprint)->setHandle('page')->setNamespace('collections.pages');
+            /** @var Blueprint $blueprint */
+            $blueprint = new Blueprint;
+            $blueprint->setHandle('page');
+            $blueprint->setNamespace('collections.pages');
+
+            return $blueprint;
         }
     };
+}
+
+/**
+ * A field on an entry: its parent holds a blueprint with a fully qualified handle.
+ *
+ * @param  array<string, mixed>  $config  The field config.
+ * @param  mixed  $value  The saved value.
+ * @return Field The field.
+ */
+function entryField(array $config, mixed $value = null): Field
+{
+    $field = new Field('content', $config);
+    $field->setParent(entryParent());
+    $field->setValue($value);
+
+    return $field;
 }
 
 /**
@@ -245,15 +267,18 @@ function entryParent(): object
  */
 function preloadOf(Field $field, string $key): mixed
 {
+    /** @var Fieldtype $fieldtype */
+    $fieldtype = $field->fieldtype();
+
     /** @var array<string, mixed> $meta */
-    $meta = $field->fieldtype()->preload();
+    $meta = $fieldtype->preload();
 
     return $meta[$key];
 }
 
 it('preloads new and defaults for every registered entry on a parent with a saved blueprint', function (string $type, array $config, array $handles): void {
     // Build the field on an entry's parent
-    $field = (new Field('content', ['type' => $type] + $config))->setParent(entryParent());
+    $field = entryField(['type' => $type] + $config);
 
     // Expect both keys filled for each registered entry, which is what stops the editor calling the set endpoint
     /** @var array<string, mixed> $new */
@@ -272,7 +297,7 @@ it('preloads new and defaults for every registered entry on a parent with a save
 it('leaves new and defaults out for the stock fieldtype on the same parent', function (string $type, array $config): void {
     // Build the stock field on the same entry parent, with its sets in the blueprint as stock fields hold them
     $sets = ['main' => ['sets' => ['one' => ['display' => 'One', 'fields' => []]]]];
-    $field = (new Field('content', ['type' => $type, 'sets' => $sets] + $config))->setParent(entryParent());
+    $field = entryField(['type' => $type, 'sets' => $sets] + $config);
 
     // Expect the control to show the gap the registry fieldtypes fill
     expect(preloadOf($field, 'new'))->toBeNull()
@@ -285,18 +310,16 @@ it('leaves new and defaults out for the stock fieldtype on the same parent', fun
 it('preloads the same new and defaults with no parent as with an entry parent', function (): void {
     // Preload the page builder with no parent and on an entry
     $bare = new Field('content', ['type' => 'aether_page_builder']);
-    $onEntry = (new Field('content', ['type' => 'aether_page_builder']))->setParent(entryParent());
+    $onEntry = entryField(['type' => 'aether_page_builder']);
 
-    // Expect the entry's meta to match what the unparented field builds itself
+    // Expect the entry's meta to match what a field with no parent builds
     expect(preloadOf($onEntry, 'new'))->toEqual(preloadOf($bare, 'new'))
         ->and(preloadOf($onEntry, 'defaults'))->toEqual(preloadOf($bare, 'defaults'));
 });
 
 it('keeps the existing rows of a field on an entry', function (): void {
     // Build the page builder on an entry with one saved block
-    $field = (new Field('content', ['type' => 'aether_page_builder']))
-        ->setParent(entryParent())
-        ->setValue([['_id' => 'row1', 'type' => 'hero', 'enabled' => true]]);
+    $field = entryField(['type' => 'aether_page_builder'], [['_id' => 'row1', 'type' => 'hero', 'enabled' => true]]);
 
     /** @var array<string, mixed> $existing */
     $existing = preloadOf($field, 'existing');

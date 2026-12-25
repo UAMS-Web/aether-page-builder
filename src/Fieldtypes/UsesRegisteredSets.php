@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\PageBuilder\Fieldtypes;
 
 use Statamic\Fields\Field;
+use Statamic\Fields\Fieldtype;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
 /**
@@ -73,10 +74,17 @@ trait UsesRegisteredSets
         // Build the missing keys from a copy that no blueprint handle can keep from filling them
         /** @var Field $field The parent's call has already read it, so it is set. */
         $field = $this->field();
-        $standalone = $field->newInstance()->setParent(null)->setParentField(null)->setValue([]);
+        /** @var Field $standalone */
+        $standalone = $field->newInstance();
+        $standalone->setParent(null);
+        $standalone->setParentField(null);
+        $standalone->setValue([]);
+
+        /** @var Fieldtype $standaloneFieldtype */
+        $standaloneFieldtype = $standalone->fieldtype();
 
         /** @var array<string, mixed> $standaloneMeta */
-        $standaloneMeta = $standalone->fieldtype()->preload();
+        $standaloneMeta = $standaloneFieldtype->preload();
 
         $meta['new'] ??= $standaloneMeta['new'] ?? null;
         $meta['defaults'] ??= $standaloneMeta['defaults'] ?? null;
