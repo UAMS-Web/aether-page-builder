@@ -38,7 +38,8 @@
 			{{# Check if each item has the required field values #}}
 			{{ if $block_valid }}
 				{{ $link_list_items }}
-					{{ if ( !text || !url ) }}
+					{{# An item whose link a visitor may not follow makes the block invalid, as an item with no link does (UAMS-Web/aether-page-builder#185). #}}
+					{{ if ( !text || !( url | safe_button_url ) ) }}
 						{{ $block_valid = false }}
 					{{ /if }}
 				{{ /$link_list_items }}
@@ -167,9 +168,10 @@
 					{{ $link_list_items as="items" }}
 					<ul>
 						{{ items }}
-						{{ if text && url }}
+						{{# A link whose scheme a visitor may not follow is left out, as in the button partial (UAMS-Web/aether-page-builder#185). #}}
+						{{ if text && ( url | safe_button_url ) }}
 						{{ $item_aria_label = description ?? ( [ text, block:block_heading ] | filter_empty | join(', ') ) }}
-						<li><a href="{{ url }}" aria-label="{{ $item_aria_label }}" data-moduletitle="{{ block_heading }}">{{ text }}</a></li>
+						<li><a href="{{ url | safe_button_url }}" aria-label="{{ $item_aria_label }}" data-moduletitle="{{ block_heading }}">{{ text }}</a></li>
 						{{ /if }}
 						{{ /items }}
 						{{ if include_more && ( $item_count < 6 ) }}
