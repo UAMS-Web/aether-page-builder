@@ -222,6 +222,7 @@ it('still leaves out a person a visitor may not open on a site other than defaul
     config()->set('statamic.system.always_augment_to_query', $asQuery);
     renderOnTheHealthSite();
 
+    /** @var array<string, mixed> $person */
     // Expect nothing of an Editors Only or protected person
     expect(renderBioBlock($person, [], shippedBioPersonField()))->toBe('');
 })->with([
