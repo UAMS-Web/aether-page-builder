@@ -72,7 +72,7 @@ fields:
         # Required for a manual bio, but not when a person is connected (the body is
         # then hidden and sourced from the person) — a hidden `required` field still
         # fails Statamic validation, so the requirement is made conditional instead.
-        - 'required_without:bio_person'
+        - 'required_without:{this}.bio_person'
       if:
         bio_person: empty
   -
