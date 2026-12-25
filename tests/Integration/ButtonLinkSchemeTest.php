@@ -171,3 +171,22 @@ it('returns nothing from the modifier for a link that is not valid UTF-8', funct
     // Expect null, because the scheme cannot be read from invalid bytes
     expect((new SafeButtonUrl)->index("\xC3\x28", [], []))->toBeNull();
 });
+
+it('returns the trimmed link from the modifier whether or not it has a scheme', function (string $stored, string $expected): void {
+    // Expect the link without surrounding whitespace
+    expect((new SafeButtonUrl)->index($stored, [], []))->toBe($expected);
+})->with([
+    'relative' => ['  /about  ', '/about'],
+    'allowed scheme' => ["\t https://example.com/a \n", 'https://example.com/a'],
+]);
+
+it('returns nothing from the modifier for an empty link or one that is only whitespace', function (string $stored): void {
+    // Expect null, since nothing is left to judge once whitespace is gone
+    expect((new SafeButtonUrl)->index($stored, [], []))->toBeNull();
+})->with(['empty' => [''], 'spaces' => ['   '], 'no-break space' => ["\u{00A0}"]]);
+
+it('unwraps a field value in the modifier before judging the link', function (): void {
+    // Expect the stored string from an allowed value and null from a script one
+    expect((new SafeButtonUrl)->index(new Value('/about', 'button_url'), [], []))->toBe('/about')
+        ->and((new SafeButtonUrl)->index(new Value('javascript:alert(1)', 'button_url'), [], []))->toBeNull();
+});
