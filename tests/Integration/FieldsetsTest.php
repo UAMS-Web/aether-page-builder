@@ -65,13 +65,13 @@ const MOVED_SHARED_FIELDS = [
     'uamsweb_common_images' => ['portrait', 'portrait_wide', 'image_1920x1080', 'image_1920x960', 'image_455x256'],
 ];
 
-it('ships the page builder fieldsets: 30 moved, article_with_sets, 3 holding the moved shared fields and 2 embedded form blocks', function (): void {
-    // Expect the page builder, the common block, article_with_sets, 18 blocks, 12 sets and the 3 shared-field fieldsets
+it('ships the page builder fieldsets: 25 moved, article_with_sets, 3 holding the moved shared fields and 2 embedded form blocks', function (): void {
+    // Expect the page builder, the common block, article_with_sets, 17 blocks, 8 sets and the 3 shared-field fieldsets
     $handles = fieldsetHandlesIn('resources/fieldsets');
-    expect($handles)->toHaveCount(36)
+    expect($handles)->toHaveCount(31)
         ->and($handles)->toContain('page_builder', 'uamsweb_common_block', 'article_with_sets', ...array_keys(MOVED_SHARED_FIELDS))
-        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_block_')))->toHaveCount(18)
-        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_set_')))->toHaveCount(12);
+        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_block_')))->toHaveCount(17)
+        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_set_')))->toHaveCount(8);
 });
 
 it('ships only the 10 moved fields of the shared library, under their unchanged handles', function (): void {
@@ -186,9 +186,9 @@ it('reads each shared field through aether-shared, with the fieldset, the field 
         }
     }
 
-    // Expect the 112 references that remain: 104 single fields and 8 whole imports
-    expect($references)->toHaveCount(112)
-        ->and(array_filter($references, fn (array $r): bool => $r[1] === 'import'))->toHaveCount(8);
+    // Expect the 87 references that remain, all of them single fields
+    expect($references)->toHaveCount(87)
+        ->and(array_filter($references, fn (array $r): bool => $r[1] === 'import'))->toHaveCount(0);
 
     // Expect each one to resolve to a fieldset, and each single field to a field with a type
     foreach ($references as [$file, $kind, $handle, $field]) {
