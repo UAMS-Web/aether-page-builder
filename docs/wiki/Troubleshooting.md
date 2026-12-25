@@ -40,6 +40,8 @@ v0.4.0 also stops shipping the three Find-a-Doc blocks (`uamsweb_block_fad_exper
 
 v0.5.0 also stops shipping the `table` Bard set, which `aether-tables` v0.4.0 or later registers. A host that does not install it loses the set from the picker.
 
+The release after v0.9.1 also stops shipping the `uamsweb_block_map` block and the `map` Bard set, which `aether-map-embeds` registers. A host that does not install it loses both from the picker.
+
 **Fix:** install the owning add-on, and change the import to its namespace, for example `aether-reusable-content::uamsweb_set_reusable_content_basic_page`.
 
 ## Fixed

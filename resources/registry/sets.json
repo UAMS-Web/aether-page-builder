@@ -39,16 +39,6 @@
             "order": 40
         }
     },
-    "map": {
-        "fieldset": "aether-shared::uamsweb_common_map",
-        "options": {
-            "display": "Map",
-            "instructions": "Embed an interactive map at a coordinate.",
-            "icon": "globe-world-wide-web",
-            "group": "interactive",
-            "order": 50
-        }
-    },
     "pull_quote": {
         "fieldset": "aether-page-builder::uamsweb_set_pull_quote",
         "options": {

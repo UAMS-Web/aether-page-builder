@@ -74,8 +74,8 @@ beforeEach(function (): void {
 it('registers the shipped blocks and sets on the application registry at boot', function (): void {
     // Expect the add-on's own provider to have filled the shared registry
     $registry = app(BlockRegistry::class);
-    expect($registry->handles(BlockRegistry::BLOCK))->toHaveCount(19)
-        ->and($registry->handles(BlockRegistry::SET))->toHaveCount(13);
+    expect($registry->handles(BlockRegistry::BLOCK))->toHaveCount(18)
+        ->and($registry->handles(BlockRegistry::SET))->toHaveCount(12);
 });
 
 it('registers the blocks in the order the replicator listed them', function (): void {
@@ -89,7 +89,7 @@ it('registers the blocks in the order the replicator listed them', function (): 
             'uamsweb_block_action_bar', 'uamsweb_block_button', 'uamsweb_block_cta', 'uamsweb_block_embedded_form',
             'uamsweb_block_embedded_form_module', 'uamsweb_block_form',
             'uamsweb_block_gallery', 'uamsweb_block_link_list', 'uamsweb_block_livewhale',
-            'uamsweb_block_map', 'uamsweb_block_rss',
+            'uamsweb_block_rss',
             'uamsweb_block_image_side_by_side', 'uamsweb_block_stacked', 'uamsweb_block_overlay',
         ],
         'text' => [
@@ -106,7 +106,7 @@ it('registers the sets in the order the Bard field listed them', function (): vo
 
     // Expect each group to list its sets as the article_with_sets field did, by handle
     expect(groupedHandles($registry, BlockRegistry::SET))->toBe([
-        'interactive' => ['audio', 'calculator', 'file', 'form', 'map'],
+        'interactive' => ['audio', 'calculator', 'file', 'form'],
         'text' => ['pull_quote'],
         'image_video' => ['image', 'portrait', 'portrait_wide', 'gallery', 'youtube', 'vimeo', 'box'],
     ]);
@@ -192,15 +192,26 @@ it('names a namespaced fieldset in every registry file entry', function (string 
     expect($bare)->toBe([]);
 })->with(['blocks.json', 'sets.json']);
 
-it('reads the map block and the map set from the shared map fieldset, with a gps field', function (): void {
-    // Register on a fresh registry
+it('leaves the Map block and the Map set to the add-on that owns them', function (): void {
+    // Register the defaults on a fresh registry
     $registry = new BlockRegistry;
     DefaultRegistrations::register($registry);
 
-    // Expect both to import the namespaced fieldset, whose map field is a gps field
-    expect(importedFieldsets($registry, BlockRegistry::BLOCK)['uamsweb_block_map'])->toBe('aether-shared::uamsweb_common_map')
-        ->and(importedFieldsets($registry, BlockRegistry::SET)['map'])->toBe('aether-shared::uamsweb_common_map')
-        ->and(Fieldset::find('aether-shared::uamsweb_common_map')?->field('map')?->type())->toBe('gps');
+    // Expect neither handle, so an add-on can register them
+    expect($registry->handles(BlockRegistry::BLOCK))->not->toContain('uamsweb_block_map')
+        ->and($registry->handles(BlockRegistry::SET))->not->toContain('map');
+});
+
+it('lets an add-on register the Map block and the Map set after the defaults', function (): void {
+    // Register the defaults, then the Map add-on's own entries with its own fieldset
+    $registry = new BlockRegistry;
+    DefaultRegistrations::register($registry);
+    $registry->registerBlock('uamsweb_block_map', 'aether-map-embeds::uamsweb_block_map');
+    $registry->registerSet('map', 'aether-map-embeds::uamsweb_set_map');
+
+    // Expect both registered with that fieldset and no error
+    expect(importedFieldsets($registry, BlockRegistry::BLOCK)['uamsweb_block_map'])->toBe('aether-map-embeds::uamsweb_block_map')
+        ->and(importedFieldsets($registry, BlockRegistry::SET)['map'])->toBe('aether-map-embeds::uamsweb_set_map');
 });
 
 /**
