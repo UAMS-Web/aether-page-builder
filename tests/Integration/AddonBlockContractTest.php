@@ -117,7 +117,7 @@ HTML);
 
     // Register the provider after the application has booted, as it would from a package
     config()->set('stub-addon.directory', $this->addon);
-    $this->app->register(StubAddonBlockProvider::class);
+    app()->register(StubAddonBlockProvider::class);
 });
 
 afterEach(function (): void {
@@ -127,6 +127,7 @@ afterEach(function (): void {
 });
 
 it('lists the block in the picker with the group, order and display it asked for', function (): void {
+    /** @var array<string, array{sets: array<string, array<string, mixed>>}> $grouped */
     $grouped = app(BlockRegistry::class)->grouped(BlockRegistry::BLOCK);
 
     // Expect the block in the `text` group, first because its order is lowest, with its display, instructions and icon
@@ -165,14 +166,16 @@ it('lets a host view of the same name win over the add-on view', function (): vo
     file_put_contents("{$this->host}/page_builder/_uamsweb_block_stub_notice.antlers.html", '<p>Host copy</p>');
 
     // Expect the host copy to render, and the add-on's folder to be the last place looked
+    $paths = stubAddonViewFinder()->getPaths();
     expect(renderStubBlock())->toBe('<p>Host copy</p>')
-        ->and(realpath((string) end(stubAddonViewFinder()->getPaths())))->toBe(realpath("{$this->addon}/views"));
+        ->and(realpath((string) end($paths)))->toBe(realpath("{$this->addon}/views"));
 });
 
 it('leaves the block out of the picker when the config turns it off', function (): void {
     config()->set('aether-page-builder.blocks.disabled', [StubAddonBlockProvider::BLOCK]);
 
     // Expect it in no group, and the shipped blocks of the same group still listed
+    /** @var array<string, array{sets: array<string, array<string, mixed>>}> $grouped */
     $grouped = app(BlockRegistry::class)->grouped(BlockRegistry::BLOCK);
     expect($grouped['text']['sets'])->not->toHaveKey(StubAddonBlockProvider::BLOCK)
         ->and($grouped['text']['sets'])->not->toBeEmpty();
