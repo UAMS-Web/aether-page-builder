@@ -56,7 +56,7 @@ trait UsesRegisteredSets
      * handle, which covers an entry, because it expects the editor to fetch a set over
      * `fieldtypes/replicator/set`. That endpoint builds its field from the raw blueprint config,
      * which holds no `sets` for a registry field, so it fails. When the parent's call leaves them
-     * out, they are built here from a copy of the field with no parent and no value, so the editor
+     * out, they are built here from a copy of the field with no parent, so the editor
      * finds them in the meta and never calls the endpoint.
      *
      * @return array<string, mixed> The meta, as the stock fieldtype builds it, plus `new` and `defaults`.
@@ -66,8 +66,8 @@ trait UsesRegisteredSets
         /** @var array<string, mixed> $meta */
         $meta = parent::preload();
 
-        // Leave a meta that already holds both keys as the parent built it
-        if (($meta['new'] ?? null) !== null && ($meta['defaults'] ?? null) !== null) {
+        // Leave a meta the parent filled as it built it, which fills `new` and `defaults` together or not at all
+        if (($meta['new'] ?? null) !== null) {
             return $meta;
         }
 
@@ -77,8 +77,6 @@ trait UsesRegisteredSets
         /** @var Field $standalone */
         $standalone = $field->newInstance();
         $standalone->setParent(null);
-        $standalone->setParentField(null);
-        $standalone->setValue([]);
 
         /** @var Fieldtype $standaloneFieldtype */
         $standaloneFieldtype = $standalone->fieldtype();
@@ -86,8 +84,8 @@ trait UsesRegisteredSets
         /** @var array<string, mixed> $standaloneMeta */
         $standaloneMeta = $standaloneFieldtype->preload();
 
-        $meta['new'] ??= $standaloneMeta['new'] ?? null;
-        $meta['defaults'] ??= $standaloneMeta['defaults'] ?? null;
+        $meta['new'] = $standaloneMeta['new'] ?? null;
+        $meta['defaults'] = $standaloneMeta['defaults'] ?? null;
 
         return $meta;
     }
