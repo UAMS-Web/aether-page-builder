@@ -23,7 +23,7 @@ class SafeButtonUrl extends Modifier
      *
      * @var list<string>
      */
-    private const ALLOWED_SCHEMES = ['http', 'https', 'mailto', 'tel'];
+    private const array ALLOWED_SCHEMES = ['http', 'https', 'mailto', 'tel'];
 
     /**
      * The handle templates use: `{{ button_url | safe_button_url }}`.
