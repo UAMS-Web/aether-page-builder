@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\PageBuilder\Fieldtypes;
 
+use Statamic\Fields\Field;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
 /**
@@ -45,5 +46,41 @@ trait UsesRegisteredSets
         $config['sets'] = app(BlockRegistry::class)->grouped($this->registryKind());
 
         return $key === null ? $config : ($config[$key] ?? $fallback);
+    }
+
+    /**
+     * The meta the editor reads, with `new` and `defaults` filled for every registered set.
+     *
+     * Statamic leaves both out when the field's parent has a blueprint with a fully qualified
+     * handle, which covers an entry, because it expects the editor to fetch a set over
+     * `fieldtypes/replicator/set`. That endpoint builds its field from the raw blueprint config,
+     * which holds no `sets` for a registry field, so it fails. When the parent's call leaves them
+     * out, they are built here from a copy of the field with no parent and no value, so the editor
+     * finds them in the meta and never calls the endpoint.
+     *
+     * @return array<string, mixed> The meta, as the stock fieldtype builds it, plus `new` and `defaults`.
+     */
+    public function preload()
+    {
+        /** @var array<string, mixed> $meta */
+        $meta = parent::preload();
+
+        // Leave a meta that already holds both keys as the parent built it
+        if (($meta['new'] ?? null) !== null && ($meta['defaults'] ?? null) !== null) {
+            return $meta;
+        }
+
+        // Build the missing keys from a copy that no blueprint handle can keep from filling them
+        /** @var Field $field The parent's call has already read it, so it is set. */
+        $field = $this->field();
+        $standalone = $field->newInstance()->setParent(null)->setParentField(null)->setValue([]);
+
+        /** @var array<string, mixed> $standaloneMeta */
+        $standaloneMeta = $standalone->fieldtype()->preload();
+
+        $meta['new'] ??= $standaloneMeta['new'] ?? null;
+        $meta['defaults'] ??= $standaloneMeta['defaults'] ?? null;
+
+        return $meta;
     }
 }
