@@ -35,28 +35,54 @@ class SwitchOffRssFeed extends Tags
 }
 
 /**
- * Stands in for the host's `sanitize_url` and `safe_count` modifiers, which the templates use and this package does not ship.
+ * Stands in for the host's `sanitize_url` modifier, which the RSS template uses and this package does not ship.
  */
-class SwitchOffPassThrough extends Modifier
+class SwitchOffSanitizeUrl extends Modifier
 {
     /**
-     * The handles templates use.
+     * The handle templates use.
      *
      * @var list<string>|string
      */
-    protected static $handle = ['sanitize_url', 'safe_count'];
+    protected static $handle = 'sanitize_url';
 
     /**
-     * Return a string as it is, and count anything countable.
+     * Return the value as it is.
      *
      * @param  mixed  $value  The value to pass.
      * @param  array<int, mixed>  $params  Unused.
      * @param  array<string, mixed>  $context  Unused.
-     * @return mixed The value, or its count when it is an array.
+     * @return mixed The value.
      */
     public function index($value, $params, $context): mixed
     {
-        return is_array($value) ? count($value) : $value;
+        return $value;
+    }
+}
+
+/**
+ * Stands in for the host's `safe_count` modifier, which the side-by-side template uses and this package does not ship.
+ */
+class SwitchOffSafeCount extends Modifier
+{
+    /**
+     * The handle templates use.
+     *
+     * @var list<string>|string
+     */
+    protected static $handle = 'safe_count';
+
+    /**
+     * Count what can be counted.
+     *
+     * @param  mixed  $value  The value to count.
+     * @param  array<int, mixed>  $params  Unused.
+     * @param  array<string, mixed>  $context  Unused.
+     * @return int The number of items, or 0 when the value is not countable.
+     */
+    public function index($value, $params, $context): int
+    {
+        return is_countable($value) ? count($value) : 0;
     }
 }
 
@@ -100,7 +126,8 @@ beforeEach(function (): void {
     // Register the stand-ins for the host's tags and modifiers
     app('statamic.tags')->put('rss_feed', SwitchOffRssFeed::class);
     app('statamic.tags')->put('glide', SwitchOffGlide::class);
-    SwitchOffPassThrough::register();
+    SwitchOffSanitizeUrl::register();
+    SwitchOffSafeCount::register();
 });
 
 afterEach(function (): void {
@@ -115,7 +142,7 @@ afterEach(function (): void {
 /**
  * Render the RSS block with the link fields given over a valid base.
  *
- * @param  array<string, mixed>  $fields  Fields that replace or add to the base.
+ * @param  array<mixed>  $fields  Fields that replace or add to the base.
  * @return string The rendered markup, trimmed.
  */
 function renderRssBlock(array $fields): string
