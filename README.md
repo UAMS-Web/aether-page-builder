@@ -30,6 +30,21 @@ The add-on registers itself through Statamic's add-on discovery. To change its s
 php artisan vendor:publish --tag=aether-page-builder-config
 ```
 
+## What the host needs before the field opens
+
+An `aether_page_builder` field resolves every block and set fieldset when its form is built, and those fieldsets name asset containers and collections that the host owns. In a host without one, the create screen of an entry whose blueprint has the field answers `500` on the first one missing, such as `Asset Container [audio] not found` or `Collection [calculators] not found`. Add each of these, empty if need be, before the field is used:
+
+| Kind | Handle | Named by |
+| --- | --- | --- |
+| Asset container | `audio`, `captions`, `logos` | fieldsets of `aether-shared` |
+| Asset container | `files`, `images` | fieldsets of this add-on and `aether-shared` |
+| Asset container | `portraits`, `portraits_wide` | fieldsets of this add-on |
+| Collection | `calculators` | `uamsweb_set_calculator`, of this add-on |
+| Collection | `people` | `uamsweb_block_bio`, of this add-on, and `uamsweb_post_settings` of `aether-shared` |
+| Collection | `geographic_locations` | `uamsweb_creativework_location` of `aether-geography` |
+
+The test `tests/Unit/HostContentModelDocsTest.php` fails when a fieldset of this add-on names a container or collection this table leaves out. The rows for `aether-shared` and `aether-geography` come from a measurement in a host that has only those add-ons (`UAMS-Web/aether-page-builder#178`), which the test does not read. A host that already carries the UAMS content model has all of them. Whether the field should open without them is a separate question, not settled here.
+
 ## Embedded forms
 
 The **Embedded Form** and **UAMS Embedded Form** blocks show a form from another site in a frame sized to the form. Nothing embeds until a site administrator adds the form's origin in the Control Panel, in the settings of the add-on (**Addons**, then **Aether Page Builder**, then **Settings**). A site that sends a content security policy can set `embedded_forms.csp_allowances` to `true`, and the add-on adds the form's origin to the policy of the pages that show a form, and of no others. The [reference](docs/wiki/Reference.md#embedded-forms) covers the settings, the published script, and what the form's own site has to provide.
