@@ -4,7 +4,7 @@
         "options": {
             "display": "Audio",
             "instructions": "Embed a hosted audio file (MP3, optional OGG) with the Audio Post segment fields.",
-            "icon": "audio-file",
+            "icon": "media-music-notes",
             "group": "interactive",
             "order": 10
         }
@@ -64,7 +64,7 @@
         "options": {
             "display": "Single Image",
             "instructions": "Add a single image with an optional caption.",
-            "icon": "media-image-picture-orientation",
+            "icon": "media-image-photo-focus-frame",
             "group": "image_video",
             "order": 10
         }
@@ -104,7 +104,7 @@
         "options": {
             "display": "YouTube Video",
             "instructions": "Add a YouTube video as a simple embed, or as a full segment with transcript, creators, and transparency metadata.",
-            "icon": "media-webcam-video",
+            "icon": "movie-video-clip",
             "group": "image_video",
             "order": 50
         }
@@ -114,7 +114,7 @@
         "options": {
             "display": "Vimeo Video",
             "instructions": "Add a Vimeo video as a simple embed, or as a full segment with transcript, creators, and transparency metadata.",
-            "icon": "media-webcam-video",
+            "icon": "movie-video-clip",
             "group": "image_video",
             "order": 60
         }
@@ -124,7 +124,7 @@
         "options": {
             "display": "Box.com Video",
             "instructions": "Add a Box.com direct-link video as a simple embed, or as a full segment with transcript, creators, and transparency metadata.",
-            "icon": "media-webcam-video",
+            "icon": "movie-video-clip",
             "group": "image_video",
             "order": 70
         }
