@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\View;
 use Illuminate\View\FileViewFinder;
 use Statamic\Facades\Antlers;
 use Statamic\Fields\Value;
+use Statamic\Modifiers\Modifier;
 use UAMSWeb\Aether\PageBuilder\Modifiers\SafeButtonUrl;
 
 /**
@@ -26,6 +27,18 @@ beforeEach(function (): void {
     }
 
     $finder->prependLocation($this->host);
+
+    // Stand in for the host's `safe_count` modifier, which the action bar template uses and this package does not ship
+    $safeCount = new class extends Modifier
+    {
+        protected static $handle = 'safe_count';
+
+        public function index($value, $params, $context): int
+        {
+            return is_countable($value) ? count($value) : 0;
+        }
+    };
+    $safeCount::register();
 });
 
 afterEach(function (): void {
