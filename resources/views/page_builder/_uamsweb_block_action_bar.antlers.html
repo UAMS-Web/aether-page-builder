@@ -22,10 +22,10 @@
 		{{ $block_valid = $action_bar_items_count >= 3 && $action_bar_items_count <= 4 }}
 	{{ /if }}
 
-	{{# Check every set has required fields #}}
+	{{# Check every set has required fields, and a link whose scheme a visitor may follow (UAMS-Web/aether-page-builder#179) #}}
 	{{ if $block_valid }}
 		{{ $action_bar_items }}
-			{{ if ( !heading || !body || !button_text || !button_url ) }}
+			{{ if ( !heading || !body || !button_text || !( button_url | safe_button_url ) ) }}
 				{{ $block_valid = false }}
 			{{ /if }}
 		{{ /$action_bar_items }}
