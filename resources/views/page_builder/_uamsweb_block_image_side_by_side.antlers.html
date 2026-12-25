@@ -44,10 +44,8 @@
 				{{ /$link_list_items }}
 			{{ /if }}
 
-			{{# If the link list has less than 6 items, check if include_more is not null #}}
-			{{ if $block_valid && $item_count < 6 }}
-				{{ $block_valid = include_more != null }}
-			{{ /if }}
+			{{# `include_more` is a switch and needs no check here: an off or unset switch is a valid answer, and
+			    `false != null` is false in Antlers, so requiring it hid the block for the default (UAMS-Web/aether-page-builder#166). #}}
 
 		{{ elseif text_layout == 'paragraph_and_simple_list' }}
 			{{# Paragraph plus a plain (non-linked) list (UAMS-Web/uams-statamic-archive#1193). The paragraph has its own

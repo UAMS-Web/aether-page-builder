@@ -18,7 +18,9 @@
 	{{ form_description = block_description_query && {form_data:description :handle="$form_handle"} ? {form_data:description :handle="$form_handle"} : '' }}
 
 	{{# Only render if required fields (and conditionals) have values #}}
-	{{ $block_valid = block_heading && block_description_query != null && ( block_description_query || block_description ) && background_color && form }}
+	{{# `block_description_query` is a switch: `false != null` is false in Antlers, so an off switch counted as missing
+	    (UAMS-Web/aether-page-builder#166). The description is required only when the switch is off. #}}
+	{{ $block_valid = block_heading && ( block_description_query || block_description ) && background_color && form }}
 
 {{# Render the Block #}}
 

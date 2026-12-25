@@ -12,7 +12,10 @@
 
 	{{# Only render if required fields (and conditionals) have values #}}
 
-		{{ $block_valid = block_heading && feed_url && item_limit != null && background_color && more_query != null }}
+		{{# `more_query` is a switch, and an off or unset switch is a valid answer: `false != null` is false in Antlers,
+		    so requiring `more_query != null` hid the block for the default (UAMS-Web/aether-page-builder#166).
+		    The link fields are required only when the switch is on, below. #}}
+		{{ $block_valid = block_heading && feed_url && item_limit != null && background_color }}
 		{{ if $block_valid && more_query }}
 			{{ $block_valid = more_heading && more_button_text && more_button_url }}
 		{{ /if }}
