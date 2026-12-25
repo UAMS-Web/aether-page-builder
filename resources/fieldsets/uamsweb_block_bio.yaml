@@ -23,6 +23,9 @@ fields:
       collections:
         - people
       max_items: 1
+      # Every person has an entry on `default` only, so without this the picker offers no one on another site
+      # and a stored person is dropped when the page renders there (UAMS-Web/aether-page-builder#171).
+      select_across_sites: true
       create: false
       replicator_preview: false
       localizable: false

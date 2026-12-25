@@ -10,8 +10,11 @@ use Statamic\Facades\Antlers;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
+use Statamic\Facades\Site;
 use Statamic\Facades\Stache;
+use Statamic\Facades\YAML;
 use Statamic\Fields\Field;
+use Statamic\Fields\Fieldtype;
 use Statamic\Fields\Value;
 use Statamic\Stache\Stores\Store;
 
@@ -70,9 +73,10 @@ afterEach(function (): void {
  *
  * @param  array<string, mixed>  $person  Fields that replace the person's defaults.
  * @param  array<string, mixed>  $block  Fields that replace the block's defaults.
+ * @param  array<string, mixed>|null  $personField  The `bio_person` field config, or null for a plain `entries` field.
  * @return string The rendered markup, trimmed.
  */
-function renderBioBlock(array $person, array $block = []): string
+function renderBioBlock(array $person, array $block = [], ?array $personField = null): string
 {
     $entry = Entry::make();
     if (! $entry instanceof FileEntry) {
@@ -89,7 +93,7 @@ function renderBioBlock(array $person, array $block = []): string
     ], $person));
     $entry->save();
 
-    $field = new Field('bio_person', ['type' => 'entries', 'collections' => ['people'], 'max_items' => 1]);
+    $field = new Field('bio_person', $personField ?? ['type' => 'entries', 'collections' => ['people'], 'max_items' => 1]);
 
     return trim((string) Antlers::parse('{{ partial:page_builder/uamsweb_block_bio }}', array_merge([
         'block_heading' => 'Meet the director',
@@ -160,3 +164,81 @@ it('renders the manual portrait and text, and nothing of an Editors Only person'
         ->not->toContain('/connected-portrait.jpg')
         ->not->toContain('Pat Example');
 })->with('augmentation');
+
+/**
+ * The `bio_person` field config exactly as the Bio block's fieldset declares it.
+ *
+ * @return array<string, mixed> The field config.
+ */
+function shippedBioPersonField(): array
+{
+    /** @var array{fields: list<array{handle: string, field: array<string, mixed>}>} $fieldset */
+    $fieldset = YAML::file(__DIR__.'/../../resources/fieldsets/uamsweb_block_bio.yaml')->parse();
+
+    foreach ($fieldset['fields'] as $item) {
+        if ($item['handle'] === 'bio_person') {
+            return $item['field'];
+        }
+    }
+
+    throw new RuntimeException('The Bio fieldset has no bio_person field.');
+}
+
+/**
+ * Serve two sites, with every person on the first only, and make the second the one being rendered.
+ */
+function renderOnTheHealthSite(): void
+{
+    Site::setSites([
+        'default' => ['name' => 'Default', 'locale' => 'en_US', 'url' => '/'],
+        'health' => ['name' => 'Health', 'locale' => 'en_US', 'url' => '/health/'],
+    ]);
+    Site::setCurrent('health');
+}
+
+it('lets the Bio block pick a person from any site', function (): void {
+    $field = new Field('bio_person', shippedBioPersonField());
+
+    /** @var Fieldtype $fieldtype */
+    $fieldtype = $field->fieldtype();
+
+    // Expect the shipped field to select across sites, which is what the picker reads
+    expect(shippedBioPersonField())->toHaveKey('select_across_sites', true)
+        ->and($fieldtype->config('select_across_sites'))->toBeTrue();
+});
+
+it('renders the connected person on a site other than default', function (bool $asQuery): void {
+    config()->set('statamic.system.always_augment_to_query', $asQuery);
+    renderOnTheHealthSite();
+
+    $out = renderBioBlock([], [], shippedBioPersonField());
+
+    // Expect the portrait and biography of the person who exists on default only
+    expect($out)->toContain('Connected biography.')
+        ->toContain('/connected-portrait.jpg');
+})->with('augmentation');
+
+it('still leaves out a person a visitor may not open on a site other than default', function (array $person, bool $asQuery): void {
+    config()->set('statamic.system.always_augment_to_query', $asQuery);
+    renderOnTheHealthSite();
+
+    /** @var array<string, mixed> $person */
+    // Expect nothing of an Editors Only or protected person
+    expect(renderBioBlock($person, [], shippedBioPersonField()))->toBe('');
+})->with([
+    'editors only' => [['editors_only' => true]],
+    'protected' => [['protect' => 'password']],
+])->with('augmentation');
+
+it('drops the person on another site when the field does not select across sites', function (): void {
+    renderOnTheHealthSite();
+    $withoutSetting = array_diff_key(shippedBioPersonField(), ['select_across_sites' => true]);
+
+    // Expect the control to show the defect: nothing renders without the setting
+    expect(renderBioBlock([], [], $withoutSetting))->toBe('');
+});
+
+it('renders the connected person on the default site as before', function (): void {
+    // Expect the portrait and biography on default with the shipped field
+    expect(renderBioBlock([], [], shippedBioPersonField()))->toContain('Connected biography.');
+});
