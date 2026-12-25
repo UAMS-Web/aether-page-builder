@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\PageBuilder\Fieldtypes;
 
 use Statamic\Fields\Field;
+use Statamic\Fields\Fields;
+use Statamic\Fields\Fieldtype;
+use Statamic\Fieldtypes\Replicator;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
 /**
@@ -97,6 +100,90 @@ trait UsesRegisteredSets
             $meta['defaults'] = $standaloneMeta['defaults'] ?? null;
         }
 
+        return $this->fillNestedMeta($meta, $this);
+    }
+
+    /**
+     * Fills `new` and `defaults` for the replicator and Bard fields nested in the saved rows.
+     *
+     * A nested field is preloaded with the entry as its parent, so Statamic leaves both keys
+     * null there for the same reason as at the top, and the editor then posts to
+     * `fieldtypes/replicator/set` with a field path the endpoint cannot resolve. Each nested
+     * field gets them from a copy with no parent, and the rows it holds are filled the same way.
+     *
+     * @param  array<string, mixed>  $meta  The meta of the field that holds the rows.
+     * @param  Replicator  $fieldtype  The fieldtype that built the meta.
+     * @return array<string, mixed> The meta, with each nested field's `new` and `defaults` filled.
+     */
+    private function fillNestedMeta(array $meta, Replicator $fieldtype): array
+    {
+        /** @var Field $field The fieldtype's own field, which the stock preload has already read. */
+        $field = $fieldtype->field();
+
+        /** @var list<array<string, mixed>> $rows */
+        $rows = (array) $field->value();
+
+        /** @var array<string, array<string, array<string, mixed>>> $existing */
+        $existing = $meta['existing'];
+
+        foreach ($rows as $index => $row) {
+            /** @var string $rowId */
+            $rowId = $row['_id'];
+
+            /** @var string $type */
+            $type = $row['type'];
+
+            /** @var Fields $setFields */
+            $setFields = $fieldtype->fields($type, $index);
+
+            /** @var Fields $filled */
+            $filled = $setFields->addValues($row);
+
+            /** @var array<string, Field> $nestedFields */
+            $nestedFields = $filled->all()->all();
+
+            foreach ($nestedFields as $handle => $nested) {
+                $nestedFieldtype = $nested->fieldtype();
+
+                // Leave a nested field that holds no sets as it is
+                if (! $nestedFieldtype instanceof Replicator) {
+                    continue;
+                }
+
+                $existing[$rowId][$handle] = $this->fillNestedField($existing[$rowId][$handle], $nested, $nestedFieldtype);
+            }
+        }
+
+        $meta['existing'] = $existing;
+
         return $meta;
+    }
+
+    /**
+     * Fills one nested field's `new` and `defaults` when Statamic left them null, then its own rows.
+     *
+     * @param  array<string, mixed>  $meta  The nested field's meta.
+     * @param  Field  $field  The nested field.
+     * @param  Replicator  $fieldtype  The nested field's fieldtype.
+     * @return array<string, mixed> The meta, filled.
+     */
+    private function fillNestedField(array $meta, Field $field, Replicator $fieldtype): array
+    {
+        if ($meta['new'] === null) {
+            /** @var Field $standalone */
+            $standalone = $field->newInstance();
+            $standalone->setParent(null);
+
+            /** @var Fieldtype $standaloneFieldtype */
+            $standaloneFieldtype = $standalone->fieldtype();
+
+            /** @var array<string, mixed> $standaloneMeta */
+            $standaloneMeta = $standaloneFieldtype->preload();
+
+            $meta['new'] = $standaloneMeta['new'];
+            $meta['defaults'] = $standaloneMeta['defaults'];
+        }
+
+        return $this->fillNestedMeta($meta, $fieldtype);
     }
 }
