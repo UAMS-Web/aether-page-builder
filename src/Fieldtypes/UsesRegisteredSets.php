@@ -7,6 +7,7 @@ namespace UAMSWeb\Aether\PageBuilder\Fieldtypes;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
 use Statamic\Fields\Fieldtype;
+use Statamic\Fieldtypes\Bard;
 use Statamic\Fieldtypes\Replicator;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
@@ -127,17 +128,34 @@ trait UsesRegisteredSets
         $existing = $meta['existing'];
 
         foreach ($rows as $index => $row) {
-            /** @var string $rowId */
-            $rowId = $row['_id'];
+            // Read a Bard set node as Bard preloads it, and a replicator row as the replicator does
+            if ($fieldtype instanceof Bard) {
+                if (($row['type'] ?? null) !== 'set') {
+                    continue;
+                }
+
+                /** @var array<string, mixed> $attrs */
+                $attrs = $row['attrs'];
+
+                /** @var string $rowId */
+                $rowId = $attrs['id'];
+
+                /** @var array<string, mixed> $values */
+                $values = $attrs['values'];
+            } else {
+                /** @var string $rowId */
+                $rowId = $row['_id'];
+                $values = $row;
+            }
 
             /** @var string $type */
-            $type = $row['type'];
+            $type = $values['type'];
 
             /** @var Fields $setFields */
             $setFields = $fieldtype->fields($type, $index);
 
             /** @var Fields $filled */
-            $filled = $setFields->addValues($row);
+            $filled = $setFields->addValues($values);
 
             /** @var array<string, Field> $nestedFields */
             $nestedFields = $filled->all()->all();

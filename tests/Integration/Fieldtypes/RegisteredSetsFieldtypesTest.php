@@ -502,3 +502,60 @@ it('leaves a nested replicator without new and defaults on a stock replicator, a
     // Expect the gap the page builder fills
     expect(nestedMetaAt($meta, ['row1', 'rows'])['new'])->toBeNull();
 });
+
+/**
+ * The saved value of a Bard field: text around one set node that holds nested replicators.
+ *
+ * @param  string  $type  The handle of the registered Bard set.
+ * @return list<array<string, mixed>> The Bard document.
+ */
+function bardWithNestedSet(string $type): array
+{
+    return [
+        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'Before']]],
+        ['type' => 'set', 'attrs' => ['id' => 'b1', 'values' => [
+            'type' => $type,
+            'rows' => [[
+                '_id' => 'r1',
+                'type' => 'row',
+                'title' => 'Title',
+                'cells' => [['_id' => 'c1', 'type' => 'cell', 'label' => 'Label']],
+            ]],
+        ]]],
+        ['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'After']]],
+    ];
+}
+
+it('preloads a Bard field on an entry that holds a saved set between text nodes', function (): void {
+    // Build the Bard field on an entry with a saved calculator set, which is a node with its id under `attrs`
+    $field = entryField(['type' => 'aether_article_with_sets'], bardWithNestedSet('calculator'));
+
+    /** @var array<string, mixed> $existing */
+    $existing = preloadOf($field, 'existing');
+
+    // Expect the set's meta keyed by the node's id, and the text nodes left out
+    expect(array_keys($existing))->toBe(['b1']);
+});
+
+it('preloads new and defaults for a replicator nested in a saved Bard set on an entry', function (): void {
+    $directory = sys_get_temp_dir().'/aether-nested-'.uniqid('', true);
+
+    try {
+        registerNestedDeepBlock($directory);
+        app(BlockRegistry::class)->registerSet('nested_deep', 'nested-test::nested_deep', ['display' => 'Nested deep', 'icon' => 'link', 'group' => 'text', 'order' => 0]);
+
+        // Preload the Bard field on an entry that holds the saved set
+        $field = entryField(['type' => 'aether_article_with_sets'], bardWithNestedSet('nested_deep'));
+        $meta = wholePreloadOf($field);
+
+        // Expect the saved set's rows field and the cells inside its row to carry both keys
+        $rows = nestedMetaAt($meta, ['b1', 'rows']);
+        $cells = nestedMetaAt($meta, ['b1', 'rows', 'r1', 'cells']);
+        expect(array_keys((array) $rows['new']))->toBe(['row'])
+            ->and(array_keys((array) $rows['defaults']))->toBe(['row'])
+            ->and(array_keys((array) $cells['new']))->toBe(['cell'])
+            ->and(array_keys((array) $cells['defaults']))->toBe(['cell']);
+    } finally {
+        File::deleteDirectory($directory);
+    }
+});
