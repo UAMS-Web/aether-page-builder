@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use Statamic\Facades\Fieldset;
+use Statamic\Fields\Blueprint;
 use Statamic\Fields\Field;
+use Statamic\Fields\Fieldtype;
 use Statamic\Fields\Value;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\PageBuilder\Fieldtypes\ArticleWithSets;
@@ -213,3 +215,115 @@ it('serves the replicator and Bard editors to the Control Panel under its own ha
     'page builder' => ['aether_page_builder', 'replicator'],
     'article with sets' => ['aether_article_with_sets', 'bard'],
 ]);
+
+/**
+ * A stand-in for an entry: a parent whose blueprint has a fully qualified handle.
+ *
+ * @return object A parent with a `blueprint()` method.
+ */
+function entryParent(): object
+{
+    return new class
+    {
+        /**
+         * The blueprint Statamic reads the fully qualified handle from.
+         *
+         * @return Blueprint The blueprint, handle `collections.pages.page`.
+         */
+        public function blueprint(): Blueprint
+        {
+            /** @var Blueprint $blueprint */
+            $blueprint = new Blueprint;
+            $blueprint->setHandle('page');
+            $blueprint->setNamespace('collections.pages');
+
+            return $blueprint;
+        }
+    };
+}
+
+/**
+ * A field on an entry: its parent holds a blueprint with a fully qualified handle.
+ *
+ * @param  array<string, mixed>  $config  The field config.
+ * @param  mixed  $value  The saved value.
+ * @return Field The field.
+ */
+function entryField(array $config, mixed $value = null): Field
+{
+    $field = new Field('content', $config);
+    $field->setParent(entryParent());
+    $field->setValue($value);
+
+    return $field;
+}
+
+/**
+ * One key of a field's preload, which is the meta the editor reads.
+ *
+ * @param  Field  $field  The field to preload.
+ * @param  string  $key  The meta key.
+ * @return mixed The meta under the key.
+ */
+function preloadOf(Field $field, string $key): mixed
+{
+    /** @var Fieldtype $fieldtype */
+    $fieldtype = $field->fieldtype();
+
+    /** @var array<string, mixed> $meta */
+    $meta = $fieldtype->preload();
+
+    return $meta[$key];
+}
+
+it('preloads new and defaults for every registered entry on a parent with a saved blueprint', function (string $type, array $config, array $handles): void {
+    // Build the field on an entry's parent
+    $field = entryField(['type' => $type] + $config);
+
+    // Expect both keys filled for each registered entry, which is what stops the editor calling the set endpoint
+    /** @var array<string, mixed> $new */
+    $new = preloadOf($field, 'new');
+
+    /** @var array<string, mixed> $defaults */
+    $defaults = preloadOf($field, 'defaults');
+
+    expect(array_keys($new))->toBe($handles)
+        ->and(array_keys($defaults))->toBe($handles);
+})->with([
+    'page builder' => ['aether_page_builder', [], ['cta', 'hero']],
+    'article with sets' => ['aether_article_with_sets', ['buttons' => ['bold']], ['quote']],
+]);
+
+it('leaves new and defaults out for the stock fieldtype on the same parent', function (string $type, array $config): void {
+    // Build the stock field on the same entry parent, with its sets in the blueprint as stock fields hold them
+    $sets = ['main' => ['sets' => ['one' => ['display' => 'One', 'fields' => []]]]];
+    $field = entryField(['type' => $type, 'sets' => $sets] + $config);
+
+    // Expect the control to show the gap the registry fieldtypes fill
+    expect(preloadOf($field, 'new'))->toBeNull()
+        ->and(preloadOf($field, 'defaults'))->toBeNull();
+})->with([
+    'replicator' => ['replicator', []],
+    'bard' => ['bard', ['buttons' => ['bold']]],
+]);
+
+it('preloads the same new and defaults with no parent as with an entry parent', function (): void {
+    // Preload the page builder with no parent and on an entry
+    $bare = new Field('content', ['type' => 'aether_page_builder']);
+    $onEntry = entryField(['type' => 'aether_page_builder']);
+
+    // Expect the entry's meta to match what a field with no parent builds
+    expect(preloadOf($onEntry, 'new'))->toEqual(preloadOf($bare, 'new'))
+        ->and(preloadOf($onEntry, 'defaults'))->toEqual(preloadOf($bare, 'defaults'));
+});
+
+it('keeps the existing rows of a field on an entry', function (): void {
+    // Build the page builder on an entry with one saved block
+    $field = entryField(['type' => 'aether_page_builder'], [['_id' => 'row1', 'type' => 'hero', 'enabled' => true]]);
+
+    /** @var array<string, mixed> $existing */
+    $existing = preloadOf($field, 'existing');
+
+    // Expect that row's meta kept, and not replaced by the empty copy the new meta is built from
+    expect(array_keys($existing))->toBe(['row1']);
+});
