@@ -79,6 +79,10 @@ jobs:
       # Both suites run without a host application, so both are compared with the base branch, with
       # the fixtures they read laid over it as part of the test side.
       changed-tests-paths: tests/Unit tests/Integration tests/fixtures
+      # Raise statamic/cms and its dependencies to the newest versions the constraint allows, in the runner only,
+      # then run `composer stan` and `composer test`, so a newer release that breaks the add-on fails here first
+      # (UAMS-Web/statamic-addon-template#242).
+      compatibility-highest: true
 
   # Not in the chain: the repository's decision log has an order a person can break by hand.
   decision-log:
