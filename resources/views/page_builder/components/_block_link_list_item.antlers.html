@@ -8,17 +8,24 @@
 {{ $target_attr = target ? '_blank' : null }}
 {{ $rel_attr = target ? 'noopener noreferrer' : null }}
 
+{{# A link whose scheme a visitor may not follow renders as plain text (UAMS-Web/aether-page-builder#185). #}}
+{{ $link_blocked = url && !( url | safe_button_url ) }}
+
 <li class="item">
 	<div class="text-container">
 		<h3 class="h5">
+			{{ if $link_blocked }}
+				{{ text }}
+			{{ else }}
 			<a
 				class="stretched-link"
-				{{ url | attribute:href }}
+				{{ url | safe_button_url | attribute:href }}
 				{{ $target_attr | attribute:target }}
 				{{ $rel_attr | attribute:rel }}
 				{{ aria_label | attribute:aria-label }}
 				{{ data_moduletitle | attribute:data-moduletitle }}
 			>{{ text }}</a>
+			{{ /if }}
 		</h3>
 		{{ if body }}
 			<p>{{ body }}</p>
