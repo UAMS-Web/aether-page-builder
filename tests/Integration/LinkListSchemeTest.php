@@ -117,7 +117,7 @@ function renderSideBySideLinks(array $urls): string
         'block_heading' => 'Resources',
         'body_link_list' => 'Find the help you need.',
         'link_list' => array_map(fn (string $url): array => ['text' => 'Item', 'url' => $url, 'description' => 'An item'], $urls),
-        'include_more' => false,
+        'include_more' => true,
         'image' => ['id' => 'images::photo.jpg', 'url' => '/images/photo.jpg'],
         'image_crop' => 'top',
         'image_anchor' => 'right',
@@ -128,7 +128,7 @@ function renderSideBySideLinks(array $urls): string
     return trim((string) Antlers::parse('{{ partial:page_builder/uamsweb_block_image_side_by_side }}', array_merge($block, ['block' => $block]), true));
 }
 
-dataset('followable links', [
+dataset('permitted links', [
     'https' => ['https://example.com/a'],
     'mixed-case scheme' => ['HTTPS://EXAMPLE.COM/A'],
     'mailto' => ['mailto:someone@example.com'],
@@ -140,7 +140,7 @@ dataset('followable links', [
     'protocol-relative' => ['//cdn.example.com/x'],
 ]);
 
-dataset('unfollowable links', [
+dataset('refused links', [
     'lower case' => ['javascript:alert(1)'],
     'mixed case' => ['JaVaScRiPt:alert(1)'],
     'leading whitespace' => ['  javascript:alert(1)'],
@@ -148,13 +148,13 @@ dataset('unfollowable links', [
     'tab inside the scheme' => ["java\tscript:alert(1)"],
     'newline inside the scheme' => ["java\nscript:alert(1)"],
     'data' => ['data:text/html,x'],
-    'vbscript' => ['vbscript:msgbox(1)'],
+    'vbscript' => ['vbscript:run'],
 ]);
 
 it('links a link list item whose scheme a visitor may follow', function (string $url): void {
     // Expect the link, unchanged
     expect(renderLinkListItem($url))->toContain('href="'.$url.'"')->toContain('Item text');
-})->with('followable links');
+})->with('permitted links');
 
 it('renders a link list item with a script link as plain text, with no anchor', function (string $url): void {
     $out = renderLinkListItem($url);
@@ -164,14 +164,14 @@ it('renders a link list item with a script link as plain text, with no anchor', 
         ->not->toContain('<a')
         ->not->toContain('href')
         ->not->toContain('script');
-})->with('unfollowable links');
+})->with('refused links');
 
 it('links a card title whose scheme a visitor may follow', function (string $url): void {
     // Expect the link, unchanged, in both the href and the content attribute
     expect(renderCardTitle($url))->toContain('href="'.$url.'"')
         ->toContain('content="'.$url.'"')
         ->toContain('Card heading');
-})->with('followable links');
+})->with('permitted links');
 
 it('renders a card title with a script link as plain text, with no anchor', function (string $url): void {
     $out = renderCardTitle($url);
@@ -181,9 +181,9 @@ it('renders a card title with a script link as plain text, with no anchor', func
         ->not->toContain('<a')
         ->not->toContain('href')
         ->not->toContain('script');
-})->with('unfollowable links');
+})->with('refused links');
 
-it('renders a card title with no link when it is not meant to link, even for a followable link', function (): void {
+it('renders a card title with no link when it is not meant to link, even for a permitted link', function (): void {
     // Expect the heading and no anchor
     expect(renderCardTitle('/about/team', false))->toContain('Card heading')->not->toContain('<a');
 });
@@ -201,4 +201,4 @@ it('prints nothing of a side-by-side link list that holds a script link', functi
 
     // Expect the block hidden, as it is for an item with no link, and no script URL anywhere
     expect($out)->toBe('')->not->toContain('script');
-})->with('unfollowable links');
+})->with('refused links');
