@@ -3,7 +3,10 @@
 	@desc The button link element in items in UAMS page builder blocks.
 	@set page.page_builder.uamsweb_block_*
 #}}
-{{ if button_text && button_url }}
+{{# Keep only a link whose scheme a visitor may follow, so a stored script URL never renders (UAMS-Web/aether-page-builder#179) #}}
+{{ $block_item_button_url = button_url | safe_button_url }}
+
+{{ if button_text && $block_item_button_url }}
 
 	{{# Define the Button Attribute Variables #}}
 
@@ -43,7 +46,7 @@
 	{{# Render the Structure #}}
 
 		<a
-			{{ button_url | attribute:href }}
+			{{ $block_item_button_url | attribute:href }}
 			{{ $block_item_button_class | attribute:class }}
 			{{ $block_item_button_aria_label | attribute:aria-label }}
 			{{ $block_item_button_target | attribute:target }}
