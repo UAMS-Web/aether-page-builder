@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\File;
 use Statamic\Facades\Fieldset;
 use Statamic\Fields\Blueprint;
 use Statamic\Fields\Field;
@@ -326,4 +327,162 @@ it('keeps the existing rows of a field on an entry', function (): void {
 
     // Expect that row's meta kept, and not replaced by the empty copy the new meta is built from
     expect(array_keys($existing))->toBe(['row1']);
+});
+
+/**
+ * The saved value of one block that holds a replicator of rows, each holding a replicator of cells.
+ *
+ * @return list<array<string, mixed>> The page builder's value.
+ */
+function nestedDeepValue(): array
+{
+    return [[
+        '_id' => 'row1',
+        'type' => 'uamsweb_block_nested_deep',
+        'rows' => [[
+            '_id' => 'r1',
+            'type' => 'row',
+            'title' => 'Title',
+            'cells' => [['_id' => 'c1', 'type' => 'cell', 'label' => 'Label']],
+        ]],
+    ]];
+}
+
+/**
+ * Registers a block whose fieldset nests replicators two deep, served from a folder this test removes.
+ *
+ * @param  string  $directory  An empty folder for the fieldset.
+ */
+function registerNestedDeepBlock(string $directory): void
+{
+    // Write a fieldset with a replicator of rows, and in each row a replicator of cells
+    File::makeDirectory($directory, 0777, true);
+    File::put("{$directory}/nested_deep.yaml", <<<'YAML'
+title: Nested deep
+fields:
+  -
+    handle: rows
+    field:
+      type: replicator
+      sets:
+        row_group:
+          sets:
+            row:
+              fields:
+                -
+                  handle: title
+                  field:
+                    type: text
+                -
+                  handle: cells
+                  field:
+                    type: replicator
+                    sets:
+                      cell_group:
+                        sets:
+                          cell:
+                            fields:
+                              -
+                                handle: label
+                                field:
+                                  type: text
+YAML);
+
+    // Serve it and offer it as a block
+    Fieldset::addNamespace('nested-test', $directory);
+    app(BlockRegistry::class)->registerBlock('uamsweb_block_nested_deep', 'nested-test::nested_deep', [
+        'display' => 'Nested deep',
+        'instructions' => null,
+        'icon' => 'link',
+        'group' => 'text',
+        'order' => 0,
+    ]);
+}
+
+/**
+ * The meta of a block's nested replicator field, from the page builder's `existing` meta.
+ *
+ * @param  array<string, mixed>  $meta  The meta of the field that holds the block.
+ * @param  list<string>  $path  The row ids and field handles from the block down, such as `['row1', 'rows']`.
+ * @return array<string, mixed> The nested field's meta.
+ */
+function nestedMetaAt(array $meta, array $path): array
+{
+    $at = $meta;
+    foreach ($path as $step) {
+        /** @var array<string, mixed> $at */
+        $at = $at['existing'] ?? $at;
+
+        /** @var array<string, mixed> $next */
+        $next = $at[$step];
+        $at = $next;
+    }
+
+    return $at;
+}
+
+it('preloads new and defaults for a replicator nested in a saved block on an entry', function (): void {
+    $directory = sys_get_temp_dir().'/aether-nested-'.uniqid('', true);
+
+    try {
+        registerNestedDeepBlock($directory);
+
+        // Preload the page builder on an entry that holds the saved block
+        $field = entryField(['type' => 'aether_page_builder'], nestedDeepValue());
+
+        /** @var array<string, mixed> $meta */
+        $meta = $field->fieldtype()->preload();
+
+        // Expect the rows field of the saved block to carry both keys, for the set it offers
+        $rows = nestedMetaAt($meta, ['row1', 'rows']);
+        expect($rows['new'])->toBeArray()->and(array_keys((array) $rows['new']))->toBe(['row'])
+            ->and($rows['defaults'])->toBeArray()->and(array_keys((array) $rows['defaults']))->toBe(['row']);
+
+        // Expect the cells field inside a saved row to carry both keys too
+        $cells = nestedMetaAt($meta, ['row1', 'rows', 'r1', 'cells']);
+        expect(array_keys((array) $cells['new']))->toBe(['cell'])
+            ->and(array_keys((array) $cells['defaults']))->toBe(['cell']);
+    } finally {
+        File::deleteDirectory($directory);
+    }
+});
+
+it('fills a nested replicator the same on an entry as on a field with no parent', function (): void {
+    $directory = sys_get_temp_dir().'/aether-nested-'.uniqid('', true);
+
+    try {
+        registerNestedDeepBlock($directory);
+
+        // Preload the same saved value with no parent and on an entry
+        $bare = new Field('content', ['type' => 'aether_page_builder']);
+        $bare->setValue(nestedDeepValue());
+        $onEntry = entryField(['type' => 'aether_page_builder'], nestedDeepValue());
+
+        /** @var array<string, mixed> $bareMeta */
+        $bareMeta = $bare->fieldtype()->preload();
+
+        /** @var array<string, mixed> $entryMeta */
+        $entryMeta = $onEntry->fieldtype()->preload();
+
+        // Expect the entry's nested meta to match what a field with no parent builds
+        expect(nestedMetaAt($entryMeta, ['row1', 'rows'])['new'])->toEqual(nestedMetaAt($bareMeta, ['row1', 'rows'])['new'])
+            ->and(nestedMetaAt($entryMeta, ['row1', 'rows', 'r1', 'cells'])['defaults'])->toEqual(nestedMetaAt($bareMeta, ['row1', 'rows', 'r1', 'cells'])['defaults']);
+    } finally {
+        File::deleteDirectory($directory);
+    }
+});
+
+it('leaves a nested replicator without new and defaults on a stock replicator, as the control', function (): void {
+    // Build a stock replicator on an entry, with a set that holds a replicator, and one saved row
+    $inner = ['type' => 'replicator', 'sets' => ['group' => ['sets' => ['cell' => ['fields' => []]]]]];
+    $field = entryField([
+        'type' => 'replicator',
+        'sets' => ['group' => ['sets' => ['block' => ['fields' => [['handle' => 'rows', 'field' => $inner]]]]]],
+    ], [['_id' => 'row1', 'type' => 'block', 'rows' => []]]);
+
+    /** @var array<string, mixed> $meta */
+    $meta = $field->fieldtype()->preload();
+
+    // Expect the gap the page builder fills
+    expect(nestedMetaAt($meta, ['row1', 'rows'])['new'])->toBeNull();
 });
