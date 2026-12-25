@@ -10,6 +10,32 @@ use Statamic\Modifiers\Modifier;
 use UAMSWeb\Aether\PageBuilder\Modifiers\SafeButtonUrl;
 
 /**
+ * Stands in for the host's `safe_count` modifier, which the action bar template uses and this package does not ship.
+ */
+class StubSafeCountModifier extends Modifier
+{
+    /**
+     * The handle templates use.
+     *
+     * @var list<string>|string
+     */
+    protected static $handle = 'safe_count';
+
+    /**
+     * Count what can be counted.
+     *
+     * @param  mixed  $value  The value to count.
+     * @param  array<int, mixed>  $params  Unused.
+     * @param  array<string, mixed>  $context  Unused.
+     * @return int The number of items, or 0 when the value is not countable.
+     */
+    public function index($value, $params, $context): int
+    {
+        return is_countable($value) ? count($value) : 0;
+    }
+}
+
+/**
  * A button link renders only when its scheme is one a visitor may follow, in the shared button partial and in the action bar's own button.
  *
  * @command  vendor/bin/pest tests/Integration/ButtonLinkSchemeTest.php
@@ -28,17 +54,8 @@ beforeEach(function (): void {
 
     $finder->prependLocation($this->host);
 
-    // Stand in for the host's `safe_count` modifier, which the action bar template uses and this package does not ship
-    $safeCount = new class extends Modifier
-    {
-        protected static $handle = 'safe_count';
-
-        public function index($value, $params, $context): int
-        {
-            return is_countable($value) ? count($value) : 0;
-        }
-    };
-    $safeCount::register();
+    // Register the stand-in for the host's `safe_count` modifier
+    StubSafeCountModifier::register();
 });
 
 afterEach(function (): void {
@@ -79,7 +96,7 @@ function renderActionBar(string $url): string
     return trim((string) Antlers::parse('{{ partial:page_builder/uamsweb_block_action_bar }}', $scope, true));
 }
 
-dataset('followable links', [
+dataset('allowed links', [
     'https' => ['https://example.com/a?b=1', 'https://example.com/a?b=1'],
     'http' => ['http://example.com', 'http://example.com'],
     'mixed-case scheme' => ['HTTPS://EXAMPLE.COM', 'HTTPS://EXAMPLE.COM'],
@@ -102,15 +119,15 @@ dataset('script links', [
     'tab inside the scheme' => ["java\tscript:alert(1)"],
     'newline inside the scheme' => ["java\nscript:alert(1)"],
     'leading no-break space' => ["\u{00A0}javascript:alert(1)"],
-    'data' => ['data:text/html;base64,PHNjcmlwdD4='],
-    'vbscript' => ['vbscript:msgbox(1)'],
+    'data' => ['data:text/html,<p>x</p>'],
+    'vbscript' => ['vbscript:alert(1)'],
     'file' => ['file:///etc/passwd'],
 ]);
 
 it('renders a link a visitor may follow, unchanged', function (string $stored, string $expected): void {
     // Expect the link in the href, escaped and trimmed
     expect(renderButton($stored))->toContain('href="'.$expected.'"');
-})->with('followable links');
+})->with('allowed links');
 
 it('renders no button for a link whose scheme is not on the allow-list', function (string $stored): void {
     // Expect nothing at all, so no anchor carries the script URL
