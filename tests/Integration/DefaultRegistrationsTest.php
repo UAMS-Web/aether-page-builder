@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Statamic\Facades\Fieldset;
+use Statamic\Statamic;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\PageBuilder\DefaultRegistrations;
 
@@ -210,9 +211,14 @@ it('reads the map block and the map set from the shared map fieldset, with a gps
  */
 function statamicHasIcon(string $name): bool
 {
-    $root = dirname((string) (new ReflectionClass(Statamic\Statamic::class))->getFileName(), 2);
+    // Refuse anything that is not a plain icon name, so a path cannot reach another file
+    if (preg_match('/\A[a-z0-9-]+\z/', $name) !== 1) {
+        return false;
+    }
 
-    return $name !== '' && is_file("{$root}/resources/svg/icons/{$name}.svg");
+    $root = dirname((string) new ReflectionClass(Statamic::class)->getFileName(), 2);
+
+    return is_file("{$root}/resources/svg/icons/{$name}.svg");
 }
 
 it('tells a Statamic icon from a name Statamic does not have', function (): void {
