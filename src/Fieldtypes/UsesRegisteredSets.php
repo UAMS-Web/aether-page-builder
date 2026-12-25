@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\PageBuilder\Fieldtypes;
 
 use Statamic\Fields\Field;
+use Statamic\Fields\Fields;
+use Statamic\Fields\Fieldtype;
 use Statamic\Fieldtypes\Replicator;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
@@ -115,8 +117,14 @@ trait UsesRegisteredSets
      */
     private function fillNestedMeta(array $meta, Replicator $fieldtype): array
     {
+        /** @var Field $field The fieldtype's own field, which the stock preload has already read. */
+        $field = $fieldtype->field();
+
         /** @var list<array<string, mixed>> $rows */
-        $rows = collect($fieldtype->field()->value())->values()->all();
+        $rows = array_values((array) $field->value());
+
+        /** @var array<string, array<string, array<string, mixed>>> $existing */
+        $existing = $meta['existing'];
 
         foreach ($rows as $index => $row) {
             /** @var string $rowId */
@@ -125,8 +133,16 @@ trait UsesRegisteredSets
             /** @var string $type */
             $type = $row['type'];
 
-            foreach ($fieldtype->fields($type, $index)->addValues($row)->all() as $handle => $nested) {
-                /** @var Field $nested */
+            /** @var Fields $setFields */
+            $setFields = $fieldtype->fields($type, $index);
+
+            /** @var Fields $filled */
+            $filled = $setFields->addValues($row);
+
+            /** @var array<string, Field> $nestedFields */
+            $nestedFields = $filled->all()->all();
+
+            foreach ($nestedFields as $handle => $nested) {
                 $nestedFieldtype = $nested->fieldtype();
 
                 // Leave a nested field that holds no sets as it is
@@ -134,12 +150,11 @@ trait UsesRegisteredSets
                     continue;
                 }
 
-                /** @var array<string, array<string, array<string, mixed>>> $existing */
-                $existing = $meta['existing'];
-
-                $meta['existing'][$rowId][$handle] = $this->fillNestedField($existing[$rowId][$handle], $nested, $nestedFieldtype);
+                $existing[$rowId][$handle] = $this->fillNestedField($existing[$rowId][$handle], $nested, $nestedFieldtype);
             }
         }
+
+        $meta['existing'] = $existing;
 
         return $meta;
     }
@@ -155,11 +170,15 @@ trait UsesRegisteredSets
     private function fillNestedField(array $meta, Field $field, Replicator $fieldtype): array
     {
         if ($meta['new'] === null) {
+            /** @var Field $standalone */
             $standalone = $field->newInstance();
             $standalone->setParent(null);
 
+            /** @var Fieldtype $standaloneFieldtype */
+            $standaloneFieldtype = $standalone->fieldtype();
+
             /** @var array<string, mixed> $standaloneMeta */
-            $standaloneMeta = $standalone->fieldtype()->preload();
+            $standaloneMeta = $standaloneFieldtype->preload();
 
             $meta['new'] = $standaloneMeta['new'];
             $meta['defaults'] = $standaloneMeta['defaults'];
