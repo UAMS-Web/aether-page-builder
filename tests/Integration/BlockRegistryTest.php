@@ -78,12 +78,12 @@ it('lists a registered block in a replicator set that imports its fieldset', fun
 
 it('leaves out the options a block does not give', function (): void {
     // Register a block with no options
-    $this->registry->registerBlock('uamsweb_block_rss', 'aether-page-builder::uamsweb_block_rss');
+    $this->registry->registerBlock('uamsweb_block_sample', 'aether-page-builder::uamsweb_block_sample');
 
     // Expect a headline display, no instructions or icon key, and the default group
-    expect(groupSets($this->registry, BlockRegistry::BLOCK)['uamsweb_block_rss'])->toBe([
-        'display' => 'Uamsweb Block Rss',
-        'fields' => [['import' => 'aether-page-builder::uamsweb_block_rss']],
+    expect(groupSets($this->registry, BlockRegistry::BLOCK)['uamsweb_block_sample'])->toBe([
+        'display' => 'Uamsweb Block Sample',
+        'fields' => [['import' => 'aether-page-builder::uamsweb_block_sample']],
     ]);
 });
 
@@ -156,9 +156,9 @@ it('orders entries in a group by order, then display name ignoring case, then ha
 
 it('leaves a disabled block out, and drops the group it empties', function (): void {
     // Register two blocks in different groups and disable one by config
-    $this->registry->registerBlock('uamsweb_block_rss', 'x::rss');
+    $this->registry->registerBlock('uamsweb_block_sample', 'x::sample');
     $this->registry->registerBlock('uamsweb_block_bio', 'x::bio', ['group' => 'text']);
-    config(['aether-page-builder.blocks.disabled' => ['uamsweb_block_rss']]);
+    config(['aether-page-builder.blocks.disabled' => ['uamsweb_block_sample']]);
 
     // Expect the disabled block and its emptied group gone, the other kept
     expect(array_keys($this->registry->grouped(BlockRegistry::BLOCK)))->toBe(['text']);

@@ -42,6 +42,8 @@ v0.5.0 also stops shipping the `table` Bard set, which `aether-tables` v0.4.0 or
 
 The release after v0.9.1 also stops shipping the `uamsweb_block_map` block and the `map` Bard set, which `aether-map-embeds` registers. A host that does not install it loses both from the picker.
 
+The release after v0.10.0 also stops shipping the `uamsweb_block_rss` block and the `youtube`, `vimeo`, `box` and `audio` Bard sets, which `aether-media-embeds` registers. A host that does not install it loses them from the picker. Handles are unchanged, so stored content is unaffected.
+
 **Fix:** install the owning add-on, and change the import to its namespace, for example `aether-reusable-content::uamsweb_set_reusable_content_basic_page`.
 
 ## Fixed

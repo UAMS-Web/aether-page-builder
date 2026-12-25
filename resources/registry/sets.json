@@ -1,14 +1,4 @@
 {
-    "audio": {
-        "fieldset": "aether-page-builder::uamsweb_set_audio",
-        "options": {
-            "display": "Audio",
-            "instructions": "Embed a hosted audio file (MP3, optional OGG) with the Audio Post segment fields.",
-            "icon": "media-music-notes",
-            "group": "interactive",
-            "order": 10
-        }
-    },
     "calculator": {
         "fieldset": "aether-page-builder::uamsweb_set_calculator",
         "options": {
@@ -87,36 +77,6 @@
             "icon": "media-image-picture-gallery",
             "group": "image_video",
             "order": 40
-        }
-    },
-    "youtube": {
-        "fieldset": "aether-page-builder::uamsweb_set_video_youtube",
-        "options": {
-            "display": "YouTube Video",
-            "instructions": "Add a YouTube video as a simple embed, or as a full segment with transcript, creators, and transparency metadata.",
-            "icon": "movie-video-clip",
-            "group": "image_video",
-            "order": 50
-        }
-    },
-    "vimeo": {
-        "fieldset": "aether-page-builder::uamsweb_set_video_vimeo",
-        "options": {
-            "display": "Vimeo Video",
-            "instructions": "Add a Vimeo video as a simple embed, or as a full segment with transcript, creators, and transparency metadata.",
-            "icon": "movie-video-clip",
-            "group": "image_video",
-            "order": 60
-        }
-    },
-    "box": {
-        "fieldset": "aether-page-builder::uamsweb_set_video_box",
-        "options": {
-            "display": "Box.com Video",
-            "instructions": "Add a Box.com direct-link video as a simple embed, or as a full segment with transcript, creators, and transparency metadata.",
-            "icon": "movie-video-clip",
-            "group": "image_video",
-            "order": 70
         }
     }
 }

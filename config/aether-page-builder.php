@@ -27,7 +27,7 @@ return [
 
     'blocks' => [
 
-        // Block handles to turn off, such as 'uamsweb_block_rss'. A handle listed here is
+        // Block handles to turn off, such as 'uamsweb_block_gallery'. A handle listed here is
         // left out of the page builder even when an add-on registers it, so this list wins.
         'disabled' => [],
 

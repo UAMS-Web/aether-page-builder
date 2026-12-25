@@ -87,16 +87,6 @@
             "order": 80
         }
     },
-    "uamsweb_block_rss": {
-        "fieldset": "aether-page-builder::uamsweb_block_rss",
-        "options": {
-            "display": "RSS Feed",
-            "instructions": "Display entries from any RSS or Atom feed.",
-            "icon": "programming-rss-feed",
-            "group": "interactive",
-            "order": 130
-        }
-    },
     "uamsweb_block_image_side_by_side": {
         "fieldset": "aether-page-builder::uamsweb_block_image_side_by_side",
         "options": {
