@@ -121,7 +121,7 @@ trait UsesRegisteredSets
         $field = $fieldtype->field();
 
         /** @var list<array<string, mixed>> $rows */
-        $rows = array_values((array) $field->value());
+        $rows = (array) $field->value();
 
         /** @var array<string, array<string, array<string, mixed>>> $existing */
         $existing = $meta['existing'];
