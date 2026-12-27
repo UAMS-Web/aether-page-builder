@@ -100,7 +100,7 @@
 							}}"
 						>
 							{{ if modal }}
-								<a href="#" data-toggle="modal" data-target="#modal_{{ index }}_{{ block_id }}" aria-label="Show larger version of image {{ count }}{{ alt ? ( ': ' + alt ) : '' }}">
+								<a href="#" data-toggle="modal" data-target="#modal_{{ index }}_{{ block_id }}" aria-label="Show larger version of image {{ count }}{{ ( alt ? ( ': ' + alt ) : '' ) | sanitize }}">
 							{{ /if }}
 							{{
 								partial:page_builder/components/gallery_image_picture
@@ -116,7 +116,7 @@
 							{{ /if }}
 						</div>
 						{{ if modal }}
-							<div class="modal fade" id="modal_{{ index }}_{{ block_id }}" tabindex="-1" role="dialog" aria-label="Larger version of image {{ count }}{{ alt ? ( ': ' + alt ) : '' }}" aria-hidden="true">
+							<div class="modal fade" id="modal_{{ index }}_{{ block_id }}" tabindex="-1" role="dialog" aria-label="Larger version of image {{ count }}{{ ( alt ? ( ': ' + alt ) : '' ) | sanitize }}" aria-hidden="true">
 								<div class="modal-dialog modal-dialog-centered modal-xl" role="document">
 									<div class="modal-content">
 										<div class="modal-header">
@@ -132,7 +132,7 @@
 													<source srcset="{{ glide :src="url" w="886" }}" media="(min-width: 768px)">
 													<source srcset="{{ glide :src="url" w="702" }}" media="(min-width: 1px)">
 													{{# Fallback #}}
-													<img src="{{ glide :src="url" w="1106" }}" alt="{{ alt }}" />
+													<img src="{{ glide :src="url" w="1106" }}" alt="{{ ( alt ?? '' ) | sanitize }}" />
 												</picture>
 												{{# Enlarged-image caption + optional media credit. Both the caption and the
 												    `creator` resolve on the gallery asset in this loop scope; the credit defaults
