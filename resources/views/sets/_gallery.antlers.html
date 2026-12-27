@@ -15,7 +15,7 @@
 
 <aside class="gallery-set" role="group" aria-labelledby="{{ $gallery_id }}-heading" x-data="galleryLightbox">
 	<header class="gallery-set__header">
-		<h2 id="{{ $gallery_id }}-heading" class="gallery-set__heading">{{ heading ? heading : 'Image Gallery' }}</h2>
+		<h2 id="{{ $gallery_id }}-heading" class="gallery-set__heading">{{ ( heading ? heading : 'Image Gallery' ) | sanitize }}</h2>
 		{{ if description }}<div class="gallery-set__description">{{ description }}</div>{{ /if }}
 	</header>
 
@@ -48,7 +48,7 @@
 						ratio=0
 					}}
 				</button>
-				{{ if caption }}<figcaption class="gallery-set__caption">{{ caption }}</figcaption>{{ /if }}
+				{{ if caption }}<figcaption class="gallery-set__caption">{{ caption | sanitize }}</figcaption>{{ /if }}
 			</li>
 		{{ /images }}
 	</ul>

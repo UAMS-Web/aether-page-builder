@@ -54,8 +54,10 @@
 		:block_class="$stacked_image_text_class"
 		:block_aria_label="block_heading"
 	}}
+		{{# The description is a textarea, so it is escaped before the header prints it as markup #}}
+		{{ $safe_description = block_description ? ( block_description | sanitize ) : '' }}
 		{{ partial:page_builder/components/container_row }}
-			{{ partial:page_builder/components/block_header }}
+			{{ partial:page_builder/components/block_header :description="$safe_description" }}
 			{{ partial:page_builder/components/card_list }}
 				{{ $card_item_position_increment = 'card_list_' + {increment:card_list} }}
 				{{ items }}
@@ -63,7 +65,7 @@
 						{{ partial:page_builder/components/card_image :image="image" :alt_override="alt_override" }}
 						{{ partial:page_builder/components/card_body }}
 							{{ partial:page_builder/components/card_title :heading="heading" }}
-							<p class="card-text">{{ body | widont }}</p>
+							<p class="card-text">{{ ( body ?? '' ) | sanitize | widont }}</p>
 							{{ partial:page_builder/components/item_button stretched_link="1" }}
 						{{ /partial:page_builder/components/card_body }}
 					{{ /partial:page_builder/components/card_item }}

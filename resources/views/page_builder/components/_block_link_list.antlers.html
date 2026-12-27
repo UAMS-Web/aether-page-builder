@@ -26,9 +26,9 @@
 	{{ partial:page_builder/components/container_row }}
 		<div class="col-12 col-md-6 heading">
 			<div class="text-container">
-				<h2 class="module-title"><span class="title">{{ block_heading }}</span></h2>
+				<h2 class="module-title"><span class="title">{{ ( block_heading ?? '' ) | sanitize }}</span></h2>
 				{{ if block_description }}
-					<p class="note">{{ block_description }}</p>
+					<p class="note">{{ block_description | sanitize }}</p>
 				{{ /if }}
 			</div>
 		</div>
