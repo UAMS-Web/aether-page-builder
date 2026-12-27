@@ -110,8 +110,8 @@ function blockIdFor(array $context): string
     return $tag->index();
 }
 
-/** @param  array<string, mixed>  $context  The template's values. */
 it('uses the anchor typed for the block, as a slug, in place of the automatic id', function (array $context): void {
+    /** @var array<string, mixed> $context */
     expect(blockIdFor($context))->toBe('visiting-hours');
 })->with([
     'on the block' => [['block' => ['id' => 'abc', 'block_anchor' => 'Visiting Hours']]],
