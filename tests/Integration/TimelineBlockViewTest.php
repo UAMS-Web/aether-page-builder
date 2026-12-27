@@ -60,6 +60,7 @@ function renderTimeline(array $overrides): string
  */
 function timelineRefused(array $values): array
 {
+    /** @var Fields $fields */
     $fields = (new Fields([['import' => 'aether-page-builder::uamsweb_block_timeline']]))->addValues($values);
 
     try {
@@ -78,14 +79,15 @@ it('lists each item with its label, heading and body, in the order given', funct
         timelineItem('1879', 'First milestone'),
     ]]);
 
-    expect($out)->toContain('Our History')
+    // The heading's last space is a non-breaking one, which the shared header adds
+    expect($out)->toContain('Our&nbsp;History')
         ->and($out)->toContain('<ol class="list-unstyled" role="list"> '
             .'<li> <h3>Second milestone</h3> <p><strong>1945</strong></p> <p>What <em>happened</em> next.</p> </li> '
             .'<li> <h3>First milestone</h3> <p><strong>1879</strong></p> </li> </ol>');
 });
 
-/** @param  array<string, mixed>  $overrides  Fields that replace the defaults. */
 it('prints nothing when there is nothing to list', function (array $overrides): void {
+    /** @var array<string, mixed> $overrides */
     expect(renderTimeline($overrides))->toBe('');
 })->with([
     'no items' => [['items' => []]],
