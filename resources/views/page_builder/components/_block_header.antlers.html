@@ -16,14 +16,17 @@
 	      leaves legitimate punctuation (`&`, apostrophes) untouched rather than
 	      double-encoding it.
 
-	      The `description` branch below is deliberately NOT escaped: it renders Bard
-	      output, whose markup is the point.
+	      A `description` the caller passes is deliberately NOT escaped: it may be Bard
+	      output, whose markup is the point, so a caller passing plain text escapes it
+	      first. Without one, the block's own `block_description` prints as plain text,
+	      escaped here, so a block whose description is rich text passes it.
 	@set page.page_builder.uamsweb_block_*
 #}}
 
 {{# Use parameter values if provided and non-empty, otherwise fall back to block values #}}
 {{ heading = ( heading === '' ) ? null : ( heading ?? block:block_heading ) }}
-{{ description = ( description === '' ) ? null : ( description ?? block:block_description ) }}
+{{ $block_description_text = block:block_description ? ( block:block_description | sanitize ) : null }}
+{{ description = ( description === '' ) ? null : ( description ?? $block_description_text ) }}
 {{ block_id = ( block_id === '' ) ? null : ( block_id ?? null ) }}
 {{ $heading_id = block_id ? ( block_id + '-title' ) : null }}
 

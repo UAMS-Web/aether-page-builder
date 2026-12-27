@@ -209,3 +209,46 @@ it('keeps the markup of a rich text field', function (): void {
 
     expect($out)->toContain('<p><strong>Quote</strong></p>');
 });
+
+it('prints the block\'s own description as text in the shared header', function (): void {
+    $out = renderPlainTextView('page_builder/components/block_header', ['block_heading' => 'Heading', 'block_description' => '<b>Typed</b>']);
+
+    expect($out)->toContain('<p>&lt;b&gt;Typed&lt;/b&gt;</p>')->not->toContain('<b>');
+});
+
+it('keeps the markup of a description passed to the shared header', function (): void {
+    $out = (string) Antlers::parse(
+        '{{ partial:page_builder/components/block_header :description="rich" }}',
+        ['rich' => '<p><strong>Rich</strong></p>', 'block' => ['block_heading' => 'Heading', 'block_description' => 'Unused']],
+        true
+    );
+
+    expect($out)->toContain('<p><strong>Rich</strong></p>')->not->toContain('Unused');
+});
+
+it('encodes a description once when the block sanitizes it first', function (): void {
+    $block = [
+        'block_heading' => 'Cards',
+        'block_description' => 'Fish & chips',
+        'background_color' => 'bg-auto',
+        'items' => [['heading' => 'Card', 'body' => 'Body', 'image' => ['id' => 'images::photo.jpg', 'url' => '/images/photo.jpg', 'alt' => 'Photo']]],
+    ];
+
+    expect(renderPlainTextView('page_builder/uamsweb_block_stacked', $block))->toContain('Fish &amp;')->not->toContain('&amp;amp;');
+});
+
+it('keeps the markup of the gallery description', function (): void {
+    $image = ['id' => 'images::photo.jpg', 'url' => '/images/photo.jpg', 'alt' => 'Photo'];
+    $out = renderPlainTextView('page_builder/uamsweb_block_gallery', [
+        'block_heading' => 'Gallery',
+        'block_description' => '<p><strong>Rich</strong></p>',
+        'background_color' => 'bg-auto',
+        'columns' => '3',
+        'images' => [$image, $image],
+        'crop' => 0,
+        'modal' => false,
+        'more_query' => false,
+    ]);
+
+    expect($out)->toContain('<p><strong>Rich</strong></p>');
+});

@@ -79,7 +79,8 @@
 		:block_aria_label="block_heading"
 	}}
 		{{ partial:page_builder/components/container_row }}
-			{{ partial:page_builder/components/block_header }}
+			{{# The description is rich text, so it is passed: the header prints a description it finds itself as plain text #}}
+			{{ partial:page_builder/components/block_header :description="block:block_description" }}
 			<div class="col-12 image-container padded-grid">
 				<div class="row">
 					{{# Per-image counter uses Antlers' built-in loop variables — `index`
