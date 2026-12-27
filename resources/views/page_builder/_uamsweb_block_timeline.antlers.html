@@ -20,6 +20,8 @@
 
 {{ if $block_valid }}
 	{{ block_id = {page_builder_block_auto_id} }}
+	{{# The description is a textarea, so it is escaped before the header prints it as markup #}}
+	{{ $safe_description = block_description ? (block_description | sanitize) : '' }}
 	{{
 		partial:page_builder/uamsweb_block
 		auto_block_id="true"
@@ -27,7 +29,7 @@
 		:block_aria_label="block_heading"
 	}}
 		{{ partial:page_builder/components/container_row }}
-			{{ partial:page_builder/components/block_header }}
+			{{ partial:page_builder/components/block_header :description="$safe_description" }}
 			<div class="module-body">
 				{{# `role="list"`: some browsers stop announcing a list whose markers are removed #}}
 				<ol class="list-unstyled" role="list">

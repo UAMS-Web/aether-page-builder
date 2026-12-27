@@ -110,11 +110,16 @@ it('leaves out an item with no label or no heading, and keeps the rest', functio
         ->and($out)->not->toContain('No heading');
 });
 
-it('escapes markup typed in a label or an item heading', function (): void {
-    $out = renderTimeline(['items' => [timelineItem('<svg/onload=x>', '<img src=x>')]]);
+it('escapes markup typed in the description, a label or an item heading', function (): void {
+    $out = renderTimeline([
+        'block_description' => '<b>From</b> 1879',
+        'items' => [timelineItem('<svg/onload=x>', '<img src=x>')],
+    ]);
 
     expect($out)->toContain('<h3>&lt;img src=x&gt;</h3>')
-        ->and($out)->toContain('<strong>&lt;svg/onload=x&gt;</strong>');
+        ->and($out)->toContain('<strong>&lt;svg/onload=x&gt;</strong>')
+        ->and($out)->toContain('<p>&lt;b&gt;From&lt;/b&gt;')
+        ->and($out)->not->toContain('<b>');
 });
 
 it('refuses to save a block with no items, or an item with no label or heading', function (): void {
