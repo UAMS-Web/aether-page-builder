@@ -111,7 +111,7 @@ it('opens a gallery picture with a button', function (): void {
         'more_query' => false,
     ]);
 
-    preg_match_all('/<button type="button" class="bg-transparent border-0 p-0 w-100" data-toggle="modal" data-target="#([^"]+)" aria-label="([^"]+)">/', $html, $buttons);
+    preg_match_all('/<button type="button" class="bg-transparent border-0 p-0 w-100 text-left" data-toggle="modal" data-target="#([^"]+)" aria-label="([^"]+)">/', $html, $buttons);
 
     // Expect one button for each picture, named after it, that opens a dialog on the page
     expect($buttons[2])->toBe(['Show larger version of image 1: A garden', 'Show larger version of image 2'])
