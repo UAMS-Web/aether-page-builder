@@ -61,7 +61,7 @@ function renderTimeline(array $overrides): string
 function timelineRefused(array $values): array
 {
     /** @var Fields $fields */
-    $fields = (new Fields([['import' => 'aether-page-builder::uamsweb_block_timeline']]))->addValues($values);
+    $fields = new Fields([['import' => 'aether-page-builder::uamsweb_block_timeline']])->addValues($values);
 
     try {
         $fields->validate();
