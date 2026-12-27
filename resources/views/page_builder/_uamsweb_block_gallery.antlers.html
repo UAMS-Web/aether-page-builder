@@ -101,7 +101,7 @@
 							}}"
 						>
 							{{ if modal }}
-								<a href="#" data-toggle="modal" data-target="#modal_{{ index }}_{{ block_id }}" aria-label="Show larger version of image {{ count }}{{ ( alt ? ( ': ' + alt ) : '' ) | sanitize }}">
+								<button type="button" class="bg-transparent border-0 p-0 w-100 text-left" data-toggle="modal" data-target="#modal_{{ index }}_{{ block_id }}" aria-label="Show larger version of image {{ count }}{{ ( alt ? ( ': ' + alt ) : '' ) | sanitize }}">
 							{{ /if }}
 							{{
 								partial:page_builder/components/gallery_image_picture
@@ -113,7 +113,7 @@
 								:ratio="$gallery_image_ratio"
 							}}
 							{{ if modal }}
-								</a>
+								</button>
 							{{ /if }}
 						</div>
 						{{ if modal }}
