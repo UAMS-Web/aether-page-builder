@@ -128,6 +128,7 @@ function renderPlainTextView(string $partial, array $fields): string
 }
 
 it('prints typed text as text', function (string $partial, array $fields, int $times): void {
+    /** @var array<string, mixed> $fields */
     $out = renderPlainTextView($partial, $fields);
 
     // Expect every typed value printed, and none of them as markup
@@ -215,7 +216,7 @@ it('keeps the markup of a rich text field', function (): void {
     expect($out)->toContain('<p><strong>Quote</strong></p>');
 });
 
-it('prints the block\'s own description as text in the shared header', function (): void {
+it("prints the block's own description as text in the shared header", function (): void {
     $out = renderPlainTextView('page_builder/components/block_header', ['block_heading' => 'Heading', 'block_description' => '<b>Typed</b>']);
 
     expect($out)->toContain('<p>&lt;b&gt;Typed&lt;/b&gt;</p>')->not->toContain('<b>');

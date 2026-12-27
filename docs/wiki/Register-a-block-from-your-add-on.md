@@ -79,7 +79,7 @@ View::addLocation(__DIR__.'/../resources/views');
 
 The wrapper reads `background_color`, `block_no_padding`, `block_extra_padding`, `block_class`, `html_tag` (default `section`) and `auto_block_id` from its scope. The block's markup goes in its slot.
 
-Antlers prints a value as markup. Print a `text` or `textarea` field through `sanitize`, as in `{{ body | sanitize | widont }}`, and leave a rich text field as it is. The shared block header prints the block's own `block_description` as plain text. A description passed to it as `:description` prints as markup, so pass a rich text description that way (`:description="block:block_description"`), and sanitize a plain text one before passing it.
+Antlers prints a value as markup. Print a `text` or `textarea` field through `sanitize`, as in `{{ body | sanitize }}`, and leave a rich text field as it is. The shared block header prints the block's own `block_description` as plain text. A description passed to it as `:description` prints as markup, so pass a rich text description that way (`:description="block:block_description"`), and sanitize a plain text one before passing it.
 
 ## The fieldset
 
