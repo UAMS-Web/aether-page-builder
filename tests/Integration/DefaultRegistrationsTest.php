@@ -74,7 +74,7 @@ beforeEach(function (): void {
 it('registers the shipped blocks and sets on the application registry at boot', function (): void {
     // Expect the add-on's own provider to have filled the shared registry
     $registry = app(BlockRegistry::class);
-    expect($registry->handles(BlockRegistry::BLOCK))->toHaveCount(17)
+    expect($registry->handles(BlockRegistry::BLOCK))->toHaveCount(18)
         ->and($registry->handles(BlockRegistry::SET))->toHaveCount(8);
 });
 
@@ -93,7 +93,7 @@ it('registers the blocks in the order the replicator listed them', function (): 
         ],
         'text' => [
             'uamsweb_block_call_out', 'uamsweb_block_content', 'uamsweb_block_bio', 'uamsweb_block_counter',
-            'uamsweb_block_table_of_contents',
+            'uamsweb_block_timeline', 'uamsweb_block_table_of_contents',
         ],
     ]);
 });
