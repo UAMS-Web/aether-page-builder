@@ -22,15 +22,20 @@ class PlainTextSafeCount extends Modifier
     protected static $handle = 'safe_count';
 
     /**
-     * Count what can be counted.
+     * Count a list, and count a single item, such as one image, as 1.
      *
      * @param  mixed  $value  The value to count.
      * @param  array<int, mixed>  $params  Unused.
      * @param  array<string, mixed>  $context  Unused.
-     * @return int The number of items, or 0 when the value is not countable.
+     * @return int The number of items, 1 for a single item, or 0 when the value is not countable.
      */
     public function index($value, $params, $context): int
     {
+        // An image is given as one array of its own fields, where a site gives an asset
+        if (is_array($value) && $value !== [] && ! array_is_list($value)) {
+            return 1;
+        }
+
         return is_countable($value) ? count($value) : 0;
     }
 }
