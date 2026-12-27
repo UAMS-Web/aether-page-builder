@@ -110,6 +110,7 @@ function blockIdFor(array $context): string
     return $tag->index();
 }
 
+/** @param  array<string, mixed>  $context  The template's values. */
 it('uses the anchor typed for the block, as a slug, in place of the automatic id', function (array $context): void {
     expect(blockIdFor($context))->toBe('visiting-hours');
 })->with([
