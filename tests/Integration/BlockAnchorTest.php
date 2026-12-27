@@ -95,8 +95,7 @@ it('saves blocks with no anchor, or with different ones', function (): void {
 it('refuses an anchor that gives no usable id, saying why', function (): void {
     $errors = anchorErrors([['block_anchor' => '2026']]);
 
-    expect(array_keys($errors))->toBe(['page_builder.0.block_anchor'])
-        ->and($errors['page_builder.0.block_anchor'][0])->toContain('must start with a letter');
+    expect($errors)->toBe(['page_builder.0.block_anchor' => ['This anchor cannot be used: it must start with a letter and must not start with "module-".']]);
 });
 
 it('refuses the same anchor on two blocks, naming it on both', function (): void {
@@ -109,6 +108,18 @@ it('refuses the same anchor on two blocks, naming it on both', function (): void
 it("refuses an anchor equal to the id of another block's heading", function (): void {
     expect(array_keys(anchorErrors([['block_anchor' => 'hours'], ['block_anchor' => 'hours-title']])))
         ->toBe(['page_builder.1.block_anchor']);
+});
+
+it('compares blocks that do not say whether they are on', function (): void {
+    // Call the rule itself, because the helper above turns every block on
+    $messages = [];
+    new UniqueBlockAnchor()
+        ->setData(['page_builder' => [['block_anchor' => 'hours'], ['block_anchor' => 'hours']]])
+        ->validate('page_builder.1.block_anchor', 'hours', function (string $message) use (&$messages): void {
+            $messages[] = $message;
+        });
+
+    expect($messages)->toBe(['The anchor "hours" is already used by another block on this page. Each anchor can be used once.']);
 });
 
 it('does not compare a block that is turned off, and still compares the ones after it', function (): void {

@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use UAMSWeb\Aether\PageBuilder\BlockAnchor;
 
 /**
@@ -48,24 +49,34 @@ final class UniqueBlockAnchor implements DataAwareRule, ValidationRule
      */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        // Refuse text that gives no usable id
         $id = BlockAnchor::id($value);
+
+        // Refuse text that gives no usable id, and an id another block has
         if ($id === null) {
             $fail('This anchor cannot be used: it must start with a letter and must not start with "'.BlockAnchor::AUTOMATIC_PREFIX.'".');
-
-            return;
+        } elseif ($this->isTaken($id, $attribute)) {
+            $fail("The anchor \"{$id}\" is already used by another block on this page. Each anchor can be used once.");
         }
+    }
 
-        // Split the path into the page builder field, this block's position and the anchor field
-        $path = explode('.', $attribute);
-        array_pop($path);
-        $position = (string) array_pop($path);
-        $blocks = Arr::get($this->data, implode('.', $path));
+    /**
+     * Whether another block on the page already uses an id.
+     *
+     * @param  string  $id  The id the anchor gives.
+     * @param  string  $attribute  The field's path, such as `page_builder.2.block_anchor`.
+     * @return bool True when the id is another block's, or the one that block's heading takes from it.
+     */
+    private function isTaken(string $id, string $attribute): bool
+    {
+        // Split the path into the page builder field and this block's position
+        $row = Str::beforeLast($attribute, '.');
+        $position = Str::afterLast($row, '.');
+        $blocks = Arr::get($this->data, Str::beforeLast($row, '.'));
         $blocks = is_array($blocks) ? $blocks : [];
 
         // Leave a block that is not on the page alone, so another block can take its anchor
         if ($this->isTurnedOff($blocks[$position] ?? null)) {
-            return;
+            return false;
         }
 
         foreach ($blocks as $key => $block) {
@@ -74,14 +85,14 @@ final class UniqueBlockAnchor implements DataAwareRule, ValidationRule
                 continue;
             }
 
-            // Refuse the other block's id, and the id its heading takes from it
+            // Compare with the other block's id, and the id its heading takes from it
             $other = BlockAnchor::id($block[BlockAnchor::FIELD] ?? null);
             if ($other !== null && in_array($id, [$other, "{$other}-title"], true)) {
-                $fail("The anchor \"{$id}\" is already used by another block on this page. Each anchor can be used once.");
-
-                return;
+                return true;
             }
         }
+
+        return false;
     }
 
     /**

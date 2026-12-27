@@ -32,8 +32,13 @@ final class BlockAnchor
      */
     public static function id(mixed $value): ?string
     {
+        // Refuse a value that is not text
+        if (! is_string($value)) {
+            return null;
+        }
+
         // Reduce the text to lowercase letters, digits and hyphens
-        $slug = is_string($value) ? Str::slug($value) : '';
+        $slug = Str::slug($value);
 
         // Refuse an id that is empty, starts with a digit, or could be another block's automatic id
         if (preg_match('/\A[a-z]/', $slug) !== 1 || str_starts_with($slug, self::AUTOMATIC_PREFIX)) {
