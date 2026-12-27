@@ -65,12 +65,12 @@ const MOVED_SHARED_FIELDS = [
     'uamsweb_common_images' => ['portrait', 'portrait_wide', 'image_1920x1080', 'image_1920x960', 'image_455x256'],
 ];
 
-it('ships the page builder fieldsets: 25 moved, article_with_sets, 3 holding the moved shared fields and 2 embedded form blocks', function (): void {
-    // Expect the page builder, the common block, article_with_sets, 17 blocks, 8 sets and the 3 shared-field fieldsets
+it('ships the page builder fieldsets: 25 moved, article_with_sets, 3 holding the moved shared fields, 2 embedded form blocks and the timeline block', function (): void {
+    // Expect the page builder, the common block, article_with_sets, 18 blocks, 8 sets and the 3 shared-field fieldsets
     $handles = fieldsetHandlesIn('resources/fieldsets');
-    expect($handles)->toHaveCount(31)
+    expect($handles)->toHaveCount(32)
         ->and($handles)->toContain('page_builder', 'uamsweb_common_block', 'article_with_sets', ...array_keys(MOVED_SHARED_FIELDS))
-        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_block_')))->toHaveCount(17)
+        ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_block_')))->toHaveCount(18)
         ->and(array_filter($handles, fn (string $h): bool => str_starts_with($h, 'uamsweb_set_')))->toHaveCount(8);
 });
 

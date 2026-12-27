@@ -1,0 +1,47 @@
+{{#
+	@name UAMS Timeline
+	@desc The UAMS Timeline page builder block: dated milestones as an ordered list, in the order the editor put them.
+	@set page.page_builder.uamsweb_block_timeline
+#}}
+
+{{# Define the Variables #}}
+
+	{{# Only render if there is a heading and at least one item with a label and a heading; the other items are left out below #}}
+	{{ $block_valid = false }}
+	{{ if block_heading }}
+		{{ items }}
+			{{ if label && heading }}
+				{{ $block_valid = true }}
+			{{ /if }}
+		{{ /items }}
+	{{ /if }}
+
+{{# Render the Block #}}
+
+{{ if $block_valid }}
+	{{ block_id = {page_builder_block_auto_id} }}
+	{{
+		partial:page_builder/uamsweb_block
+		auto_block_id="true"
+		block_class="content-block"
+		:block_aria_label="block_heading"
+	}}
+		{{ partial:page_builder/components/container_row }}
+			{{ partial:page_builder/components/block_header }}
+			<div class="module-body">
+				{{# `role="list"`: some browsers stop announcing a list whose markers are removed #}}
+				<ol class="list-unstyled" role="list">
+					{{ items }}
+						{{ if label && heading }}
+							<li>
+								<h3>{{ heading | sanitize }}</h3>
+								<p><strong>{{ label | sanitize }}</strong></p>
+								{{ body }}
+							</li>
+						{{ /if }}
+					{{ /items }}
+				</ol>
+			</div>
+		{{ /partial:page_builder/components/container_row }}
+	{{ /partial:page_builder/uamsweb_block }}
+{{ /if }}
