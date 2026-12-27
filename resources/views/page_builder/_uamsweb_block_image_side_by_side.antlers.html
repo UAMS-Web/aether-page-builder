@@ -129,7 +129,7 @@
 		:block_aria_label="block_heading"
 	}}
 		{{ partial:page_builder/components/container_row }}
-			<div class="col-12 col-md-6 image-container" aria-label="{{ image:alt }}" role="img">
+			<div class="col-12 col-md-6 image-container" aria-label="{{ ( image:alt ?? '' ) | sanitize }}" role="img">
 				<style nonce="{{ csp_nonce }}">
 					#{{ block_id }} .image-container {
 						--bg-xxs:    url("{{ glide :src='$side_by_side_image_source' w='576'  h='324'  :fit='$side_by_side_fit' absolute='true' }}");
@@ -158,10 +158,10 @@
 			</div>
 			<div class="col-12 col-md-6 text-container">
 				<div class="text-inner-container">
-					<h2 class="h3">{{ block_heading | widont }}</h2>
+					<h2 class="h3">{{ block_heading | sanitize | widont }}</h2>
 					{{ if ( text_layout == 'link-list' ) }}
 					{{ if body_link_list }}
-					<p>{{ body_link_list | widont }}</p>
+					<p>{{ ( body_link_list ?? '' ) | sanitize | widont }}</p>
 					{{ /if }}
 					{{ $link_list_items as="items" }}
 					<ul>
@@ -169,7 +169,7 @@
 						{{# A link whose scheme a visitor may not follow is left out, as in the button partial (UAMS-Web/aether-page-builder#185). #}}
 						{{ if text && ( url | safe_button_url ) }}
 						{{ $item_aria_label = description ?? ( [ text, block:block_heading ] | filter_empty | join(', ') ) }}
-						<li><a href="{{ url | safe_button_url }}" aria-label="{{ $item_aria_label }}" data-moduletitle="{{ block_heading }}">{{ text }}</a></li>
+						<li><a href="{{ url | safe_button_url | sanitize }}" aria-label="{{ $item_aria_label | sanitize }}" data-moduletitle="{{ block_heading | sanitize }}">{{ ( text ?? '' ) | sanitize }}</a></li>
 						{{ /if }}
 						{{ /items }}
 						{{ if include_more && ( $item_count < 6 ) }}
@@ -179,20 +179,20 @@
 					{{ /$link_list_items }}
 					{{ elseif text_layout == 'body-only' }}
 					{{ if body_body_only }}
-					<p>{{ body_body_only | widont }}</p>
+					<p>{{ ( body_body_only ?? '' ) | sanitize | widont }}</p>
 					{{ /if }}
 					{{ elseif text_layout == 'paragraph_and_button' }}
 					{{ if body_with_button }}
-					<p>{{ body_with_button | widont }}</p>
+					<p>{{ ( body_with_button ?? '' ) | sanitize | widont }}</p>
 					{{ /if }}
 					{{ elseif text_layout == 'paragraph_and_simple_list' }}
 					{{ if body_simple_list }}
-					<p>{{ body_simple_list | widont }}</p>
+					<p>{{ ( body_simple_list ?? '' ) | sanitize | widont }}</p>
 					{{ /if }}
 					<ul>
 						{{ simple_list }}
 						{{ if text }}
-						<li>{{ text | widont }}</li>
+						<li>{{ ( text ?? '' ) | sanitize | widont }}</li>
 						{{ /if }}
 						{{ /simple_list }}
 					</ul>
@@ -200,18 +200,18 @@
 					<ul>
 						{{ simple_list }}
 						{{ if text }}
-						<li>{{ text | widont }}</li>
+						<li>{{ ( text ?? '' ) | sanitize | widont }}</li>
 						{{ /if }}
 						{{ /simple_list }}
 					</ul>
 					{{ elseif ( text_layout == 'blockquote_with_citation' ) || ( text_layout == 'blockquote_with_citation_and_link' ) }}
 					<figure>
 						<blockquote>
-							<p>{{ $quote | widont }}</p>
+							<p>{{ $quote | sanitize | widont }}</p>
 						</blockquote>
 						<figcaption class="blockquote-footer">
-							{{ speaker_name }}{{ if speaker_title }}<br>
-							{{ speaker_title }}{{ /if }}
+							{{ speaker_name | sanitize }}{{ if speaker_title }}<br>
+							{{ speaker_title | sanitize }}{{ /if }}
 						</figcaption>
 					</figure>
 					{{ /if }}

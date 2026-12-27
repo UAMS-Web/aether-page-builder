@@ -15,7 +15,7 @@
 	<div class="text-container">
 		<h3 class="h5">
 			{{ if $link_blocked }}
-				{{ text }}
+				{{ ( text ?? '' ) | sanitize }}
 			{{ else }}
 			<a
 				class="stretched-link"
@@ -24,11 +24,11 @@
 				{{ $rel_attr | attribute:rel }}
 				{{ aria_label | attribute:aria-label }}
 				{{ data_moduletitle | attribute:data-moduletitle }}
-			>{{ text }}</a>
+			>{{ ( text ?? '' ) | sanitize }}</a>
 			{{ /if }}
 		</h3>
 		{{ if body }}
-			<p>{{ body }}</p>
+			<p>{{ body | sanitize }}</p>
 		{{ /if }}
 	</div>
 </li>

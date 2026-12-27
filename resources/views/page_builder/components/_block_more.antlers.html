@@ -15,7 +15,7 @@
 	{{# Render the Structure #}}
 
 		<div class="col-12 more">
-			<p class="lead">{{ more_heading }}</p>
+			<p class="lead">{{ ( more_heading ?? '' ) | sanitize }}</p>
 			<div class="cta-container">
 				{{ partial:page_builder/components/item_button
 					:button_text="more_button_text"

@@ -14,5 +14,7 @@
 	}}"
 >
 	{{ quote }}
-	{{ partial:typography/caption as="footer" class="blockquote-footer" :caption="author" }}
+	{{# The author is plain text, and the caption partial prints what it is given as markup #}}
+	{{ $safe_author = author ? ( author | sanitize ) : '' }}
+	{{ partial:typography/caption as="footer" class="blockquote-footer" :caption="$safe_author" }}
 </blockquote>

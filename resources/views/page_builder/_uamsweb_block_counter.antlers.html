@@ -111,10 +111,10 @@
 
 			{{# Render the Item #}}
 
-				<li class="item" data-start-date="{{ $date_iso }}" data-rate="{{ rate }}" data-unit-singular="{{ unit }}" data-unit-plural="{{ units }}" id="{{ $counter_list_id }}">
+				<li class="item" data-start-date="{{ $date_iso }}" data-rate="{{ rate }}" data-unit-singular="{{ ( unit ?? '' ) | sanitize }}" data-unit-plural="{{ ( units ?? '' ) | sanitize }}" id="{{ $counter_list_id }}">
 					<div class="text-container">
-						<h3 class="h5">{{ heading | widont }}</h3>
-						<p class="count"><span class="value">{{ $count_value_display }}</span> <span class="append">{{ ( $count_value < 1 ) ? unit : units }}</span></p>
+						<h3 class="h5">{{ ( heading ?? '' ) | sanitize | widont }}</h3>
+						<p class="count"><span class="value">{{ $count_value_display }}</span> <span class="append">{{ ( ( $count_value < 1 ) ? ( unit ?? '' ) : ( units ?? '' ) ) | sanitize }}</span></p>
 					</div>
 				</li>
 
