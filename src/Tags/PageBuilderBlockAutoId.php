@@ -8,11 +8,12 @@ use Illuminate\Support\Arr;
 use Statamic\Fields\Value;
 use Statamic\Tags\Context;
 use Statamic\Tags\Tags;
+use UAMSWeb\Aether\PageBuilder\BlockAnchor;
 
 /**
- * Resolves the stable `module-...` id for UAMS page builder blocks.
+ * Resolves the id of UAMS page builder blocks: the anchor an editor typed, or a stable `module-...` id.
  *
- * Mirrors Antlers: `block:id ?? id ?? (($uamsweb_block_i ?? 0) + 1)` so callers
+ * The `module-...` id mirrors Antlers: `block:id ?? id ?? (($uamsweb_block_i ?? 0) + 1)` so callers
  * can assign once in their scope (including slot markup) without repeating the
  * expression. Nested partials cannot do this because partial rendering does not
  * bubble variable assignments to the parent.
@@ -20,9 +21,9 @@ use Statamic\Tags\Tags;
 class PageBuilderBlockAutoId extends Tags
 {
     /**
-     * Emit the full stable `module-...` id for the current block context.
+     * Emit the full id for the current block context.
      *
-     * @return string The full id (e.g., `module-m87i0wxv`)
+     * @return string The full id (e.g., `visiting-hours` from an anchor, or `module-m87i0wxv`)
      */
     public function index(): string
     {
@@ -30,6 +31,14 @@ class PageBuilderBlockAutoId extends Tags
         /** @var Context $context */
         $context = $this->context;
         $context = $context->all();
+
+        // Use the anchor typed for the block, read from the same place as the block's own id,
+        // so a block never takes the anchor of the block it is nested in
+        $anchorKey = $this->unwrap(Arr::get($context, 'block.id')) === null ? BlockAnchor::FIELD : 'block.'.BlockAnchor::FIELD;
+        $anchor = BlockAnchor::id($this->unwrap(Arr::get($context, $anchorKey)));
+        if ($anchor !== null) {
+            return $anchor;
+        }
 
         // Get the block index, defaulting to 0 when absent or non-numeric
         $blockIndex = Arr::get($context, 'uamsweb_block_i') ?? 0;
@@ -47,7 +56,7 @@ class PageBuilderBlockAutoId extends Tags
         $suffixString = is_scalar($suffix) ? (string) $suffix : '';
 
         // Create the result string
-        $result = 'module-'.$suffixString;
+        $result = BlockAnchor::AUTOMATIC_PREFIX.$suffixString;
 
         // Unset the context and suffix variables
         unset(

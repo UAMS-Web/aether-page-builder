@@ -98,6 +98,29 @@ it('renders the module heading, description and background', function (string $b
         ->not->toContain('sr-only');
 })->with(['bg-auto', 'bg-white', 'bg-gray']);
 
+it('gives the section and its heading the anchor typed for the block', function (): void {
+    $out = renderEmbeddedForm('uamsweb_block_embedded_form_module', [
+        'form_url' => 'https://forms.example.org/f',
+        'block_heading' => 'Apply',
+        'block_anchor' => 'Apply Here',
+    ]);
+
+    expect($out)->toContain('id="apply-here"')
+        ->toContain('id="apply-here-title"')
+        ->toContain('aria-labelledby="apply-here-title"')
+        ->not->toContain('module-abc');
+});
+
+it('gives a module without a heading the anchor, and no label that names nothing', function (): void {
+    $out = renderEmbeddedForm('uamsweb_block_embedded_form_module', [
+        'form_url' => 'https://forms.example.org/f',
+        'block_anchor' => 'Apply Here',
+    ]);
+
+    expect($out)->toContain('id="apply-here"')
+        ->not->toContain('aria-labelledby');
+});
+
 it('hides the module heading from view only', function (string $description): void {
     $out = renderEmbeddedForm('uamsweb_block_embedded_form_module', [
         'form_url' => 'https://forms.example.org/f',

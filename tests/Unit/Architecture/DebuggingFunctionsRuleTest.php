@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use UAMSWeb\Aether\PageBuilder\BlockAnchor;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 use UAMSWeb\Aether\PageBuilder\DefaultRegistrations;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
@@ -21,6 +22,7 @@ arch('no class in the add-on calls a debugging function')
     ->expect([
         'UAMSWeb\Aether\PageBuilder\Fieldtypes',
         'UAMSWeb\Aether\PageBuilder\Tags',
+        BlockAnchor::class,
         BlockRegistry::class,
         DefaultRegistrations::class,
         ServiceProvider::class,

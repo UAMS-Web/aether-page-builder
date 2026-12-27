@@ -94,3 +94,36 @@ it('returns an empty suffix for a non-scalar id', function (): void {
 
     expect($tag->index())->toBe('module-');
 });
+
+/**
+ * The id the tag gives a context.
+ *
+ * @param  array<string, mixed>  $context  The template's values.
+ * @return string The id.
+ */
+function blockIdFor(array $context): string
+{
+    $tag = new PageBuilderBlockAutoId;
+    $tag->setContext($context);
+    $tag->setParameters([]);
+
+    return $tag->index();
+}
+
+it('uses the anchor typed for the block, as a slug, in place of the automatic id', function (array $context): void {
+    /** @var array<string, mixed> $context */
+    expect(blockIdFor($context))->toBe('visiting-hours');
+})->with([
+    'on the block' => [['block' => ['id' => 'abc', 'block_anchor' => 'Visiting Hours']]],
+    'on the context' => [['id' => 'abc', 'block_anchor' => 'Visiting Hours']],
+    'augmented' => [['id' => 'abc', 'block_anchor' => new Value('visiting-hours')]],
+]);
+
+it('keeps the automatic id for an empty or unusable anchor', function (mixed $anchor): void {
+    expect(blockIdFor(['id' => 'abc', 'block_anchor' => $anchor]))->toBe('module-abc');
+})->with(['none' => null, 'empty' => '', 'empty value' => new Value(null), 'starts with a digit' => '2026-events']);
+
+it('does not take the anchor of the block it is nested in', function (): void {
+    expect(blockIdFor(['id' => 'outer', 'block_anchor' => 'outer-anchor', 'block' => ['id' => 'inner', 'block_anchor' => null]]))
+        ->toBe('module-inner');
+});

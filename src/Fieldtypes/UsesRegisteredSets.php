@@ -31,6 +31,16 @@ trait UsesRegisteredSets
     abstract protected function registryKind(): string;
 
     /**
+     * The registry's grouped sets, which a fieldtype can add its own fields to.
+     *
+     * @return array<string, array<string, mixed>> The grouped sets config.
+     */
+    protected function registeredSets(): array
+    {
+        return app(BlockRegistry::class)->grouped($this->registryKind());
+    }
+
+    /**
      * The field's config with `sets` taken from the registry.
      *
      * @param  string|null  $key  One config key, or null for the whole config.
@@ -47,7 +57,7 @@ trait UsesRegisteredSets
         // Replace any sets stored in the blueprint with the registry's
         /** @var array<string, mixed> $config */
         $config = parent::config();
-        $config['sets'] = app(BlockRegistry::class)->grouped($this->registryKind());
+        $config['sets'] = $this->registeredSets();
 
         return $key === null ? $config : ($config[$key] ?? $fallback);
     }
