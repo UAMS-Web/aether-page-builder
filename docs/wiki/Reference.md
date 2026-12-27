@@ -59,4 +59,13 @@ The add-on ships 35 views under `page_builder` and 10 under `sets`, named as tem
 
 ## Tag
 
-The block id tag returns the stable `module-...` id of the current block. It uses the block's `id` when set, then the context's `id`, then the block's position plus one.
+The block id tag returns the HTML id of the current block. When an editor filled in the block's **Block Anchor** field, that is the anchor. Otherwise it is a stable `module-...` id, made from the block's `id` when set, then the context's `id`, then the block's position plus one.
+
+## Block anchors
+
+Every block in the `aether_page_builder` field has an optional **Block Anchor** field (`block_anchor`), including blocks other add-ons register. The add-on puts it after the block's own fields, so a block's fieldset must not define a field with that handle.
+
+- **The id.** The text is changed to lowercase letters, digits and hyphens, so `Visiting Hours` gives `id="visiting-hours"` and a link that ends in `#visiting-hours`. The block's heading gets the same id with `-title` after it.
+- **What does not save.** An anchor that does not start with a letter, one that starts with `module-`, and one that another enabled block of the same field uses, for itself or for its heading.
+- **What is not checked.** Ids outside the field: the site's layout, and blocks shown through a reusable content entry.
+- **Which blocks show it.** Any block whose view takes its id from the block id tag.

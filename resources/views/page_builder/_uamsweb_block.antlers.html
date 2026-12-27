@@ -47,7 +47,7 @@
 		] | classes | collapse_whitespace
 	}}"
 	{{ block_id | attribute:id }}
-	{{ ( block_id ? ( block_id + '-title' ) : null) | attribute:aria-labelledby }}
+	{{ ( ( block_id && !block_unlabeled ) ? ( block_id + '-title' ) : null) | attribute:aria-labelledby }}
 >
 	{{ slot }}
 </{{ $html_tag }}>

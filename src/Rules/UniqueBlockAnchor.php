@@ -1,0 +1,79 @@
+<?php
+
+declare(strict_types=1);
+
+namespace UAMSWeb\Aether\PageBuilder\Rules;
+
+use Closure;
+use Illuminate\Contracts\Validation\DataAwareRule;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Support\Arr;
+use UAMSWeb\Aether\PageBuilder\BlockAnchor;
+
+/**
+ * Refuses, on save, a block anchor that gives no usable id or that another block of the same field already uses.
+ *
+ * Anchors are compared as the ids they become, so `Visiting Hours` and `visiting-hours` are the same one.
+ * A block that is turned off is not on the page, so its anchor is free for another block.
+ */
+final class UniqueBlockAnchor implements DataAwareRule, ValidationRule
+{
+    /**
+     * All of the data under validation.
+     *
+     * @var array<array-key, mixed>
+     */
+    private array $data = [];
+
+    /**
+     * Take the data under validation, which holds the other blocks.
+     *
+     * @param  array<array-key, mixed>  $data  All of the data under validation.
+     * @return static This rule.
+     */
+    public function setData(array $data): static
+    {
+        $this->data = $data;
+
+        return $this;
+    }
+
+    /**
+     * Fail an anchor that is unusable or taken.
+     *
+     * @param  string  $attribute  The field's path, such as `page_builder.2.block_anchor`.
+     * @param  mixed  $value  The anchor as typed.
+     * @param  Closure  $fail  Reports the message.
+     */
+    public function validate(string $attribute, mixed $value, Closure $fail): void
+    {
+        // Refuse text that gives no usable id
+        $id = BlockAnchor::id($value);
+        if ($id === null) {
+            $fail('This anchor cannot be used: it must start with a letter and must not start with "'.BlockAnchor::AUTOMATIC_PREFIX.'".');
+
+            return;
+        }
+
+        // Split the path into the page builder field, this block's position and the anchor field
+        $path = explode('.', $attribute);
+        array_pop($path);
+        $position = array_pop($path);
+        $blocks = Arr::get($this->data, implode('.', $path));
+
+        foreach (is_array($blocks) ? $blocks : [] as $key => $block) {
+            // Skip this block, and a block that is not on the page
+            if ((string) $key === $position || ! is_array($block) || ($block['enabled'] ?? true) === false) {
+                continue;
+            }
+
+            // Refuse the other block's id, and the id its heading takes from it
+            $other = BlockAnchor::id($block[BlockAnchor::FIELD] ?? null);
+            if ($other !== null && in_array($id, [$other, "{$other}-title"], true)) {
+                $fail("The anchor \"{$id}\" is already used by another block on this page. Each anchor can be used once.");
+
+                return;
+            }
+        }
+    }
+}
