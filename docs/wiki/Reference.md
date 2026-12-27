@@ -66,6 +66,6 @@ The block id tag returns the HTML id of the current block. When an editor filled
 Every block in the `aether_page_builder` field has an optional **Block Anchor** field (`block_anchor`), including blocks other add-ons register. The add-on puts it after the block's own fields, so a block's fieldset must not define a field with that handle.
 
 - **The id.** The text is changed to lowercase letters, digits and hyphens, so `Visiting Hours` gives `id="visiting-hours"` and a link that ends in `#visiting-hours`. The block's heading gets the same id with `-title` after it.
-- **What does not save.** An anchor that does not start with a letter, one that starts with `module-`, and one that another enabled block of the same field uses, for itself or for its heading.
+- **What does not save.** An anchor that does not start with a letter, one that starts with `module-`, and one that another enabled block of the same field uses, for itself or for its heading. A block that is turned off is not compared until it is turned on.
 - **What is not checked.** Ids outside the field: the site's layout, and blocks shown through a reusable content entry.
 - **Which blocks show it.** Any block whose view takes its id from the block id tag.

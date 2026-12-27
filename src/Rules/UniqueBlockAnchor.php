@@ -14,7 +14,8 @@ use UAMSWeb\Aether\PageBuilder\BlockAnchor;
  * Refuses, on save, a block anchor that gives no usable id or that another block of the same field already uses.
  *
  * Anchors are compared as the ids they become, so `Visiting Hours` and `visiting-hours` are the same one.
- * A block that is turned off is not on the page, so its anchor is free for another block.
+ * A block that is turned off is not on the page, so its anchor is free for another block
+ * and is not compared until the block is turned on.
  */
 final class UniqueBlockAnchor implements DataAwareRule, ValidationRule
 {
@@ -58,12 +59,18 @@ final class UniqueBlockAnchor implements DataAwareRule, ValidationRule
         // Split the path into the page builder field, this block's position and the anchor field
         $path = explode('.', $attribute);
         array_pop($path);
-        $position = array_pop($path);
+        $position = (string) array_pop($path);
         $blocks = Arr::get($this->data, implode('.', $path));
+        $blocks = is_array($blocks) ? $blocks : [];
 
-        foreach (is_array($blocks) ? $blocks : [] as $key => $block) {
+        // Leave a block that is not on the page alone, so another block can take its anchor
+        if ($this->isTurnedOff($blocks[$position] ?? null)) {
+            return;
+        }
+
+        foreach ($blocks as $key => $block) {
             // Skip this block, and a block that is not on the page
-            if ((string) $key === $position || ! is_array($block) || ($block['enabled'] ?? true) === false) {
+            if ((string) $key === $position || ! is_array($block) || $this->isTurnedOff($block)) {
                 continue;
             }
 
@@ -75,5 +82,16 @@ final class UniqueBlockAnchor implements DataAwareRule, ValidationRule
                 return;
             }
         }
+    }
+
+    /**
+     * Whether an editor turned a block off.
+     *
+     * @param  mixed  $block  The block's values.
+     * @return bool True only when the block says so; a block with no `enabled` value is on.
+     */
+    private function isTurnedOff(mixed $block): bool
+    {
+        return is_array($block) && ($block['enabled'] ?? true) === false;
     }
 }

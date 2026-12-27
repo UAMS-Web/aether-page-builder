@@ -111,9 +111,10 @@ it('refuses an anchor equal to the id of another block\'s heading', function ():
         ->toBe(['page_builder.1.block_anchor']);
 });
 
-it('ignores the anchor of a block that is turned off, and still compares the ones after it', function (): void {
-    expect(anchorErrors([['block_anchor' => 'hours', 'enabled' => false], ['block_anchor' => 'hours']]))
-        ->not->toHaveKey('page_builder.1.block_anchor')
-        ->and(anchorErrors([['block_anchor' => 'x', 'enabled' => false], ['block_anchor' => 'hours'], ['block_anchor' => 'hours']]))
-        ->toHaveCount(2);
+it('does not compare a block that is turned off, and still compares the ones after it', function (): void {
+    // Save the replacement of a block that is off, on either side of it
+    expect(anchorErrors([['block_anchor' => 'hours', 'enabled' => false], ['block_anchor' => 'hours']]))->toBe([])
+        ->and(anchorErrors([['block_anchor' => 'hours'], ['block_anchor' => 'hours', 'enabled' => false]]))->toBe([])
+        ->and(array_keys(anchorErrors([['block_anchor' => 'x', 'enabled' => false], ['block_anchor' => 'hours'], ['block_anchor' => 'hours']])))
+        ->toBe(['page_builder.1.block_anchor', 'page_builder.2.block_anchor']);
 });
