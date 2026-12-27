@@ -43,7 +43,7 @@ function anchorErrors(array $blocks): array
     }
 
     /** @var Fields $fields */
-    $fields = (new Fields([['handle' => 'page_builder', 'field' => ['type' => 'aether_page_builder']]]))->addValues(['page_builder' => $rows]);
+    $fields = new Fields([['handle' => 'page_builder', 'field' => ['type' => 'aether_page_builder']]])->addValues(['page_builder' => $rows]);
 
     try {
         $fields->validate();
@@ -74,7 +74,7 @@ it('turns the text an editor types into an id, or refuses it', function (mixed $
 
 it('gives every block the anchor field after its own fields, in every group', function (): void {
     /** @var PageBuilder $fieldtype */
-    $fieldtype = (new Field('page_builder', ['type' => 'aether_page_builder']))->fieldtype();
+    $fieldtype = new Field('page_builder', ['type' => 'aether_page_builder'])->fieldtype();
 
     foreach (['hero', 'cta'] as $handle) {
         /** @var Fields $fields */
@@ -106,7 +106,7 @@ it('refuses the same anchor on two blocks, naming it on both', function (): void
         ->and($errors['page_builder.2.block_anchor'][0])->toContain('"visiting-hours" is already used');
 });
 
-it('refuses an anchor equal to the id of another block\'s heading', function (): void {
+it("refuses an anchor equal to the id of another block's heading", function (): void {
     expect(array_keys(anchorErrors([['block_anchor' => 'hours'], ['block_anchor' => 'hours-title']])))
         ->toBe(['page_builder.1.block_anchor']);
 });
