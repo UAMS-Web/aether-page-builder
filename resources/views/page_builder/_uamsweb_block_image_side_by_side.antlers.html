@@ -129,7 +129,9 @@
 		:block_aria_label="block_heading"
 	}}
 		{{ partial:page_builder/components/container_row }}
-			<div class="col-12 col-md-6 image-container" aria-label="{{ ( image:alt ?? '' ) | sanitize }}" role="img">
+			{{# A picture with no alternative text is decoration, so it is not announced as an image #}}
+			{{ $side_by_side_alt = ( image:alt ?? '' ) | trim }}
+			<div class="col-12 col-md-6 image-container"{{ if $side_by_side_alt }} aria-label="{{ $side_by_side_alt | sanitize }}" role="img"{{ /if }}>
 				<style nonce="{{ csp_nonce }}">
 					#{{ block_id }} .image-container {
 						--bg-xxs:    url("{{ glide :src='$side_by_side_image_source' w='576'  h='324'  :fit='$side_by_side_fit' absolute='true' }}");
@@ -158,7 +160,7 @@
 			</div>
 			<div class="col-12 col-md-6 text-container">
 				<div class="text-inner-container">
-					<h2 class="h3">{{ block_heading | sanitize | widont }}</h2>
+					<h2 class="h3" id="{{ block_id }}-title">{{ block_heading | sanitize | widont }}</h2>
 					{{ if ( text_layout == 'link-list' ) }}
 					{{ if body_link_list }}
 					<p>{{ ( body_link_list ?? '' ) | sanitize | widont }}</p>

@@ -25,6 +25,12 @@
 
 		{{ $entry_block_class = $entry_block_class ?? null }}{{# @TODO: Get class from the entry block that is defined in the entry editor #}}
 
+	{{#
+		Block name (WCAG 1.3.1): the element with the id `<block id>-title` inside the
+		slot, which `components/block_header` prints. A block that prints no such element
+		passes `block_unlabeled`, and is named by its `block_aria_label` when it has one.
+	#}}
+
 	{{# Block ARIA Label #}}
 
 		{{ $entry_block_aria_label = $entry_block_aria_label ?? null }}{{# @TODO: Get class from the entry block that is defined in the entry editor #}}
@@ -48,6 +54,7 @@
 	}}"
 	{{ block_id | attribute:id }}
 	{{ ( ( block_id && !block_unlabeled ) ? ( block_id + '-title' ) : null) | attribute:aria-labelledby }}
+	{{ ( block_unlabeled ? ( block_aria_label ?? null ) : null ) | attribute:aria-label }}
 >
 	{{ slot }}
 </{{ $html_tag }}>
