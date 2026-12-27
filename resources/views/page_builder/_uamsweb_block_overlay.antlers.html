@@ -57,7 +57,7 @@
 									background_color
 								] | classes | collapse_whitespace
 							}}"
-							aria-label="{{ heading }}"
+							aria-label="{{ heading | sanitize }}"
 					>
 						{{ if $item_count > 1 }}
 							<style nonce="{{ csp_nonce }}">
@@ -99,8 +99,8 @@
 							</style>
 						{{ /if }}
 						<div class="text-container">
-							<h2>{{ heading | widont }}</h2>
-							<p>{{ body | widont }}</p>
+							<h2>{{ heading | sanitize | widont }}</h2>
+							<p>{{ body | sanitize | widont }}</p>
 							{{ partial:page_builder/components/item_button }}
 						</div>
 						{{# Opt-in per-item media credit over the item's background image. Anchored to

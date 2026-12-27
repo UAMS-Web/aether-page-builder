@@ -53,5 +53,5 @@
 			{{ $block_item_button_rel | attribute:rel }}
 			{{ block:block_heading | attribute:data-moduletitle }}
 			{{ heading | attribute:data-itemtitle }}
-		>{{ button_text }}</a>
+		>{{ button_text | sanitize }}</a>
 {{ /if }}

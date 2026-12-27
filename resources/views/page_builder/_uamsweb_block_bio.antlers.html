@@ -62,9 +62,9 @@
 						{{ if portrait || portrait_wide }}
 							<figure class="bio-image float-md-right ml-md-4 mb-3">
 								{{ if portrait }}
-									{{ portrait }}<img src="{{ url }}" alt="{{ alt }}">{{ /portrait }}
+									{{ portrait }}<img src="{{ url }}" alt="{{ ( alt ?? '' ) | sanitize }}">{{ /portrait }}
 								{{ else }}
-									{{ portrait_wide }}<img src="{{ url }}" alt="{{ alt }}">{{ /portrait_wide }}
+									{{ portrait_wide }}<img src="{{ url }}" alt="{{ ( alt ?? '' ) | sanitize }}">{{ /portrait_wide }}
 								{{ /if }}
 							</figure>
 						{{ /if }}
@@ -75,7 +75,7 @@
 					{{ if image }}
 						<figure class="bio-image float-md-right ml-md-4 mb-3">
 							{{ image }}
-								<img src="{{ url }}" alt="{{ alt }}">
+								<img src="{{ url }}" alt="{{ ( alt ?? '' ) | sanitize }}">
 							{{ /image }}
 						</figure>
 					{{ /if }}
