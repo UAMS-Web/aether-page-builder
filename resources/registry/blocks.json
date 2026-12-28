@@ -157,6 +157,16 @@
             "order": 40
         }
     },
+    "uamsweb_block_timeline": {
+        "fieldset": "aether-page-builder::uamsweb_block_timeline",
+        "options": {
+            "display": "Timeline",
+            "instructions": "Dated milestones in order, from top to bottom",
+            "icon": "timeline-roadmap-vertical",
+            "group": "text",
+            "order": 45
+        }
+    },
     "uamsweb_block_table_of_contents": {
         "fieldset": "aether-page-builder::uamsweb_block_table_of_contents",
         "options": {

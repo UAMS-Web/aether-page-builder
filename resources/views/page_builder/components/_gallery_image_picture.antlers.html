@@ -41,5 +41,5 @@
 	{{ $fb_w = ( 1921 - 96 - ( ( $cols_lg - 1 ) * 30 ) ) / $cols_lg }}
 	{{ $fb_w = ( $fb_w * $density ) | round }}
 	{{ $fb_h = $ratio ? ( $fb_w / $ratio ) | round : null }}
-	<img src="{{ glide :src="url" :w="$fb_w" :h="$fb_h" fit="crop_focal" }}" alt="{{ alt }}" />
+	<img src="{{ glide :src="url" :w="$fb_w" :h="$fb_h" fit="crop_focal" }}" alt="{{ ( alt ?? '' ) | sanitize }}" />
 </picture>

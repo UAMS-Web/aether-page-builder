@@ -17,6 +17,9 @@
 	{{# Set form description variable with conditional fallback #}}
 	{{ form_description = block_description_query && {form_data:description :handle="$form_handle"} ? {form_data:description :handle="$form_handle"} : '' }}
 
+	{{# The form's description is plain text, so it is escaped before the header prints it as markup #}}
+	{{ $safe_description = form_description ? ( form_description | sanitize ) : '' }}
+
 	{{# Only render if required fields (and conditionals) have values #}}
 	{{# `block_description_query` is a switch: `false != null` is false in Antlers, so an off switch counted as missing
 	    (UAMS-Web/aether-page-builder#166). The description is required only when the switch is off. #}}
@@ -33,7 +36,7 @@
 		:block_aria_label="block_heading"
 	}}
 		{{ partial:page_builder/components/container_row }}
-			{{ partial:page_builder/components/block_header :description="$form_description" }}
+			{{ partial:page_builder/components/block_header :description="$safe_description" }}
 			<div class="module-body">
 				{{# `alpine_csp` is the uams-web/aether-alpine-csp-forms add-on's driver
 					(UAMS-Web/uams-statamic-archive#3073). Statamic's stock `alpine` driver emits a `Statamic.$conditions.showField(...)`

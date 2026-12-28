@@ -27,7 +27,7 @@
 		:block_description="$livewhale_description"
 	}}
 		{{# Livewhale Calendar Widget #}}
-		<div class="lwcw" data-options="id={{ livewhale_id }}&format=html"></div>
+		<div class="lwcw" data-options="id={{ livewhale_id | sanitize }}&format=html"></div>
 		<script type="text/javascript" id="lw_lwcw" src="https://calendar.uams.edu/livewhale/theme/core/scripts/lwcw.js"></script>
 	{{ /partial:page_builder/components/block_link_list }}
 {{ /if }}

@@ -20,7 +20,7 @@
 
 		{{# Check if heading was successfully retrieved from form data #}}
 		{{ if $heading }}
-			<{{ heading_level ?? 'h2' }}>{{ $heading | widont }}</{{ heading_level ?? 'h2' }}>
+			<{{ heading_level ?? 'h2' }}>{{ $heading | sanitize | widont }}</{{ heading_level ?? 'h2' }}>
 
 		{{ /if }}
 
@@ -33,7 +33,7 @@
 
 		{{# Check if description was successfully retrieved from form data #}}
 		{{ if $description }}
-			<p>{{ $description | widont }}</p>
+			<p>{{ $description | sanitize | widont }}</p>
 
 		{{ /if }}
 

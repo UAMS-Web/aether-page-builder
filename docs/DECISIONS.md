@@ -105,3 +105,13 @@ Oldest first, one entry per closed decision, so **a new entry is appended to the
 **Rejected.** Leaving the fieldtypes floor and only testing the locked version: Composer could install a release the add-on fails on.
 
 **Companion.** `UAMS-Web/aether-page-builder#140`, the CI audit that found the untested floors.
+
+## 2026-12-26: Every block has an optional anchor, added by the page builder field, that replaces its automatic id (UAMS-Web/uams-statamic#77)
+
+**Decision.** `src/Fieldtypes/PageBuilder.php` adds a `block_anchor` field to each registered block. The block id tag returns its slug in place of `module-...`, and `UniqueBlockAnchor` refuses on save an anchor that is unusable or used by another enabled block of the field. UAMS-Web/uams-statamic#77 decided the slug, the refusal of duplicates and the full replacement.
+
+**Why.** Every block view already takes its id from that tag, so blocks of other add-ons get the anchor with no change of their own. An anchor that starts with a digit is refused because several blocks print `#<id>` rules in a `<style>` element, and such a selector is not valid CSS.
+
+**Rejected.** Adding the field to each block's fieldset: 17 here and more in other add-ons, and a new block could miss it. Adding it in `BlockRegistry::grouped()`: other add-ons test that method's answer against what they registered.
+
+**Accepted limits.** Ids outside the field are not compared: those of the site's layout, and those of blocks shown through a reusable content entry.

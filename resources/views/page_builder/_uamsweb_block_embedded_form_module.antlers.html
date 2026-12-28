@@ -8,13 +8,15 @@
 {{ aether_embedded_form :url="form_url" }}
 	{{ if embed_allowed }}
 		{{ module_dom_id = {page_builder_block_auto_id} }}
-		{{ block_id = block_heading ? module_dom_id : null }}
+		{{ $has_dom_id = ( block_heading || block_anchor ) ? true : false }}
+		{{ block_id = $has_dom_id ? module_dom_id : null }}
 		{{# The description is a textarea, so it is escaped before the header prints it as markup #}}
 		{{ $safe_description = block_description ? (block_description | sanitize) : '' }}
-		{{# Without a heading there is nothing for `aria-labelledby` to name, so the section takes no id from the wrapper #}}
+		{{# Without a heading there is nothing for `aria-labelledby` to name, so the section takes an id only from an anchor, and no label #}}
 		{{
 			partial:page_builder/uamsweb_block
-			:auto_block_id="block_heading ? true : false"
+			:auto_block_id="$has_dom_id"
+			:block_unlabeled="block_heading ? false : true"
 			block_class="embedded-form-module"
 		}}
 			{{ partial:page_builder/components/container_row }}

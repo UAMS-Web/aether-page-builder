@@ -18,6 +18,7 @@ it('lists every top-level class of src in the debugging function rule', function
     sort($names);
 
     expect($names)->toBe([
+        'BlockAnchor',
         'BlockRegistry',
         'DefaultRegistrations',
         'ServiceProvider',

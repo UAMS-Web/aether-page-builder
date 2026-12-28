@@ -7,6 +7,14 @@
 {{# Auto block ID is opt-in; subpages navigation does not use one. #}}
 {{ $auto_block_id = auto_block_id ?? false }}
 
+{{# Assigned before the wrapper, so the heading in the slot can carry the id the wrapper names the section with #}}
+{{ if $auto_block_id }}
+	{{ block_id = {page_builder_block_auto_id} }}
+{{ else }}
+	{{ block_id = block_id ?? null }}
+{{ /if }}
+{{ $heading_id = block_id ? ( block_id + '-title' ) : null }}
+
 {{# List column wraps slot content in <ul> by default; livewhale embeds a widget div instead. #}}
 {{ $wrap_in_ul = wrap_in_ul ?? true }}
 
@@ -26,9 +34,9 @@
 	{{ partial:page_builder/components/container_row }}
 		<div class="col-12 col-md-6 heading">
 			<div class="text-container">
-				<h2 class="module-title"><span class="title">{{ block_heading }}</span></h2>
+				<h2 class="module-title"{{ $heading_id | attribute:id }}><span class="title">{{ ( block_heading ?? '' ) | sanitize }}</span></h2>
 				{{ if block_description }}
-					<p class="note">{{ block_description }}</p>
+					<p class="note">{{ block_description | sanitize }}</p>
 				{{ /if }}
 			</div>
 		</div>

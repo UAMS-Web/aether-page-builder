@@ -52,6 +52,8 @@ A group name outside those is accepted and listed after them, labeled with its h
 
 The host calls a block as `partial:page_builder/<handle>`, so the add-on ships the view at `resources/views/page_builder/_<handle>.antlers.html`, for example `resources/views/page_builder/_uamsweb_block_logo_list.antlers.html`. A Bard set is `partial:sets/<handle>`, at `resources/views/sets/_<handle>.antlers.html`.
 
+Take the block's HTML id from the block id tag, so the [anchor an editor types](Reference.md#block-anchors) reaches the page: `{{ block_id = {page_builder_block_auto_id} }}` before the wrapper, and `auto_block_id="true"` on it.
+
 Serve the folder from the provider, after the host's own views:
 
 ```php
@@ -77,7 +79,14 @@ View::addLocation(__DIR__.'/../resources/views');
 {{ /partial:page_builder/uamsweb_block }}
 ```
 
-The wrapper reads `background_color`, `block_no_padding`, `block_extra_padding`, `block_class`, `html_tag` (default `section`) and `auto_block_id` from its scope. The block's markup goes in its slot.
+The wrapper reads `background_color`, `block_no_padding`, `block_extra_padding`, `block_class`, `html_tag` (default `section`), `auto_block_id`, `block_unlabeled` and `block_aria_label` from its scope. The block's markup goes in its slot.
+
+**The section's name.** A screen reader announces the section by its heading, which the wrapper finds by the id `<block id>-title`. A block names its section in one of two ways:
+
+- **It prints a heading.** The shared block header (`page_builder/components/block_header`) prints the id. A block with its own heading element prints it itself: `<h2 id="{{ block_id }}-title">`.
+- **It prints no heading.** Pass `block_unlabeled="true"` to the wrapper, which then points at no heading. The section is named by `block_aria_label` when that has a value, and has no name when it does not. `block_aria_label` is read only together with `block_unlabeled`.
+
+Antlers prints a value as markup. Print a `text` or `textarea` field through `sanitize`, as in `{{ body | sanitize }}`, and leave a rich text field as it is. The shared block header prints the block's own `block_description` as plain text. A description passed to it as `:description` prints as markup, so pass a rich text description that way (`:description="block:block_description"`), and sanitize a plain text one before passing it.
 
 ## The fieldset
 

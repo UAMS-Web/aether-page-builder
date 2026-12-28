@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace UAMSWeb\Aether\PageBuilder\Fieldtypes;
 
 use UAMSWeb\Aether\Fieldtypes\Fieldtypes\Replicator;
+use UAMSWeb\Aether\PageBuilder\BlockAnchor;
 use UAMSWeb\Aether\PageBuilder\BlockRegistry;
 
 /**
@@ -50,5 +51,30 @@ class PageBuilder extends Replicator
     {
         // Use the registered blocks
         return BlockRegistry::BLOCK;
+    }
+
+    /**
+     * The registered blocks, each with the anchor field after its own fields.
+     *
+     * The field is added here and not in the registry, so a block of any add-on gets it without
+     * changing its fieldset, and the registry still answers with what was registered.
+     *
+     * @return array<string, array<string, mixed>> The grouped sets config.
+     */
+    protected function registeredSets(): array
+    {
+        /** @var array<string, array{sets: array<string, array{fields: list<array<string, mixed>>}>}> $groups */
+        $groups = app(BlockRegistry::class)->grouped($this->registryKind());
+
+        foreach ($groups as $group => $config) {
+            foreach (array_keys($config['sets']) as $handle) {
+                $groups[$group]['sets'][$handle]['fields'][] = [
+                    'handle' => BlockAnchor::FIELD,
+                    'field' => 'aether-page-builder::uamsweb_common_block.'.BlockAnchor::FIELD,
+                ];
+            }
+        }
+
+        return $groups;
     }
 }

@@ -28,8 +28,8 @@
 		{{ itemtype | attribute:itemtype }}
 	>
 		{{ if itemscope }}
-			{{ if name }}<meta itemprop="https://schema.org/name" content="{{ name }}">{{ /if }}
-			{{ if description }}<meta itemprop="https://schema.org/description" content="{{ description }}">{{ /if }}
+			{{ if name }}<meta itemprop="https://schema.org/name" content="{{ name | sanitize }}">{{ /if }}
+			{{ if description }}<meta itemprop="https://schema.org/description" content="{{ description | sanitize }}">{{ /if }}
 			{{ if link_element_enabled }}
 				<link
 					{{ link_element_itemprop | attribute:itemprop }}

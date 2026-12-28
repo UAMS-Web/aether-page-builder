@@ -34,6 +34,7 @@
 	{{ block_id = {page_builder_block_auto_id} }}
 	{{ partial:page_builder/uamsweb_block
 		auto_block_id="true"
+		block_unlabeled="true"
 		:block_class="$text_image_overlay_class"
 		block_no_padding="1"
 		block_no_background="1"
@@ -57,7 +58,7 @@
 									background_color
 								] | classes | collapse_whitespace
 							}}"
-							aria-label="{{ heading }}"
+							aria-label="{{ heading | sanitize }}"
 					>
 						{{ if $item_count > 1 }}
 							<style nonce="{{ csp_nonce }}">
@@ -99,8 +100,8 @@
 							</style>
 						{{ /if }}
 						<div class="text-container">
-							<h2>{{ heading | widont }}</h2>
-							<p>{{ body | widont }}</p>
+							<h2>{{ heading | sanitize | widont }}</h2>
+							<p>{{ body | sanitize | widont }}</p>
 							{{ partial:page_builder/components/item_button }}
 						</div>
 						{{# Opt-in per-item media credit over the item's background image. Anchored to

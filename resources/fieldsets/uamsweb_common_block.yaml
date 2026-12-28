@@ -7,6 +7,16 @@ fields:
       display: 'Block Heading'
       localizable: false
   -
+    handle: block_anchor
+    field:
+      type: text
+      display: 'Block Anchor'
+      instructions: 'Optional. A name for linking straight to this block, such as `visiting-hours` for a link that ends in `#visiting-hours`. It is changed to lowercase letters, numbers and hyphens, must start with a letter, and can be used once on a page.'
+      replicator_preview: false
+      localizable: false
+      validate:
+        - 'new UAMSWeb\Aether\PageBuilder\Rules\UniqueBlockAnchor'
+  -
     handle: hide_block_heading
     field: aether-shared::uamsweb_common.true_false
     config:

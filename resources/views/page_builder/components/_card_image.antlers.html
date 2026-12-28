@@ -35,7 +35,7 @@
 		{{# Fallback #}}
 		<img
 			src="{{ $card_image_455 }}"
-			alt="{{ alt_override ?? image:alt }}"
+			alt="{{ ( alt_override ?? image:alt ?? '' ) | sanitize }}"
 			{{ itemprop | attribute:itemprop }}
 			{{ ( itemprop ? image:url : null) | attribute:content }}
 		/>

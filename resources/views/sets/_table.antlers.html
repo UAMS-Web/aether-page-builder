@@ -72,7 +72,7 @@
 {{ if $table_data }}
 	{{# Render heading if create_query is 'collection' and heading_query is true #}}
 	{{ if create_query == 'collection' && heading_query && $table_title }}
-		<{{ heading_level ?? 'h2' }}>{{ $table_title | widont }}</{{ heading_level ?? 'h2' }}>
+		<{{ heading_level ?? 'h2' }}>{{ $table_title | sanitize | widont }}</{{ heading_level ?? 'h2' }}>
 	{{ /if }}
 
 	{{# Render description if create_query is 'collection' and description_query is true #}}
@@ -114,7 +114,9 @@
 				{{ if $table_responsive_stack }}data-table-responsive-stack data-table-responsive-breakpoint="{{ ( $table_responsive_breakpoint ?? 'phone' ) | entities }}"{{ /if }}
 			{{ /if }}
 		>
-			{{ partial:typography/caption as="caption" :caption="$table_caption" }}
+			{{# The caption is plain text, and the caption partial prints what it is given as markup #}}
+			{{ $safe_table_caption = $table_caption ? ( $table_caption | sanitize ) : '' }}
+			{{ partial:typography/caption as="caption" :caption="$safe_table_caption" }}
 			{{ $table_data }}
 				{{ if first && $table_first_row_headers }}
 					<thead>
