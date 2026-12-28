@@ -23,32 +23,34 @@
 		{{ images }}
 			{{ $trigger_label = alt ? alt : ( caption ? caption : 'gallery image' ) }}
 			<li class="gallery-set__item">
-				<button
-					type="button"
-					class="gallery-set__trigger"
-					data-gallery-item
-					data-gallery-full="{{ glide :src="url" w="1600" }}"
-					data-gallery-alt="{{ alt | sanitize }}"
-					data-gallery-caption="{{ caption | sanitize }}"
-					@click="show($el)"
-					aria-haspopup="dialog"
-					aria-label="View {{ $trigger_label | striptags | sanitize }} in a lightbox"
-				>
-					{{
-						partial:page_builder/components/gallery_image_picture
-						:url="url"
-						:alt="( alt ?? '' )"
-						cols_sm="1"
-						cols_md="2"
-						:cols_lg="$cols"
-						{{# `ratio=0` unquoted: a QUOTED "0" reaches the component as a
-						    string, which is truthy in Antlers, so the `$ratio ?` guard on
-						    the height division does not fire and the set throws
-						    `Cannot divide by zero` before rendering anything (UAMS-Web/uams-statamic-archive#2064). #}}
-						ratio=0
-					}}
-				</button>
-				{{ if caption }}<figcaption class="gallery-set__caption">{{ caption | sanitize }}</figcaption>{{ /if }}
+				<figure class="gallery-set__figure" style="margin: 0;">
+					<button
+						type="button"
+						class="gallery-set__trigger"
+						data-gallery-item
+						data-gallery-full="{{ glide :src="url" w="1600" }}"
+						data-gallery-alt="{{ alt | sanitize }}"
+						data-gallery-caption="{{ caption | sanitize }}"
+						@click="show($el)"
+						aria-haspopup="dialog"
+						aria-label="View {{ $trigger_label | striptags | sanitize }} in a lightbox"
+					>
+						{{
+							partial:page_builder/components/gallery_image_picture
+							:url="url"
+							:alt="( alt ?? '' )"
+							cols_sm="1"
+							cols_md="2"
+							:cols_lg="$cols"
+							{{# `ratio=0` unquoted: a QUOTED "0" reaches the component as a
+							    string, which is truthy in Antlers, so the `$ratio ?` guard on
+							    the height division does not fire and the set throws
+							    `Cannot divide by zero` before rendering anything (UAMS-Web/uams-statamic-archive#2064). #}}
+							ratio=0
+						}}
+					</button>
+					{{ if caption }}<figcaption class="gallery-set__caption">{{ caption | sanitize }}</figcaption>{{ /if }}
+				</figure>
 			</li>
 		{{ /images }}
 	</ul>
@@ -78,6 +80,10 @@
 				<img class="gallery-lightbox__image" :src="currentImage.src" :alt="currentImage.alt">
 				<figcaption class="gallery-lightbox__caption" x-show="currentImage.caption" x-text="currentImage.caption"></figcaption>
 			</figure>
+			<div class="sr-only" role="status" aria-atomic="true">
+				<span x-show="images.length > 1">Image <span x-text="current + 1"></span> of <span x-text="images.length"></span>. </span>
+				<span x-text="currentImage.alt || currentImage.caption"></span>
+			</div>
 			<button type="button" class="gallery-lightbox__control gallery-lightbox__next" @click="next()" aria-label="Next image" x-show="images.length > 1">
 				<span aria-hidden="true">&rsaquo;</span>
 			</button>
