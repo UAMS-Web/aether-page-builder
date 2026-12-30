@@ -14,6 +14,8 @@
 	      scheme (`protect`, the value Statamic reads to gate the person's own page) is
 	      treated as if no person were connected, so nothing of theirs is printed
 	      (UAMS-Web/aether-page-builder#138, UAMS-Web/aether-page-builder#154).
+
+	      The shared person check also reads `visibility_level`, the field `aether-people` adds.
 	@set page.page_builder.uamsweb_block_bio
 #}}
 
@@ -25,7 +27,9 @@
 	    `statamic.system.always_augment_to_query` is on, and only the pair reads both. #}}
 	{{ $public_person = false }}
 	{{ bio_person }}
-		{{ if !no_results && !editors_only && !protect }}{{ $public_person = true }}{{ /if }}
+		{{# A select augments to a labeled value, so read its stored value. #}}
+		{{ $person_level = visibility_level:value ?? visibility_level ?? 'full' }}
+		{{ if !no_results && !editors_only && !protect && $person_level != 'listed' && $person_level != 'references' && $person_level != 'withheld' }}{{ $public_person = true }}{{ /if }}
 	{{ /bio_person }}
 	{{ $block_valid = block_heading && ( $public_person || body ) }}
 
