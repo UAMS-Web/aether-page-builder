@@ -39,7 +39,10 @@ beforeEach(function (): void {
     // Give people the toggle the host's blueprint has, so it augments as it does on a site
     Blueprint::setDirectory($this->root.'/blueprints');
     Collection::make('people')->save();
-    $blueprint = Blueprint::makeFromFields(['editors_only' => ['type' => 'toggle', 'default' => false]]);
+    $blueprint = Blueprint::makeFromFields([
+        'editors_only' => ['type' => 'toggle', 'default' => false],
+        'visibility_level' => ['type' => 'select', 'default' => 'full', 'options' => ['full' => 'Full', 'listed' => 'Listed', 'references' => 'References only', 'withheld' => 'Withheld']],
+    ]);
     $blueprint->setHandle('person');
     $blueprint->setNamespace('collections.people');
     $blueprint->save();
@@ -242,3 +245,25 @@ it('renders the connected person on the default site as before', function (): vo
     // Expect the portrait and biography on default with the shipped field
     expect(renderBioBlock([], [], shippedBioPersonField()))->toContain('Connected biography.');
 });
+
+it('uses a connected person the shared person check accepts', function (?string $level, bool $asQuery): void {
+    config()->set('statamic.system.always_augment_to_query', $asQuery);
+
+    $out = renderBioBlock($level === null ? [] : ['visibility_level' => $level]);
+
+    expect($out)->toContain('Connected biography.')->toContain('/connected-portrait.jpg');
+})->with(['no level' => [null], 'full' => ['full']])->with('augmentation');
+
+it('applies the shared person check to a connected person', function (string $level, bool $asQuery): void {
+    config()->set('statamic.system.always_augment_to_query', $asQuery);
+
+    expect(renderBioBlock(['visibility_level' => $level]))->toBe('');
+
+    $manual = renderBioBlock(['visibility_level' => $level], [
+        'body' => [['type' => 'text', 'text' => 'Manual biography.']],
+    ]);
+
+    expect($manual)->toContain('Manual biography.')
+        ->not->toContain('Connected biography.')
+        ->not->toContain('/connected-portrait.jpg');
+})->with(['listed', 'references', 'withheld'])->with('augmentation');
