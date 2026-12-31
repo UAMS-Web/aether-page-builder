@@ -51,4 +51,4 @@ v0.11.0 also stops shipping the `uamsweb_block_rss` block and the `youtube`, `vi
 Problems fixed in a release stay here, with the release that fixed them, instead of being deleted.
 
 - **The Control Panel said the component for a page builder or article field does not exist.** Fixed in v0.1.1.
-- **A block's button or link was missing, or the whole block was, although its link field was filled in.** This affects v0.11.1 and v0.11.2, for typed addresses, entries and files alike. The content is correct and does not need to be saved again. **Not released:** the fix merged after v0.11.2, the latest release, so it is in no release yet.
+- **A block's button or link was missing, or the whole block was, although its link field was filled in.** This affects v0.11.1 and v0.11.2, for typed addresses, entries and files alike. The content is correct and does not need to be saved again. Fixed in v0.12.0.
