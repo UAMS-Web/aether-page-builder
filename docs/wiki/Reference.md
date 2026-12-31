@@ -69,9 +69,11 @@ The block id tag is `{{ page_builder_block_auto_id }}`. It returns the stable `m
 
 From v0.12.0, when an editor filled in the block's **Block Anchor** field, the tag returns that anchor instead (see [Block anchors](#block-anchors)).
 
-## Modifier
+## Modifiers
 
 `safe_button_url` keeps a button link only when its scheme is one a visitor may follow: `http`, `https`, `mailto` or `tel`, or no scheme at all (a relative path, a query string, an in-page anchor or a protocol-relative link). Any other link, such as `javascript:`, yields nothing, so the template leaves the button out. Every button view passes its link through it as `{{ button_url | safe_button_url }}`, and the check runs at render time, so links stored earlier are covered. It takes a typed address as text, or the value of a `link` field, an entry or a file, and checks the address that value leads to. v0.11.1 and v0.11.2 accept text only, so a `link` field's value yields nothing there.
+
+`image_at_least` (after v0.12.0) tells a template whether a picture is there and is not smaller than a given width and height in pixels: `{{ image | image_at_least(1920, 1080) }}`. It answers no when there is no picture, when its file is gone from the disk, and when it is too small. It answers yes for an SVG of any size, and for a picture whose size cannot be read. The Side-by-Side Image and Text block prints nothing when it answers no.
 
 ## Block anchors
 
