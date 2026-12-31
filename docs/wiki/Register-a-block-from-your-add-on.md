@@ -52,7 +52,7 @@ A group name outside those is accepted and listed after them, labeled with its h
 
 The host calls a block as `partial:page_builder/<handle>`, so the add-on ships the view at `resources/views/page_builder/_<handle>.antlers.html`, for example `resources/views/page_builder/_uamsweb_block_logo_list.antlers.html`. A Bard set is `partial:sets/<handle>`, at `resources/views/sets/_<handle>.antlers.html`.
 
-Take the block's HTML id from the block id tag. After v0.11.2 (not released), the tag also returns the [anchor an editor types](Reference.md#block-anchors), so the anchor reaches the page: `{{ block_id = {page_builder_block_auto_id} }}` before the wrapper, and `auto_block_id="true"` on it.
+Take the block's HTML id from the block id tag. From v0.12.0, the tag also returns the [anchor an editor types](Reference.md#block-anchors), so the anchor reaches the page: `{{ block_id = {page_builder_block_auto_id} }}` before the wrapper, and `auto_block_id="true"` on it.
 
 Serve the folder from the provider, after the host's own views:
 

@@ -23,7 +23,7 @@ The **Embedded Form** block (`uamsweb_block_embedded_form`) is a form alone. The
 
 ## Timeline
 
-**Not released:** the Timeline block merged after v0.11.2, the latest release, so it is in no release yet.
+The Timeline block needs v0.12.0 or later.
 
 The **Timeline** block (`uamsweb_block_timeline`) lists dated milestones from top to bottom, in the order the editor puts them. Each item has a label (the date or period, as free text, such as `1879` or `Spring 2024`), a heading and an optional description. The block has its own heading, which can be hidden from view, and a background of auto, white or gray. The page shows an ordered list, with no numbers. An item missing its label or heading is left out, and a block with no complete item shows nothing.
 
@@ -61,21 +61,21 @@ The Sets panel of the blueprint builder is empty for both, because the code that
 
 ## Views
 
-The add-on ships 35 views under `page_builder` and 10 under `sets` (v0.11.2; the Timeline view, not released, makes 36), named as templates already call them, such as `partial:page_builder/uamsweb_block_cta` and `partial:sets/image`. A view of the same name in the host's `resources/views` wins over the add-on's. The three Find-a-Doc blocks (`uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations`) are registered by `aether-clinical` v0.4.0 or later, not by this add-on, and their views stay with the clinical templates.
+The add-on ships 36 views under `page_builder` and 10 under `sets` (v0.12.0), named as templates already call them, such as `partial:page_builder/uamsweb_block_cta` and `partial:sets/image`. A view of the same name in the host's `resources/views` wins over the add-on's. The three Find-a-Doc blocks (`uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations`) are registered by `aether-clinical` v0.4.0 or later, not by this add-on, and their views stay with the clinical templates.
 
 ## Tag
 
 The block id tag is `{{ page_builder_block_auto_id }}`. It returns the stable `module-...` id of the current block, made from the block's `id` when set, then the context's `id`, then the block's position plus one.
 
-**Not released:** after v0.11.2, when an editor filled in the block's **Block Anchor** field, the tag returns that anchor instead (see [Block anchors](#block-anchors)).
+From v0.12.0, when an editor filled in the block's **Block Anchor** field, the tag returns that anchor instead (see [Block anchors](#block-anchors)).
 
 ## Modifier
 
-`safe_button_url` keeps a button link only when its scheme is one a visitor may follow: `http`, `https`, `mailto` or `tel`, or no scheme at all (a relative path, a query string, an in-page anchor or a protocol-relative link). Any other link, such as `javascript:`, yields nothing, so the template leaves the button out. Every button view passes its link through it as `{{ button_url | safe_button_url }}`, and the check runs at render time, so links stored earlier are covered. It takes a typed address as text, or the value of a `link` field, an entry or a file, and checks the address that value leads to. **Not released:** v0.11.1 and v0.11.2 accept text only, so a `link` field's value yields nothing there.
+`safe_button_url` keeps a button link only when its scheme is one a visitor may follow: `http`, `https`, `mailto` or `tel`, or no scheme at all (a relative path, a query string, an in-page anchor or a protocol-relative link). Any other link, such as `javascript:`, yields nothing, so the template leaves the button out. Every button view passes its link through it as `{{ button_url | safe_button_url }}`, and the check runs at render time, so links stored earlier are covered. It takes a typed address as text, or the value of a `link` field, an entry or a file, and checks the address that value leads to. v0.11.1 and v0.11.2 accept text only, so a `link` field's value yields nothing there.
 
 ## Block anchors
 
-**Not released:** the Block Anchor field merged after v0.11.2, the latest release, so it is in no release yet.
+The Block Anchor field needs v0.12.0 or later.
 
 Every block in the `aether_page_builder` field has an optional **Block Anchor** field (`block_anchor`), including blocks other add-ons register. The add-on puts it after the block's own fields, so a block's fieldset must not define a field with that handle.
 
