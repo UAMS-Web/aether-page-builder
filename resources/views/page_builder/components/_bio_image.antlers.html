@@ -1,0 +1,21 @@
+{{#
+	@name Bio Image
+	@desc Prints the `img` of the Bio block's portrait or image, in several widths, so that a
+	      visitor does not download the original photo (UAMS-Web/aether-page-builder#237).
+	      Call it inside the asset's tag pair.
+
+	      The image fills the text column, which is at most 630px wide. From 992px up it floats
+	      beside the text at half that. `sizes` follows those widths, and 945 and 1260 serve
+	      high-density screens. No copy is wider than the stored photo, and `fit="max"` never
+	      crops. A file of another type (such as an SVG or a GIF), or one whose width is
+	      unknown, is printed as it is stored.
+#}}
+{{ $bio_image_kind = extension | lower }}
+{{ if id && width && ( [ 'jpg', 'jpeg', 'png', 'webp' ] | in_array( $bio_image_kind ) ) }}
+	{{ $bio_image_widest = width > 1260 ? 1260 : width }}
+	{{ $bio_image_fallback = width > 630 ? 630 : width }}
+	{{ $bio_image_widths = [ 315, 630, 945 ] }}
+	<img src="{{ glide :src="id" :w="$bio_image_fallback" fit="max" }}" srcset="{{ $bio_image_widths }}{{ if value < $bio_image_widest }}{{ glide :src="id" :w="value" fit="max" }} {{ value }}w, {{ /if }}{{ /$bio_image_widths }}{{ glide :src="id" :w="$bio_image_widest" fit="max" }} {{ $bio_image_widest }}w" sizes="(min-width: 992px) 315px, (min-width: 679px) 630px, calc(100vw - 49px)" alt="{{ ( alt ?? '' ) | sanitize }}">
+{{ else }}
+	<img src="{{ url }}" alt="{{ ( alt ?? '' ) | sanitize }}">
+{{ /if }}
