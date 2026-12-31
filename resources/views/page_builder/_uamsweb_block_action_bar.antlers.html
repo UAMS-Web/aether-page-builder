@@ -88,7 +88,7 @@
 								'btn-primary' => $is_light_bg,
 								'btn-white' => !$is_light_bg
 							] | classes | collapse_whitespace }}"
-							href="{{ button_url | sanitize }}"
+							href="{{ button_url | safe_button_url | sanitize }}"
 							aria-label="{{ $action_bar_aria_label | sanitize }}"
 							{{ $button_target | attribute:target }}
 							{{ $button_rel | attribute:rel }}

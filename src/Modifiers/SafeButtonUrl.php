@@ -15,6 +15,9 @@ use Statamic\Modifiers\Modifier;
  * (a relative path, a query string, an in-page anchor, a protocol-relative link) is kept, and so is one
  * whose scheme is `http`, `https`, `mailto` or `tel`; any other link yields `null`, so the template
  * leaves the button out. The check runs at render time, so values stored before it existed are covered.
+ *
+ * A `link` field returns an object and not a string, so the address is read out of it first: the typed
+ * address, or that of the entry or file the editor picked (UAMS-Web/aether-page-builder#248).
  */
 class SafeButtonUrl extends Modifier
 {
@@ -35,19 +38,24 @@ class SafeButtonUrl extends Modifier
     /**
      * Return the link when its scheme is allowed, and `null` otherwise.
      *
-     * @param  mixed  $value  The link as stored: a string, or a field value wrapping one.
+     * @param  mixed  $value  The link: a string, an object with an address of its own (a `link` field's value, an entry, a file), or a field value wrapping either.
      * @param  array<int, mixed>  $params  Unused.
      * @param  array<string, mixed>  $context  Unused.
      * @return string|null The link with surrounding whitespace removed, or `null` when it is empty or its scheme is not allowed.
      */
     public function index($value, $params, $context): ?string
     {
-        // Unwrap a field value to the string it carries
+        // Unwrap a field value to what it carries
         if ($value instanceof Value) {
             $value = $value->value();
         }
 
-        // Anything that is not a string has no link to keep
+        // Read the address out of a link, an entry or a file
+        if (is_object($value) && method_exists($value, 'url')) {
+            $value = $value->url();
+        }
+
+        // Anything that is not a string has no link to keep, such as the status code a `link` field may hold
         if (! is_string($value)) {
             return null;
         }

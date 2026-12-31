@@ -71,7 +71,7 @@ The block id tag is `{{ page_builder_block_auto_id }}`. It returns the stable `m
 
 ## Modifier
 
-`safe_button_url` keeps a button link only when its scheme is one a visitor may follow: `http`, `https`, `mailto` or `tel`, or no scheme at all (a relative path, a query string, an in-page anchor or a protocol-relative link). Any other link, such as `javascript:`, yields nothing, so the template leaves the button out. Every button view passes its link through it as `{{ button_url | safe_button_url }}`, and the check runs at render time, so links stored earlier are covered.
+`safe_button_url` keeps a button link only when its scheme is one a visitor may follow: `http`, `https`, `mailto` or `tel`, or no scheme at all (a relative path, a query string, an in-page anchor or a protocol-relative link). Any other link, such as `javascript:`, yields nothing, so the template leaves the button out. Every button view passes its link through it as `{{ button_url | safe_button_url }}`, and the check runs at render time, so links stored earlier are covered. It takes a typed address as text, or the value of a `link` field, an entry or a file, and checks the address that value leads to. **Not released:** v0.11.1 and v0.11.2 accept text only, so a `link` field's value yields nothing there.
 
 ## Block anchors
 
