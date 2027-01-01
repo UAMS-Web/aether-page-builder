@@ -21,7 +21,7 @@
 
 						<a
 							href="{{ $block_item_email_href_value | sanitize }}"
-							{{ block:block_heading | attribute:data-moduletitle }}
+							{{ ( block:block_heading ?? block_heading ) | attribute:data-moduletitle }}
 						>{{ ( $block_item_email_text_prepend ?? '' ) | sanitize }} <span class="no-break">{{ email_address | sanitize }}</span></a>
 
 {{ /if }}
