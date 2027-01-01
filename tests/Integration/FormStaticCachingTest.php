@@ -57,8 +57,9 @@ beforeEach(function (): void {
 
     $finder->prependLocation($this->host);
 
-    // Keep cached pages in a file store, as a site does, so what `nocache` saves has to serialize
-    config(['cache.stores.static_cache' => ['driver' => 'file', 'path' => "{$this->host}/static-cache"]]);
+    // Keep cached pages serialized, as a site's file store does, so what `nocache` saves has to serialize.
+    // They stay in memory, because rewriting the files is slow where disk writes are slow (#266).
+    config(['cache.stores.static_cache' => ['driver' => 'array', 'serialize' => true]]);
 
     // Forms that keep no submission, saved under the host folder
     Blueprint::setDirectory("{$this->host}/blueprints");

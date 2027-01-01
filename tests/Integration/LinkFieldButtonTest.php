@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Collection as ValueCollection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -64,11 +65,8 @@ beforeEach(function (): void {
     LinkFieldButtonSafeCount::register();
     LinkFieldButtonGlide::register();
 
-    // Keep the content this test writes in a folder of its own, removed afterwards
-    $root = storage_path('framework/testing/link-field-button-'.uniqid('', true));
-    $this->beforeApplicationDestroyed(static function () use ($root): void {
-        File::deleteDirectory($root);
-    });
+    // The tests only read the content, so the first one writes it and the rest use the same files
+    [$root, $write] = linkFieldContentRoot();
     foreach (['collections' => 'collections', 'entries' => 'collections', 'asset-containers' => 'asset-containers'] as $handle => $directory) {
         $store = Stache::store($handle);
         if (! $store instanceof Store) {
@@ -79,8 +77,11 @@ beforeEach(function (): void {
     }
 
     // Serve the text set the host owns, which the Call-to-Action Bar prints its body through
-    File::ensureDirectoryExists("{$root}/views/sets");
-    File::put("{$root}/views/sets/_text.antlers.html", '{{ text }}');
+    if ($write) {
+        File::ensureDirectoryExists("{$root}/views/sets");
+        File::put("{$root}/views/sets/_text.antlers.html", '{{ text }}');
+    }
+
     $finder = View::getFinder();
     if (! $finder instanceof FileViewFinder) {
         throw new RuntimeException('The view finder is not a file view finder.');
@@ -88,14 +89,22 @@ beforeEach(function (): void {
 
     $finder->prependLocation("{$root}/views");
 
-    // Make the containers the shipped fields name, with the file and the picture the blocks use
-    foreach (['files' => 'handbook.pdf', 'images' => 'photo.jpg'] as $handle => $file) {
+    // Serve the folders of the containers the shipped fields name
+    foreach (['files', 'images'] as $handle) {
         config()->set("filesystems.disks.link-field-{$handle}", [
             'driver' => 'local',
             'root' => "{$root}/{$handle}",
             'url' => "/{$handle}",
             'visibility' => 'public',
         ]);
+    }
+
+    if (! $write) {
+        return;
+    }
+
+    // Make the containers, with the file and the picture the blocks use
+    foreach (['files' => 'handbook.pdf', 'images' => 'photo.jpg'] as $handle => $file) {
         Storage::disk("link-field-{$handle}")->put($file, 'Test file');
 
         $container = AssetContainer::make($handle);
@@ -123,6 +132,30 @@ beforeEach(function (): void {
     $entry->data(['title' => 'Staff Resources']);
     $entry->save();
 });
+
+/**
+ * Name the folder this file's content is in, which one process writes once and removes when it ends.
+ *
+ * Writing it for each of the tests made this class the slowest of the suite wherever disk writes are slow (#266).
+ *
+ * @return array{string, bool} The folder, and whether the caller is the first and has to write the content.
+ */
+function linkFieldContentRoot(): array
+{
+    static $root = null;
+    if (is_string($root)) {
+        return [$root, false];
+    }
+
+    $root = storage_path('framework/testing/link-field-button-'.uniqid('', true));
+
+    // No application is left at this point, so the folder is removed without a facade
+    register_shutdown_function(static function () use ($root): void {
+        (new Filesystem)->deleteDirectory($root);
+    });
+
+    return [$root, true];
+}
 
 /**
  * Render a block with values augmented by the fieldset it ships.
