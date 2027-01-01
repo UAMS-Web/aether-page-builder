@@ -45,9 +45,12 @@ class ImageAtLeast extends Modifier
 
         // Take the picture out of a query, which a site gives with `always_augment_to_query` on
         if ($value instanceof OrderedQueryBuilder) {
+            /** @var Collection<int, mixed> $found */
             $found = $value->get();
-            $value = $found instanceof Collection ? $found->first() : null;
+            $value = $found->first();
         }
+
+        [$leastWidth, $leastHeight] = $params;
 
         // Without a picture there is nothing to show
         if (in_array($value, [null, '', [], false], true)) {
@@ -56,7 +59,7 @@ class ImageAtLeast extends Modifier
 
         // Read the size out of the values a template was given in place of an asset
         if (is_array($value)) {
-            return $this->isLargeEnough($value['width'] ?? null, $value['height'] ?? null, $params);
+            return ! $this->isBelow($value['width'] ?? null, $leastWidth) && ! $this->isBelow($value['height'] ?? null, $leastHeight);
         }
 
         // Anything else that is not an asset, such as a web address, has no size to read
@@ -76,23 +79,18 @@ class ImageAtLeast extends Modifier
 
         [$width, $height] = $value->dimensions();
 
-        return $this->isLargeEnough($width, $height, $params);
+        return ! $this->isBelow($width, $leastWidth) && ! $this->isBelow($height, $leastHeight);
     }
 
     /**
-     * Whether a size reaches the least one, or cannot be read.
+     * Whether a width or a height is known and less than the least one.
      *
-     * @param  mixed  $width  The width in pixels, or anything else when it is not known.
-     * @param  mixed  $height  The height in pixels, or anything else when it is not known.
-     * @param  array<int, mixed>  $least  The least width and the least height.
+     * @param  mixed  $size  The size in pixels, or anything else when it is not known.
+     * @param  mixed  $least  The least size in pixels.
      */
-    private function isLargeEnough(mixed $width, mixed $height, array $least): bool
+    private function isBelow(mixed $size, mixed $least): bool
     {
         // A size of zero is one that could not be read
-        if (! is_numeric($width) || ! is_numeric($height) || $width <= 0 || $height <= 0) {
-            return true;
-        }
-
-        return $width >= ($least[0] ?? 0) && $height >= ($least[1] ?? 0);
+        return is_numeric($size) && $size > 0 && $size < $least;
     }
 }

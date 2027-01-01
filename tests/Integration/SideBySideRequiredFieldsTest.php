@@ -13,6 +13,7 @@ use Statamic\Facades\AssetContainer;
 use Statamic\Facades\Stache;
 use Statamic\Facades\YAML;
 use Statamic\Fields\Fields;
+use Statamic\Fields\Value;
 use Statamic\Modifiers\Modifier;
 use Statamic\Stache\Stores\Store;
 use Statamic\Tags\Tags;
@@ -316,6 +317,17 @@ it('answers for a picture whatever a site gives the template', function (): void
         ->and($check(['url' => '/a.jpg', 'width' => 1920, 'height' => 1080]))->toBeTrue()
         ->and($check(['url' => '/a.jpg', 'width' => 1919, 'height' => 1080]))->toBeFalse()
         ->and($check(['url' => '/a.jpg', 'width' => 1920, 'height' => 1079]))->toBeFalse()
+        ->and($check(['url' => '/a.jpg', 'width' => 1, 'height' => 1080]))->toBeFalse()
+        ->and($check(['url' => '/a.jpg', 'width' => 1920, 'height' => 1]))->toBeFalse()
+        // Expect one side that cannot be read to leave the other side to decide
+        ->and($check(['url' => '/a.jpg', 'width' => 1920]))->toBeTrue()
+        ->and($check(['url' => '/a.jpg', 'height' => 1080]))->toBeTrue()
+        ->and($check(['url' => '/a.jpg', 'width' => 1919]))->toBeFalse()
+        ->and($check(['url' => '/a.jpg', 'height' => 1079]))->toBeFalse()
+        // Expect a field value to answer as the picture in it does
+        ->and($check(new Value(['url' => '/a.jpg', 'width' => 1919, 'height' => 1080])))->toBeFalse()
+        ->and($check(new Value(['url' => '/a.jpg', 'width' => 1920, 'height' => 1080])))->toBeTrue()
+        ->and($check(new Value(null)))->toBeFalse()
         // Expect nothing at all to fail
         ->and($check(null))->toBeFalse()
         ->and($check(''))->toBeFalse()
