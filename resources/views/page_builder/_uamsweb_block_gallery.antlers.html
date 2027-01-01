@@ -18,7 +18,9 @@
 		    (Toggle::augment casts to bool), or `crop` = None (the radio's integer key
 		    `0`) — and fails only for an actual `null`. Loose `!= null` treated all three
 		    falsy answers as unanswered and silently invalidated the whole block (UAMS-Web/uams-statamic-archive#1514). #}}
-		{{ $block_valid = block_heading && block_description && background_color && columns && $images_count >= 2 && $images_count <= 6 && crop !== null && modal !== null && more_query !== null }}
+		{{ $block_valid = block_heading && background_color && columns && $images_count >= 2 && $images_count <= 6 && crop !== null && modal !== null && more_query !== null }}
+		{{# The description is optional. Its rich text value can hold markup and no words, which counts as empty (UAMS-Web/aether-page-builder#238). #}}
+		{{ $gallery_description = ( ( block:block_description ?? '' ) | strip_tags | trim ) ? block:block_description : '' }}
 		{{ if $block_valid && more_query }}
 			{{ $block_valid = more_heading && more_button_text && more_button_url }}
 		{{ /if }}
@@ -80,7 +82,7 @@
 	}}
 		{{ partial:page_builder/components/container_row }}
 			{{# The description is rich text, so it is passed: the header prints a description it finds itself as plain text #}}
-			{{ partial:page_builder/components/block_header :description="block:block_description" }}
+			{{ partial:page_builder/components/block_header :description="$gallery_description" }}
 			<div class="col-12 image-container padded-grid">
 				<div class="row">
 					{{# Per-image counter uses Antlers' built-in loop variables — `index`
