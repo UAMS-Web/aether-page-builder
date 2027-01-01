@@ -185,7 +185,9 @@ it('serves a cached page after its form is deleted', function (): void {
     File::delete("{$this->host}/forms/contact.yaml");
     Blink::flush();
 
-    expect((string) $this->get('/form-page')->assertOk()->getContent())->not->toContain('<form ');
+    expect((string) $this->get('/form-page')->assertOk()->getContent())
+        ->toContain('the form for this page')
+        ->not->toContain('<form ');
 });
 
 it('shows the fallback text instead of failing when a form does not exist', function (): void {

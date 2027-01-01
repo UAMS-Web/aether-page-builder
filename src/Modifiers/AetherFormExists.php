@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace UAMSWeb\Aether\PageBuilder\Modifiers;
 
-use Statamic\Contracts\Forms\Form as FormContract;
 use Statamic\Facades\Form;
 use Statamic\Modifiers\Modifier;
 
@@ -18,6 +17,7 @@ class AetherFormExists extends Modifier
 {
     public function index(mixed $value): bool
     {
-        return Form::all()->contains(fn (FormContract $form): bool => $form->handle() === $value);
+        // `find` reads the one form asked for, so a broken file of another form does not break the page
+        return is_string($value) && $value !== '' && filled(Form::find($value));
     }
 }
