@@ -28,7 +28,7 @@
 			{{ /if }}
 		</h3>
 		{{ if body }}
-			<p>{{ body | sanitize }}</p>
+			<p>{{ body | sanitize | link_contact_details }}</p>
 		{{ /if }}
 	</div>
 </li>

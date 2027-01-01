@@ -37,12 +37,13 @@
 	:block_class="$block_class"
 	:block_aria_label="block_heading"
 }}
+	{{ partial:page_builder/components/contact_link_style }}
 	{{ partial:page_builder/components/container_row }}
 		<div class="col-12 col-md-6 heading">
 			<div class="text-container">
 				<h2 class="module-title"{{ $heading_id | attribute:id }}><span class="title">{{ ( block_heading ?? '' ) | sanitize }}</span></h2>
 				{{ if block_description }}
-					<p class="note">{{ block_description | sanitize }}</p>
+					<p class="note">{{ block_description | sanitize | link_contact_details }}</p>
 				{{ /if }}
 			</div>
 		</div>
