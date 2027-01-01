@@ -95,7 +95,11 @@ abstract class TestCase extends AddonTestCase
     #[\Override]
     protected function setUp(): void
     {
+        $this->mStart = microtime(true);
+        $this->mFiles = count(get_included_files());
         parent::setUp();
+        $this->mBooted = microtime(true);
+        $this->mBootFiles = count(get_included_files());
 
         // Serve the `aether-shared` fieldsets under their namespace, from the installed package
         $shared = dirname((string) new ReflectionClass(SharedServiceProvider::class)->getFileName(), 2);
@@ -112,6 +116,18 @@ abstract class TestCase extends AddonTestCase
                 $class::register();
             }
         }
+    }
+
+    private float $mStart = 0;
+    private float $mBooted = 0;
+    private int $mFiles = 0;
+    private int $mBootFiles = 0;
+
+    protected function tearDown(): void
+    {
+        $r = getrusage();
+        file_put_contents(getenv('M_LOG').'-'.($_SERVER['TEST_TOKEN'] ?? 'x'), json_encode(['T', $this->mStart, $this->mBooted, static::class, $this->name(), microtime(true), $this->mFiles, $this->mBootFiles, count(get_included_files()), $r['ru_majflt']])."\n", FILE_APPEND);
+        parent::tearDown();
     }
 
     /**
