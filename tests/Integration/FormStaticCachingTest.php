@@ -8,6 +8,7 @@ use Illuminate\Support\Str;
 use Illuminate\View\FileViewFinder;
 use Statamic\Entries\Collection;
 use Statamic\Entries\Entry;
+use Statamic\Facades\Blink;
 use Statamic\Facades\Blueprint;
 use Statamic\Facades\Path;
 use Statamic\Forms\JsDrivers\Alpine;
@@ -175,4 +176,20 @@ it('gives each of two forms on a cached page its own fields and errors', functio
     [$contact, $signup] = explode('</form>', $loop);
     expect($contact)->toContain('/!/forms/contact')->toContain('name="email"')->not->toContain('class="error"')
         ->and($signup)->toContain('/!/forms/signup')->toContain('name="code"')->toContain('class="error"');
+});
+
+it('serves a cached page after its form is deleted', function (): void {
+    config(['statamic.static_caching.strategy' => 'half']);
+    $this->get('/form-page')->assertOk();
+
+    File::delete("{$this->host}/forms/contact.yaml");
+    Blink::flush();
+
+    expect((string) $this->get('/form-page')->assertOk()->getContent())->not->toContain('<form ');
+});
+
+it('shows the fallback text instead of failing when a form does not exist', function (): void {
+    File::delete("{$this->host}/forms/contact.yaml");
+
+    $this->get('/form-page')->assertOk()->assertSee('the form for this page');
 });

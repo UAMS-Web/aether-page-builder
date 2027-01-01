@@ -13,7 +13,7 @@ The file is `config/aether-page-builder.php` after `php artisan vendor:publish -
 
 ## Forms
 
-The **Form** block (`uamsweb_block_form`) and the form set inside text (`sets/_form`) print a form of this site with the host's `components/form` partial. Both work with static caching: the form is rendered inside `{{ nocache }}`, so on a cached page each visitor sees their own errors, earlier answers and success message, and the rest of the page stays cached. A view of the same name in the host replaces the shipped one, and then has to do the same.
+The **Form** block (`uamsweb_block_form`) and the form set inside text (`sets/_form`) print a form of this site with the host's `components/form` partial. Both work with static caching: the form is rendered inside `{{ nocache }}`, so on a cached page each visitor sees their own errors, earlier answers and success message, and the rest of the page stays cached. A view of the same name in the host replaces the shipped one, and then has to do the same. A form that does not exist, or no longer does, prints nothing in the block and a short notice in text, and the page still loads.
 
 ## Embedded forms
 
@@ -76,6 +76,8 @@ From v0.12.0, when an editor filled in the block's **Block Anchor** field, the t
 ## Modifier
 
 `safe_button_url` keeps a button link only when its scheme is one a visitor may follow: `http`, `https`, `mailto` or `tel`, or no scheme at all (a relative path, a query string, an in-page anchor or a protocol-relative link). Any other link, such as `javascript:`, yields nothing, so the template leaves the button out. Every button view passes its link through it as `{{ button_url | safe_button_url }}`, and the check runs at render time, so links stored earlier are covered. It takes a typed address as text, or the value of a `link` field, an entry or a file, and checks the address that value leads to. v0.11.1 and v0.11.2 accept text only, so a `link` field's value yields nothing there.
+
+`aether_form_exists` is true when a form with the given handle exists, as in `{{ if $form_handle | aether_form_exists }}`. Both form views use it, inside and outside the `{{ nocache }}` region, because Statamic has no tag that asks this without printing the form.
 
 ## Block anchors
 
