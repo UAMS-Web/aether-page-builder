@@ -36,6 +36,7 @@
 		<img
 			src="{{ $card_image_455 }}"
 			alt="{{ ( alt_override ?? image:alt ?? '' ) | sanitize }}"
+			decoding="async"
 			{{ itemprop | attribute:itemprop }}
 			{{ ( itemprop ? image:url : null) | attribute:content }}
 		/>

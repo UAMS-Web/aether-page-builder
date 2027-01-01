@@ -5,6 +5,9 @@
 	                           before this component, so the list cannot pass an alignment to its cards. A
 	                           caller left-aligns its cards by passing `card_align="left"` to
 	                           `page_builder/components/card_item` (UAMS-Web/uams-statamic#1604).
+	@param list_align  Optional. 'left' adds `card-list-left` to the list, left-aligning its cards' text as the
+	                   WordPress block does; without it the list takes the centered default.
+	@param itemscope   Optional. Pass 'false' with an empty `itemtype` to print the list without schema.org microdata.
 #}}
 
 {{# Resolve schema params #}}
@@ -22,7 +25,7 @@
 
 <div class="col-12">
 	<div
-		class="card-list"
+		class="card-list{{ if list_align == 'left' }} card-list-left{{ /if }}"
 		{{ itemprop | attribute:itemprop }}
 		{{ itemscope | attribute:itemscope }}
 		{{ itemtype | attribute:itemtype }}

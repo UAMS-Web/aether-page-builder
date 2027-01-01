@@ -10,6 +10,8 @@
 	@param data_moduletitle  Optional. String; data-moduletitle on anchor. Default empty.
 	@param data_itemtitle    Optional. String; data-itemtitle on anchor. Default empty.
 	@param mb_0              Optional. Boolean; if true, add mb-0 to h3 classes. Default false.
+	@param title_itemprop    Optional. Microdata property of the title text. An empty value prints the text
+	                         with no inner span (the WordPress markup); the default keeps the span.
 #}}
 
 {{# Resolve link parameters with defaults #}}
@@ -47,10 +49,10 @@
 			{{ data_moduletitle | attribute:data-moduletitle }}
 			{{ data_itemtitle | attribute:data-itemtitle }}
 		>
-			<span {{ title_itemprop | attribute:itemprop }} {{ ( heading | strip_tags | trim | sanitize) | attribute:content }}>{{ heading | strip_tags | trim | widont }}</span>
+			{{ if title_itemprop }}<span {{ title_itemprop | attribute:itemprop }} {{ ( heading | strip_tags | trim | sanitize) | attribute:content }}>{{ heading | strip_tags | trim | widont }}</span>{{ else }}{{ heading | strip_tags | trim | widont }}{{ /if }}
 		</a>
 	{{ else }}
-		<span {{ title_itemprop | attribute:itemprop }} {{ ( heading | strip_tags | trim | sanitize) | attribute:content }}>{{ heading | strip_tags | trim | widont }}</span>
+		{{ if title_itemprop }}<span {{ title_itemprop | attribute:itemprop }} {{ ( heading | strip_tags | trim | sanitize) | attribute:content }}>{{ heading | strip_tags | trim | widont }}</span>{{ else }}{{ heading | strip_tags | trim | widont }}{{ /if }}
 	{{ /if }}
 </{{ element }}>
 {{ if subtitle }}
