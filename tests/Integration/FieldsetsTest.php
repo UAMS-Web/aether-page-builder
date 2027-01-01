@@ -245,3 +245,19 @@ it('offers every registered block and set with every referenced field resolving'
     expect(array_keys($blockMeta))->toEqualCanonicalizing(app(BlockRegistry::class)->handles(BlockRegistry::BLOCK))
         ->and(array_keys($setMeta))->toEqualCanonicalizing(app(BlockRegistry::class)->handles(BlockRegistry::SET));
 });
+
+it('asks an editor for the body of a call to action and of a stacked item, which both print without one', function (): void {
+    $bar = Fieldset::find('aether-page-builder::uamsweb_block_cta')?->fields()->all()->get('body');
+    $items = Fieldset::find('aether-page-builder::uamsweb_block_stacked')?->fields()->all()->get('items');
+    expect($bar)->toBeInstanceOf(Field::class)
+        ->and($items)->toBeInstanceOf(Field::class);
+    if (! $bar instanceof Field || ! $items instanceof Field) {
+        return;
+    }
+
+    $itemFields = data_get($items->config(), 'sets.new_set_group.sets.new_set.fields');
+    $itemBody = collect(is_array($itemFields) ? $itemFields : [])->firstWhere('handle', 'body');
+
+    expect($bar->isRequired())->toBeTrue()
+        ->and(data_get($itemBody, 'field.validate'))->toContain('required');
+});

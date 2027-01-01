@@ -4,17 +4,20 @@
 	@set page.article.pull_quote
 #}}
 
+{{# The classes and the `cite` element are the ones the WordPress quote block prints; a centered quote,
+    the default, has no alignment class (UAMS-Web/aether-page-builder#259). #}}
 <blockquote
 	class="{{
 		[
-			'blockquote' => true,
+			'wp-block-quote' => true,
+			'is-layout-flow' => true,
 			'lead' => ( align == 'alignwide' ),
-			align
+			( align == 'aligncenter' ? '' : align )
 		] | classes | collapse_whitespace
 	}}"
 >
 	{{ quote }}
 	{{# The author is plain text, and the caption partial prints what it is given as markup #}}
 	{{ $safe_author = author ? ( author | sanitize ) : '' }}
-	{{ partial:typography/caption as="footer" class="blockquote-footer" :caption="$safe_author" }}
+	{{ partial:typography/caption as="cite" :caption="$safe_author" }}
 </blockquote>

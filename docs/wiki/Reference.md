@@ -11,6 +11,10 @@ The file is `config/aether-page-builder.php` after `php artisan vendor:publish -
 | `side_by_side.collections` | a list of collection handles | `['pages', 'reusable_content', 'clinical_locations', 'clinical_expertise']` | Collections that get the `side_by_side_alignments` computed value the Side-by-Side Image & Text block's auto-alternating options read. List only collections whose `page_builder` field is the replicator, because a Bard `page_builder` cannot hold the block. |
 | `embedded_forms.csp_allowances` | `true` or `false` | `false` | Whether a response that shows a form has the form's origin added to the `frame-src` of its content security policy. |
 
+## Forms
+
+The **Form** block (`uamsweb_block_form`) and the form set inside text (`sets/_form`) print a form of this site with the host's `components/form` partial. From v0.12.1, both work with static caching: the form is rendered inside `{{ nocache }}`, so on a cached page each visitor sees their own errors, earlier answers and success message, and the rest of the page stays cached. A view of the same name in the host replaces the shipped one, and then has to do the same. A form that does not exist, or no longer does, prints nothing in the block and a short notice in text, and the page still loads.
+
 ## Embedded forms
 
 The **Embedded Form** block (`uamsweb_block_embedded_form`) is a form alone. The **UAMS Embedded Form** block (`uamsweb_block_embedded_form_module`) is a module with a heading, which can be hidden from view, a description of up to 290 characters and a background of auto, white or gray. Both have a form address and a fallback link, off by default, that opens the form in a new tab.
@@ -61,7 +65,7 @@ The Sets panel of the blueprint builder is empty for both, because the code that
 
 ## Views
 
-The add-on ships 36 views under `page_builder` and 10 under `sets` (v0.12.0), named as templates already call them, such as `partial:page_builder/uamsweb_block_cta` and `partial:sets/image`. A view of the same name in the host's `resources/views` wins over the add-on's. The three Find-a-Doc blocks (`uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations`) are registered by `aether-clinical` v0.4.0 or later, not by this add-on, and their views stay with the clinical templates.
+The add-on ships 39 views under `page_builder` and 10 under `sets` (v0.13.0), named as templates already call them, such as `partial:page_builder/uamsweb_block_cta` and `partial:sets/image`. A view of the same name in the host's `resources/views` wins over the add-on's. The three Find-a-Doc blocks (`uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations`) are registered by `aether-clinical` v0.4.0 or later, not by this add-on, and their views stay with the clinical templates.
 
 ## Tag
 
@@ -69,9 +73,33 @@ The block id tag is `{{ page_builder_block_auto_id }}`. It returns the stable `m
 
 From v0.12.0, when an editor filled in the block's **Block Anchor** field, the tag returns that anchor instead (see [Block anchors](#block-anchors)).
 
-## Modifier
+## Modifiers
 
 `safe_button_url` keeps a button link only when its scheme is one a visitor may follow: `http`, `https`, `mailto` or `tel`, or no scheme at all (a relative path, a query string, an in-page anchor or a protocol-relative link). Any other link, such as `javascript:`, yields nothing, so the template leaves the button out. Every button view passes its link through it as `{{ button_url | safe_button_url }}`, and the check runs at render time, so links stored earlier are covered. It takes a typed address as text, or the value of a `link` field, an entry or a file, and checks the address that value leads to. v0.11.1 and v0.11.2 accept text only, so a `link` field's value yields nothing there.
+
+`aether_form_exists` is true when a form with the given handle exists, as in `{{ if $form_handle | aether_form_exists }}`. Both form views use it, inside and outside the `{{ nocache }}` region, because Statamic has no tag that asks this without printing the form.
+
+`link_contact_details` escapes plain text and links the email addresses and phone numbers in it (see [Email addresses and phone numbers in plain text](#email-addresses-and-phone-numbers-in-plain-text)). Put it last, as in `{{ body | sanitize | widont | link_contact_details }}`, because `widont` after it would break the links. Do not use it on rich text, whose markup it would escape. It needs v0.13.0 or later.
+
+## Email addresses and phone numbers in plain text
+
+This needs v0.13.0 or later.
+
+**For editors:** type the address or number as plain text, such as `Write to info@uams.edu or call 501-686-6080, ext. 123`. It becomes a link on the page. Do not type HTML: it shows as text. The field keeps what was typed, and only that counts against its character limit.
+
+It works in the body text of Image Side-by-Side, Action Bar, Call-Out and Stacked cards, in the item captions of Link List, and in the plain-text description of Link List, Counter, LiveWhale, Stacked, Timeline, Form and UAMS Embedded Form.
+
+| Typed | Link |
+| --- | --- |
+| `info@uams.edu` | `mailto:info@uams.edu` |
+| `501-686-6080`, `501.686.6080`, `(501) 686-6080` | `tel:+15016866080` |
+| `1-800-942-8267`, `+1 800-942-8267` | `tel:+18009428267` |
+| `501-686-6080, ext. 123`, `501-686-6080 x123` | `tel:+15016866080;ext=123` |
+
+- **Not linked:** a number without separators (`5016866080`) or with spaces alone (`501 686 6080`), a number that is part of a longer one or follows `$` or `#`, and anything inside a web address. Years, dates, amounts, ZIP codes and grant numbers do not have the shape of a phone number.
+- **Fax numbers are not linked.** A number is a fax number when `fax` or `facsimile` follows it, or when it is the nearest label before it in the same sentence. In `Phone: 501-686-6080 Fax: 501-686-6081`, only the first is linked.
+- **An ID typed exactly like a phone number is linked.** Put `#` right before it to prevent that.
+- **Covered cards.** In Stacked and Link List, where one link covers the whole card, the links in the text are placed above it, so they can be followed.
 
 ## Block anchors
 

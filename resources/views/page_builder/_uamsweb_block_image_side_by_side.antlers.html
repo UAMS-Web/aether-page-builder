@@ -163,14 +163,15 @@
 					<h2 class="h3" id="{{ block_id }}-title">{{ block_heading | sanitize | widont }}</h2>
 					{{ if ( text_layout == 'link-list' ) }}
 					{{ if body_link_list }}
-					<p>{{ ( body_link_list ?? '' ) | sanitize | widont }}</p>
+					<p>{{ ( body_link_list ?? '' ) | sanitize | widont | link_contact_details }}</p>
 					{{ /if }}
 					{{ $link_list_items as="items" }}
 					<ul>
 						{{ items }}
 						{{# A link whose scheme a visitor may not follow is left out, as in the button partial (UAMS-Web/aether-page-builder#185). #}}
 						{{ if text && ( url | safe_button_url ) }}
-						{{ $item_aria_label = description ?? ( [ text, block:block_heading ] | filter_empty | join(', ') ) }}
+						{{ $item_fallback = [ text, block:block_heading ] | filter_empty | join(', ') }}
+						{{ $item_aria_label = {partial:page_builder/components/link_accessible_name :name_text="text" :name_description="description" :name_fallback="$item_fallback"} | trim }}
 						<li><a href="{{ url | safe_button_url | sanitize }}" aria-label="{{ $item_aria_label | sanitize }}" data-moduletitle="{{ block_heading | sanitize }}">{{ ( text ?? '' ) | sanitize }}</a></li>
 						{{ /if }}
 						{{ /items }}
@@ -181,15 +182,15 @@
 					{{ /$link_list_items }}
 					{{ elseif text_layout == 'body-only' }}
 					{{ if body_body_only }}
-					<p>{{ ( body_body_only ?? '' ) | sanitize | widont }}</p>
+					<p>{{ ( body_body_only ?? '' ) | sanitize | widont | link_contact_details }}</p>
 					{{ /if }}
 					{{ elseif text_layout == 'paragraph_and_button' }}
 					{{ if body_with_button }}
-					<p>{{ ( body_with_button ?? '' ) | sanitize | widont }}</p>
+					<p>{{ ( body_with_button ?? '' ) | sanitize | widont | link_contact_details }}</p>
 					{{ /if }}
 					{{ elseif text_layout == 'paragraph_and_simple_list' }}
 					{{ if body_simple_list }}
-					<p>{{ ( body_simple_list ?? '' ) | sanitize | widont }}</p>
+					<p>{{ ( body_simple_list ?? '' ) | sanitize | widont | link_contact_details }}</p>
 					{{ /if }}
 					<ul>
 						{{ simple_list }}

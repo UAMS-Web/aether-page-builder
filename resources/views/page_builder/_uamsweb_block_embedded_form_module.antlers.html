@@ -24,7 +24,7 @@
 					{{ partial:page_builder/components/block_header :heading="block_heading" :description="$safe_description" }}
 				{{ elseif $safe_description }}
 					<div class="col-12">
-						<div class="module-description"><p>{{ $safe_description }}</p></div>
+						<div class="module-description"><p>{{ $safe_description | link_contact_details }}</p></div>
 					</div>
 				{{ /if }}
 				<div class="col-12">

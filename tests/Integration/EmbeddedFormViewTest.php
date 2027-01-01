@@ -14,6 +14,7 @@ use Statamic\Fields\Blueprint;
 use Statamic\Fields\Field;
 use Statamic\Fields\Fields;
 use Statamic\Fields\Validator as FieldValidator;
+use UAMSWeb\Aether\PageBuilder\Modifiers\LinkContactDetails;
 use UAMSWeb\Aether\PageBuilder\Rules\FormOrigin;
 use UAMSWeb\Aether\PageBuilder\ServiceProvider;
 
@@ -146,6 +147,16 @@ it('renders a module without a heading as a form, with any description and no em
         ->not->toContain('aria-labelledby')
         ->and(str_contains($out, 'module-description'))->toBe($description !== '');
 })->with(['without a description' => '', 'with a description' => 'Read this.']);
+
+it('links the contact details in the description of a module with no heading', function (): void {
+    LinkContactDetails::register();
+    $out = renderEmbeddedForm('uamsweb_block_embedded_form_module', [
+        'form_url' => 'https://forms.example.org/f',
+        'block_description' => '<b>Ask</b> info@uams.edu',
+    ]);
+
+    expect($out)->toContain('&lt;b&gt;Ask&lt;/b&gt; <a class="contact-link" href="mailto:info@uams.edu">info@uams.edu</a></p>');
+});
 
 it('tells the editor on save when an address will not be shown', function (string $url, bool $passes): void {
     // Build the rule from the string the fieldset declares, as Statamic does
