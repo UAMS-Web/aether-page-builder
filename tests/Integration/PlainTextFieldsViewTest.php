@@ -95,7 +95,7 @@ beforeEach(function (): void {
     File::ensureDirectoryExists("{$this->host}/typography");
     File::put("{$this->host}/page_builder/_uamsweb_block.antlers.html", '<section>{{ slot }}</section>');
     File::put("{$this->host}/components/_new_window_indicator.antlers.html", '');
-    File::put("{$this->host}/typography/_caption.antlers.html", '<footer>{{ caption }}</footer>');
+    File::put("{$this->host}/typography/_caption.antlers.html", '<{{ as or \'footer\' }}>{{ caption }}</{{ as or \'footer\' }}>');
 
     $finder = View::getFinder();
     if (! $finder instanceof FileViewFinder) {
@@ -258,3 +258,16 @@ it('keeps the markup of the gallery description', function (): void {
 
     expect($out)->toContain('<p><strong>Rich</strong></p>');
 });
+
+it('prints a pull quote with the WordPress quote markup', function (string $align, string $classes): void {
+    $out = renderPlainTextView('sets/pull_quote', ['quote' => '<p>Quote</p>', 'author' => 'Author', 'align' => $align]);
+
+    expect($out)->toContain('class="'.$classes.'"')
+        ->toContain('<cite>Author</cite>')
+        ->not->toContain('blockquote-footer')
+        ->not->toContain('<footer');
+})->with([
+    'centered, the default' => ['aligncenter', 'wp-block-quote is-layout-flow'],
+    'wide' => ['alignwide', 'wp-block-quote is-layout-flow lead alignwide'],
+    'left' => ['alignleft', 'wp-block-quote is-layout-flow alignleft'],
+]);
