@@ -95,7 +95,7 @@ beforeEach(function (): void {
     File::ensureDirectoryExists("{$this->host}/typography");
     File::put("{$this->host}/page_builder/_uamsweb_block.antlers.html", '<section>{{ slot }}</section>');
     File::put("{$this->host}/components/_new_window_indicator.antlers.html", '');
-    File::put("{$this->host}/typography/_caption.antlers.html", '<{{ as or \'footer\' }}>{{ caption }}</{{ as or \'footer\' }}>');
+    File::put("{$this->host}/typography/_caption.antlers.html", "<{{ as or 'footer' }}>{{ caption }}</{{ as or 'footer' }}>");
 
     $finder = View::getFinder();
     if (! $finder instanceof FileViewFinder) {
