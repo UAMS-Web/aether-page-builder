@@ -10,6 +10,8 @@ use Statamic\Assets\AssetContainer as FileAssetContainer;
 use Statamic\Contracts\Assets\Asset;
 use Statamic\Facades\Antlers;
 use Statamic\Facades\AssetContainer;
+use Statamic\Facades\Stache;
+use Statamic\Stache\Stores\Store;
 use Statamic\Tags\Glide;
 use Statamic\Tags\Tags;
 
@@ -49,6 +51,12 @@ beforeEach(function (): void {
     // Keep the files this test writes in a folder of its own
     $this->root = storage_path('framework/testing/bio-image-'.uniqid('', true));
     config()->set('filesystems.disks.bio', ['driver' => 'local', 'root' => $this->root.'/assets', 'url' => '/assets', 'throw' => true]);
+    $store = Stache::store('asset-containers');
+    if (! $store instanceof Store) {
+        throw new RuntimeException('The asset container store is unavailable.');
+    }
+
+    $store->directory("{$this->root}/containers");
     $container = AssetContainer::make('bio');
     if (! $container instanceof FileAssetContainer) {
         throw new RuntimeException('The asset container is not file-backed.');

@@ -52,11 +52,11 @@ function viewFinder(): FileViewFinder
 }
 
 it('ships the page builder and set views: those the host held at the move, the embedded form blocks and the timeline block', function (): void {
-    // Expect the counts the host held at the move, plus two embedded form blocks, their frame component, the timeline block and the link name component
+    // Expect the counts the host held at the move, plus two embedded form blocks, their frame component, the timeline block, the link name component and the Bio image component
     $pageBuilder = shippedViewNames('page_builder');
-    expect($pageBuilder)->toHaveCount(37)
+    expect($pageBuilder)->toHaveCount(38)
         ->and(shippedViewNames('sets'))->toHaveCount(10)
-        ->and(array_filter($pageBuilder, fn (string $name): bool => str_contains($name, '.components.')))->toHaveCount(18);
+        ->and(array_filter($pageBuilder, fn (string $name): bool => str_contains($name, '.components.')))->toHaveCount(19);
 });
 
 it('resolves every shipped view through the view finder', function (string $name): void {
