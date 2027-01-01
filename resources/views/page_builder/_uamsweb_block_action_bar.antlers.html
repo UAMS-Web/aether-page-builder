@@ -63,7 +63,8 @@
 
 					{{# ARIA Label #}}
 
-						{{ $action_bar_aria_label = button_link_description ?? ( [ button_text, heading, block:block_heading ] | join(', ') ) }}
+						{{ $action_bar_fallback = [ button_text, heading, block:block_heading ] | join(', ') }}
+						{{ $action_bar_aria_label = {partial:page_builder/components/link_accessible_name :name_text="button_text" :name_description="button_link_description" :name_fallback="$action_bar_fallback"} | trim }}
 
 				{{# Render the Item #}}
 

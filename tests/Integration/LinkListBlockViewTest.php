@@ -108,7 +108,8 @@ it('renders the destinations from Statamic link and asset fields', function (int
     ])
         ->and($markup)->toContain('target="_blank"')
         ->toContain('rel="noopener noreferrer"')
-        ->toContain('aria-label="Open Training"');
+        ->toContain('aria-label="Training: Open Training"')
+        ->toContain('aria-label="Staff Resources"');
 })->with([
     'single asset' => 1,
     'asset list' => '1',
