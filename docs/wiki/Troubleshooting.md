@@ -4,6 +4,7 @@ One entry per symptom, as you meet it: the message or behavior, its cause, and t
 - [A block is missing from the picker](#a-block-is-missing-from-the-picker)
 - [The Sets panel of the blueprint builder is empty](#the-sets-panel-of-the-blueprint-builder-is-empty)
 - [A fieldset or view of a removed block is not found](#a-fieldset-or-view-of-a-removed-block-is-not-found)
+- [A Side-by-Side Image and Text block does not show](#a-side-by-side-image-and-text-block-does-not-show)
 - [Fixed](#fixed)
 
 ## The Control Panel says a component does not exist
@@ -46,6 +47,14 @@ v0.11.0 also stops shipping the `uamsweb_block_rss` block and the `youtube`, `vi
 
 **Fix:** install the owning add-on, and change the import to its namespace, for example `aether-reusable-content::uamsweb_set_reusable_content_basic_page`.
 
+## A Side-by-Side Image and Text block does not show
+
+The block is on the page in the Control Panel, and the page shows nothing in its place.
+
+**Cause:** from v0.13.0, the block shows only when every field its text layout requires holds a valid value. Its picture must exist and be at least 1920 by 1080 pixels; an SVG may be any size. Imported content can miss one of these, because it never passed the Control Panel's rules.
+
+**Fix:** open the page in the Control Panel and save it. The save reports a picture that is missing from the field or too small, and a required field that is empty. If it reports nothing, check that the picture's file still exists, and that the button's address is a web, email or phone address.
+
 ## Fixed
 
 Problems fixed in a release stay here, with the release that fixed them, instead of being deleted.
@@ -54,4 +63,5 @@ Problems fixed in a release stay here, with the release that fixed them, instead
 - **A form showed no error or success message on a statically cached page.** Fixed in v0.12.1.
 - **A page naming a deleted or renamed form failed to load.** Fixed in v0.12.1: the page loads, and the block inside text shows a notice.
 - **A call to action or stacked block was missing from the page because a body was empty.** Fixed in v0.12.2: the block prints without the text. The Control Panel still asks for it.
+- **A gallery was missing from the page because its description was empty.** Fixed in v0.13.0: the gallery prints its heading and pictures without it.
 - **A block's button or link was missing, or the whole block was, although its link field was filled in.** This affects v0.11.1 and v0.11.2, for typed addresses, entries and files alike. The content is correct and does not need to be saved again. Fixed in v0.12.0.
