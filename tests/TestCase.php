@@ -95,11 +95,7 @@ abstract class TestCase extends AddonTestCase
     #[\Override]
     protected function setUp(): void
     {
-        $this->mStart = microtime(true);
-        $this->mFiles = count(get_included_files());
         parent::setUp();
-        $this->mBooted = microtime(true);
-        $this->mBootFiles = count(get_included_files());
 
         // Serve the `aether-shared` fieldsets under their namespace, from the installed package
         $shared = dirname((string) new ReflectionClass(SharedServiceProvider::class)->getFileName(), 2);
@@ -116,18 +112,6 @@ abstract class TestCase extends AddonTestCase
                 $class::register();
             }
         }
-    }
-
-    private float $mStart = 0;
-    private float $mBooted = 0;
-    private int $mFiles = 0;
-    private int $mBootFiles = 0;
-
-    protected function tearDown(): void
-    {
-        $r = getrusage();
-        file_put_contents(getenv('M_LOG').'-'.($_SERVER['TEST_TOKEN'] ?? 'x'), json_encode(['T', $this->mStart, $this->mBooted, static::class, $this->name(), microtime(true), $this->mFiles, $this->mBootFiles, count(get_included_files()), $r['ru_majflt']])."\n", FILE_APPEND);
-        parent::tearDown();
     }
 
     /**
@@ -170,9 +154,13 @@ abstract class TestCase extends AddonTestCase
             throw new RuntimeException("The fixtures directory '{$fixtures}' cannot be created.");
         }
 
-        if (getenv('NOSEARCH')) {
-            $app['config']->set('statamic.search.indexes', array_fill_keys(['default', 'cp'], ['driver' => 'null', 'searchables' => [], 'fields' => ['title']]));
-        }
+        // Statamic adds every saved entry to its search indexes, `default` and `cp`. No test searches, and
+        // the two files are shared by every parallel worker and rewritten on each save, which takes seconds
+        // per test where disk writes are slow (#266), so neither index is written here.
+        $app['config']->set('statamic.search.indexes', array_fill_keys(
+            ['default', 'cp'],
+            ['driver' => 'null', 'searchables' => []],
+        ));
 
         // Set an encryption key for the session
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32)));
