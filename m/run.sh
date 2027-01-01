@@ -2,7 +2,7 @@
 sudo apt-get install -y -q strace >/dev/null 2>&1
 export M_LOG=/tmp/mlog
 for c in LinkFieldButtonTest BioBlockViewTest FormStaticCachingTest FieldsetsTest StackedMarkupTest LinkListSchemeTest CardImageViewTest; do
-  git clean -fdxq vendor/orchestra/testbench-core/laravel 2>/dev/null
+  find vendor/orchestra/testbench-core/laravel/storage/framework -type f ! -name .gitignore -delete
   strace -f -y -T -e trace=connect,sendto,recvfrom,poll,flock,fcntl,fsync,fdatasync,getrandom,nanosleep,clock_nanosleep,execve,wait4,fchmod,rename -o /tmp/s.txt php vendor/bin/pest tests/Integration/$c.php > /tmp/o.txt 2>&1
   echo "=== $c $(grep -a -o 'Tests:.*' /tmp/o.txt | sed 's/\x1b\[[0-9;]*m//g')"
   sed -E 's/^[0-9]+ +//; s/\(.*//' /tmp/s.txt | sort | uniq -c | sort -rn | head -12 | tr '\n' ';'; echo
