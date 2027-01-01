@@ -75,7 +75,7 @@ function stackedMarkup(string $partial, array $scope): string
 /**
  * A valid stacked block with made-up content.
  *
- * @return array<string, mixed>
+ * @return array{block_heading: string, background_color: string, items: list<array<string, mixed>>}
  */
 function stackedBlock(): array
 {
@@ -132,3 +132,38 @@ it('still prints microdata for the card components when a caller does not turn i
         ->and($item)->toContain('itemprop="http://schema.org/position"')
         ->and($title)->toContain('<span itemprop="https://schema.org/name"');
 });
+
+it('prints every item of a stacked block when one has no body, as WordPress does', function (mixed $body): void {
+    $block = stackedBlock();
+    $first = $block['items'][0];
+    $block['items'][] = [...$first, 'heading' => 'Forms', 'body' => $body];
+
+    $html = stackedMarkup('uamsweb_block_stacked', $block);
+
+    expect($html)->toContain('Guides')
+        ->and($html)->toContain('Forms')
+        ->and($html)->toContain('Plain guides for')
+        ->and(substr_count($html, '<p class="card-text"></p>'))->toBe(1)
+        ->and(substr_count($html, 'href="/guides"'))->toBe(2);
+})->with([
+    'an empty string' => [''],
+    'null' => [null],
+]);
+
+it('prints a stacked block in which no item has a body', function (): void {
+    $block = stackedBlock();
+    $block['items'][0]['body'] = '';
+
+    $html = stackedMarkup('uamsweb_block_stacked', $block);
+
+    expect($html)->toContain('Guides')
+        ->and($html)->toContain('<p class="card-text"></p>');
+});
+
+it('prints nothing when an item without a body also lacks another required value', function (string $field): void {
+    $block = stackedBlock();
+    $block['items'][0]['body'] = '';
+    $block['items'][0][$field] = '';
+
+    expect(stackedMarkup('uamsweb_block_stacked', $block))->toBe('');
+})->with(['heading', 'image', 'button_url']);
