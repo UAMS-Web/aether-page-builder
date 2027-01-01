@@ -11,6 +11,10 @@ The file is `config/aether-page-builder.php` after `php artisan vendor:publish -
 | `side_by_side.collections` | a list of collection handles | `['pages', 'reusable_content', 'clinical_locations', 'clinical_expertise']` | Collections that get the `side_by_side_alignments` computed value the Side-by-Side Image & Text block's auto-alternating options read. List only collections whose `page_builder` field is the replicator, because a Bard `page_builder` cannot hold the block. |
 | `embedded_forms.csp_allowances` | `true` or `false` | `false` | Whether a response that shows a form has the form's origin added to the `frame-src` of its content security policy. |
 
+## Forms
+
+The **Form** block (`uamsweb_block_form`) and the form set inside text (`sets/_form`) print a form of this site with the host's `components/form` partial. Both work with static caching: the form is rendered inside `{{ nocache }}`, so on a cached page each visitor sees their own errors, earlier answers and success message, and the rest of the page stays cached. A view of the same name in the host replaces the shipped one, and then has to do the same.
+
 ## Embedded forms
 
 The **Embedded Form** block (`uamsweb_block_embedded_form`) is a form alone. The **UAMS Embedded Form** block (`uamsweb_block_embedded_form_module`) is a module with a heading, which can be hidden from view, a description of up to 290 characters and a background of auto, white or gray. Both have a form address and a fallback link, off by default, that opens the form in a new tab.
