@@ -21,11 +21,11 @@ function dataAttributeMarkup(string $partial, array $scope): string
 
 it('prints the block heading as data-moduletitle on a link, from the block context or from the block fields', function (string $partial, array $fields): void {
     /** @var array<string, mixed> $fields */
-    $fromContext = dataAttributeMarkup($partial, [...$fields, 'block' => ['block_heading' => 'Neurofibromatosis Clinic']]);
-    $fromFields = dataAttributeMarkup($partial, [...$fields, 'block_heading' => 'Neurofibromatosis Clinic']);
+    $fromContext = dataAttributeMarkup($partial, [...$fields, 'block' => ['block_heading' => 'Sample Clinic']]);
+    $fromFields = dataAttributeMarkup($partial, [...$fields, 'block_heading' => 'Sample Clinic']);
 
-    expect($fromContext)->toContain('data-moduletitle="Neurofibromatosis Clinic"')
-        ->and($fromFields)->toContain('data-moduletitle="Neurofibromatosis Clinic"');
+    expect($fromContext)->toContain('data-moduletitle="Sample Clinic"')
+        ->and($fromFields)->toContain('data-moduletitle="Sample Clinic"');
 })->with([
     'button' => ['item_button', ['button_text' => 'Learn more', 'button_url' => '/more']],
     'phone' => ['item_tel', ['phone' => '501-555-0100']],
