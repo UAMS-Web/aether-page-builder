@@ -18,6 +18,6 @@ class AetherFormExists extends Modifier
     public function index(mixed $value): bool
     {
         // `find` reads the one form asked for, so a broken file of another form does not break the page
-        return is_string($value) && $value !== '' && filled(Form::find($value));
+        return is_string($value) && filled(Form::find($value));
     }
 }

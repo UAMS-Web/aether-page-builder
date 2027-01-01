@@ -13,6 +13,7 @@ use Statamic\Facades\Blueprint;
 use Statamic\Facades\Path;
 use Statamic\Forms\JsDrivers\Alpine;
 use Statamic\Testing\Concerns\PreventsSavingStacheItemsToDisk;
+use UAMSWeb\Aether\PageBuilder\Modifiers\AetherFormExists;
 
 uses(PreventsSavingStacheItemsToDisk::class);
 
@@ -195,3 +196,13 @@ it('shows the fallback text instead of failing when a form does not exist', func
 
     $this->get('/form-page')->assertOk()->assertSee('the form for this page');
 });
+
+it('says whether a form exists for a handle, and no for anything that is not one', function (mixed $handle, bool $exists): void {
+    expect((new AetherFormExists)->index($handle))->toBe($exists);
+})->with([
+    'a form' => ['contact', true],
+    'no such form' => ['missing', false],
+    'empty text' => ['', false],
+    'nothing' => [null, false],
+    'a list' => [['contact'], false],
+]);
