@@ -17,9 +17,10 @@
 		{{ /if }}
 		{{ $cta_bar_class += ( action_type == 'none' ) ? ' no-link' : '' }}
 
-	{{# Only render if all required fields (and conditionals) have values #}}
+	{{# Only render if all required fields (and conditionals) have values. The body is required in the Control Panel,
+	    but a bar without one still prints, with an empty text container, as WordPress does (#264) #}}
 
-		{{ $block_valid = block_heading && body && action_type && layout && size && background_color }}
+		{{ $block_valid = block_heading && action_type && layout && size && background_color }}
 		{{ if $block_valid && action_type == 'url' }}
 			{{ $block_valid = button_text && button_url }}
 		{{ /if }}

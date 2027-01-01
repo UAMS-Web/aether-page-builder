@@ -7,7 +7,7 @@ use Illuminate\View\FileViewFinder;
 use Statamic\Facades\Antlers;
 
 /**
- * The Call-to-Action Bar partial renders when its background image toggle is off, and only asks for an image when it is on.
+ * The Call-to-Action Bar partial renders when its background image toggle is off, only asks for an image when it is on, and prints without a body.
  *
  * @command  vendor/bin/pest tests/Integration/CtaBlockViewTest.php
  */
@@ -78,3 +78,26 @@ it('renders the bar and its background style when the toggle is on and an image 
     expect($out)->toContain('Welcome')
         ->and($out)->toContain('--bg-xxs');
 });
+
+it('prints a bar without a body as WordPress does, with its heading, its button and an empty text container', function (mixed $body): void {
+    $out = renderCtaBar(['body' => $body, 'action_type' => 'url', 'button_text' => 'Call us', 'button_url' => '/contact']);
+
+    expect($out)->toContain('Welcome')
+        ->and($out)->toContain('btn-container')
+        ->and($out)->toMatch('/<div class="text-container">\s*<\/div>/');
+})->with([
+    'an empty list' => [[]],
+    'null' => [null],
+]);
+
+it('prints the body of a bar inside its text container', function (): void {
+    expect(renderCtaBar([]))->toMatch('/<div class="text-container">\s*<p>Hello<\/p>\s*<\/div>/');
+});
+
+it('prints nothing for a bar that lacks another required value', function (string $heading, string $action): void {
+    expect(renderCtaBar(['body' => [], 'block_heading' => $heading, 'action_type' => $action, 'button_text' => 'Call us', 'phone_prepend' => 'Call']))->toBe('');
+})->with([
+    'no heading' => ['', 'none'],
+    'a URL action without an address' => ['Welcome', 'url'],
+    'a phone action without a phone' => ['Welcome', 'phone'],
+]);
