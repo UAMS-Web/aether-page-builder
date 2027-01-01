@@ -170,7 +170,8 @@
 						{{ items }}
 						{{# A link whose scheme a visitor may not follow is left out, as in the button partial (UAMS-Web/aether-page-builder#185). #}}
 						{{ if text && ( url | safe_button_url ) }}
-						{{ $item_aria_label = description ?? ( [ text, block:block_heading ] | filter_empty | join(', ') ) }}
+						{{ $item_fallback = [ text, block:block_heading ] | filter_empty | join(', ') }}
+						{{ $item_aria_label = {partial:page_builder/components/link_accessible_name :name_text="text" :name_description="description" :name_fallback="$item_fallback"} | trim }}
 						<li><a href="{{ url | safe_button_url | sanitize }}" aria-label="{{ $item_aria_label | sanitize }}" data-moduletitle="{{ block_heading | sanitize }}">{{ ( text ?? '' ) | sanitize }}</a></li>
 						{{ /if }}
 						{{ /items }}

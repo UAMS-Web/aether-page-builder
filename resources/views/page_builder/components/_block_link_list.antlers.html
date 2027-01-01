@@ -4,14 +4,19 @@
 	@set page.page_builder.uamsweb_block_*
 #}}
 
-{{# Auto block ID is opt-in; subpages navigation does not use one. #}}
+{{#
+	Auto block ID is opt-in; subpages navigation does not use one. Without it the list has no id of its own:
+	`block_id` is never read from the caller's scope, where the block rendered before this one leaves its own id
+	(UAMS-Web/aether-page-builder#251). The section is then named by its heading through `aria-label`, because there
+	is no heading id to point `aria-labelledby` at.
+#}}
 {{ $auto_block_id = auto_block_id ?? false }}
 
 {{# Assigned before the wrapper, so the heading in the slot can carry the id the wrapper names the section with #}}
 {{ if $auto_block_id }}
 	{{ block_id = {page_builder_block_auto_id} }}
 {{ else }}
-	{{ block_id = block_id ?? null }}
+	{{ block_id = null }}
 {{ /if }}
 {{ $heading_id = block_id ? ( block_id + '-title' ) : null }}
 
@@ -28,6 +33,7 @@
 {{
 	partial:page_builder/uamsweb_block
 	:auto_block_id="$auto_block_id"
+	:block_unlabeled="$auto_block_id ? false : true"
 	:block_class="$block_class"
 	:block_aria_label="block_heading"
 }}
@@ -51,3 +57,7 @@
 		</div>
 	{{ /partial:page_builder/components/container_row }}
 {{ /partial:page_builder/uamsweb_block }}
+
+{{# Clear what this list leaves in the scope of the block rendered after it (UAMS-Web/aether-page-builder#251) #}}
+{{ auto_block_id = false }}
+{{ block_id = null }}

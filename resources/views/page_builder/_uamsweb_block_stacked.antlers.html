@@ -27,8 +27,9 @@
 	{{# Check if each item has the required field values #}}
 	{{ if $block_valid }}
 		{{ items }}
-			{{# Check if the item has the required general field values #}}
-			{{ if ( !heading || !body || !image || ( image | safe_count != 1 ) ) }}
+			{{# Check if the item has the required general field values. A missing body does not hide the block,
+			    because WordPress prints the item with an empty paragraph (#264) #}}
+			{{ if ( !heading || !image || ( image | safe_count != 1 ) ) }}
 				{{ $block_valid = false }}
 			{{ /if }}
 
@@ -58,13 +59,13 @@
 		{{ $safe_description = block_description ? ( block_description | sanitize ) : '' }}
 		{{ partial:page_builder/components/container_row }}
 			{{ partial:page_builder/components/block_header :description="$safe_description" }}
-			{{ partial:page_builder/components/card_list }}
+			{{ partial:page_builder/components/card_list list_align="left" itemscope="false" itemtype="" }}
 				{{ $card_item_position_increment = 'card_list_' + {increment:card_list} }}
 				{{ items }}
-					{{ partial:page_builder/components/card_item :card_item_position_increment="$card_item_position_increment" card_align="left" }}
+					{{ partial:page_builder/components/card_item :card_item_position_increment="$card_item_position_increment" item_itemprop="" item_itemscope="false" item_itemtype="" card_itemprop="" card_itemscope="false" card_itemtype="" }}
 						{{ partial:page_builder/components/card_image :image="image" :alt_override="alt_override" }}
 						{{ partial:page_builder/components/card_body }}
-							{{ partial:page_builder/components/card_title :heading="heading" }}
+							{{ partial:page_builder/components/card_title :heading="heading" title_itemprop="" }}
 							<p class="card-text">{{ ( body ?? '' ) | sanitize | widont }}</p>
 							{{ partial:page_builder/components/item_button stretched_link="1" }}
 						{{ /partial:page_builder/components/card_body }}

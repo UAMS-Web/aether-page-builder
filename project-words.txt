@@ -340,6 +340,7 @@ mispredicts
 misroute
 Mitel
 mktemp
+moduletitle
 mqdefault
 mrpunyapal
 MSYS

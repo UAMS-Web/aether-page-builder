@@ -11,6 +11,9 @@
 	@param card_align  Optional. 'left' adds `card-align-left` to the card, left-aligning its text
 	                   (UAMS-Web/uams-statamic#1604); without it the card takes the list's alignment,
 	                   centered by default.
+	@param item_itemscope  Optional. Pass 'false' (with an empty `item_itemtype`, `item_itemprop`, `card_itemprop`,
+	                   `card_itemscope` and `card_itemtype`) to print the item with no schema.org microdata;
+	                   the position meta element is then left out too.
 #}}
 
 {{ item_itemprop = ( item_itemprop === '' ) ? null : ( item_itemprop ?? 'https://schema.org/itemListElement' ) }}
@@ -34,10 +37,12 @@
 	{{ item_itemscope | attribute:itemscope }}
 	{{ item_itemtype | attribute:itemtype }}
 >
-	<meta
-		itemprop="http://schema.org/position"
-		{{ {increment:{card_item_position_increment} from="1"} | attribute:content }}
-	/>
+	{{ if item_itemscope }}
+		<meta
+			itemprop="http://schema.org/position"
+			{{ {increment:{card_item_position_increment} from="1"} | attribute:content }}
+		/>
+	{{ /if }}
 
 	<div
 		class="card{{ if card_align == 'left' }} card-align-left{{ /if }}"
