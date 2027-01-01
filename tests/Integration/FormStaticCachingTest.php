@@ -9,6 +9,7 @@ use Illuminate\View\FileViewFinder;
 use Statamic\Entries\Collection;
 use Statamic\Entries\Entry;
 use Statamic\Facades\Blueprint;
+use Statamic\Facades\Path;
 use Statamic\Forms\JsDrivers\Alpine;
 use Statamic\Testing\Concerns\PreventsSavingStacheItemsToDisk;
 
@@ -27,6 +28,10 @@ if (! class_exists(AlpineCsp::class)) {
  */
 beforeEach(function (): void {
     AlpineCsp::register();
+
+    // Keep Stache writes out of the folder other tests use and delete, as they run in parallel
+    $this->fakeStacheDirectory = Path::resolve(__DIR__.'/../__fixtures__/dev-null-forms');
+    $this->preventSavingStacheItemsToDisk();
 
     // Serve the partials the host owns, and a page that prints both forms
     $this->host = sys_get_temp_dir().'/aether-form-host-'.uniqid('', true);
