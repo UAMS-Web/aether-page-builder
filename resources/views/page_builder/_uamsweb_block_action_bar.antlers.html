@@ -81,7 +81,7 @@
 					<div class="inner-container">
 						<div class="text-container">
 							<h3 class="h5" data-moduletitle="{{ block:block_heading | sanitize }}">{{ heading | sanitize | widont }}</h3>
-							<p>{{ body | sanitize | widont }}</p>
+							<p>{{ body | sanitize | widont | link_contact_details }}</p>
 						</div>
 						<a
 							class="{{ [

@@ -1,0 +1,6 @@
+{{#
+	@name UAMS Block Contact Link Style
+	@desc Lifts the links that `link_contact_details` makes above a card's stretched link, which covers the card and would otherwise take their clicks. Print it inside a block whose plain text sits in such a card.
+	@set page.page_builder.uamsweb_block_*
+#}}
+<style nonce="{{ csp_nonce }}">.contact-link { position: relative; z-index: 2; }</style>

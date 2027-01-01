@@ -15,6 +15,7 @@
 # Laravel package vocabulary, and `cweagans`, `flysystem`, `paratest`, `pestphp`, `shivammathur`,
 # `uamswp`, `uniqid` and `vitest` are package, vendor and function names that appear in
 # prose and comments. All are names that cannot be reworded (american-english-prose, first category).
+# `widont` is a Statamic modifier that the templates and the docs name (same category).
 absint
 ABSPATH
 acfcdt
@@ -679,6 +680,7 @@ wcag
 webauthn
 webonyx
 webp
+widont
 wistia
 womenscenter
 worklist
