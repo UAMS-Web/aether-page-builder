@@ -13,7 +13,7 @@ The file is `config/aether-page-builder.php` after `php artisan vendor:publish -
 
 ## Forms
 
-The **Form** block (`uamsweb_block_form`) and the form set inside text (`sets/_form`) print a form of this site with the host's `components/form` partial. Both work with static caching: the form is rendered inside `{{ nocache }}`, so on a cached page each visitor sees their own errors, earlier answers and success message, and the rest of the page stays cached. A view of the same name in the host replaces the shipped one, and then has to do the same. A form that does not exist, or no longer does, prints nothing in the block and a short notice in text, and the page still loads.
+The **Form** block (`uamsweb_block_form`) and the form set inside text (`sets/_form`) print a form of this site with the host's `components/form` partial. From v0.12.1, both work with static caching: the form is rendered inside `{{ nocache }}`, so on a cached page each visitor sees their own errors, earlier answers and success message, and the rest of the page stays cached. A view of the same name in the host replaces the shipped one, and then has to do the same. A form that does not exist, or no longer does, prints nothing in the block and a short notice in text, and the page still loads.
 
 ## Embedded forms
 
@@ -65,7 +65,7 @@ The Sets panel of the blueprint builder is empty for both, because the code that
 
 ## Views
 
-The add-on ships 36 views under `page_builder` and 10 under `sets` (v0.12.0), named as templates already call them, such as `partial:page_builder/uamsweb_block_cta` and `partial:sets/image`. A view of the same name in the host's `resources/views` wins over the add-on's. The three Find-a-Doc blocks (`uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations`) are registered by `aether-clinical` v0.4.0 or later, not by this add-on, and their views stay with the clinical templates.
+The add-on ships 37 views under `page_builder` and 10 under `sets` (v0.12.1), named as templates already call them, such as `partial:page_builder/uamsweb_block_cta` and `partial:sets/image`. A view of the same name in the host's `resources/views` wins over the add-on's. The three Find-a-Doc blocks (`uamsweb_block_fad_expertise`, `uamsweb_block_fad_clinical_resources` and `uamsweb_block_fad_locations`) are registered by `aether-clinical` v0.4.0 or later, not by this add-on, and their views stay with the clinical templates.
 
 ## Tag
 
