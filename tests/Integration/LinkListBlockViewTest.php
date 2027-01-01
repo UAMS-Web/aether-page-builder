@@ -108,7 +108,8 @@ it('renders the destinations from Statamic link and asset fields', function (int
     ])
         ->and($markup)->toContain('target="_blank"')
         ->toContain('rel="noopener noreferrer"')
-        ->toContain('aria-label="Open Training"');
+        ->toContain('aria-label="Training: Open Training"')
+        ->toContain('aria-label="Staff Resources"');
 })->with([
     'single asset' => 1,
     'asset list' => '1',
@@ -121,4 +122,42 @@ it('renders a plain destination passed to the shared subpage link item', functio
     ], true);
 
     expect($markup)->toContain('href="/about/leadership"');
+});
+
+it('prints no id on a link list that is given none, even after a block that set one', function (): void {
+    $markup = (string) Antlers::parse(
+        '{{ block_id = "module-previous" }}'
+        .'{{ partial:page_builder/components/block_link_list extra_class="subpages" block_heading="Subpages" }}<li>One</li>{{ /partial:page_builder/components/block_link_list }}',
+        [],
+        true,
+    );
+
+    expect($markup)->toContain('<section')
+        ->and($markup)->not->toContain('module-previous')
+        ->and($markup)->not->toContain('id="')
+        ->and($markup)->not->toContain('aria-labelledby')
+        ->and($markup)->toContain('aria-label="Subpages"');
+});
+
+it('names a link list with no id by its heading, and an automatic one by its heading id', function (): void {
+    $plain = (string) Antlers::parse(
+        '{{ block_id = "module-previous" }}{{ partial:page_builder/components/block_link_list extra_class="subpages" block_heading="Subpages" }}<li>One</li>{{ /partial:page_builder/components/block_link_list }}',
+        [],
+        true,
+    );
+    $auto = (string) Antlers::parse(
+        '{{ block_id = "module-previous" }}{{ partial:page_builder/components/block_link_list extra_class="x" auto_block_id="true" block_heading="Resources" }}<li>One</li>{{ /partial:page_builder/components/block_link_list }}',
+        [],
+        true,
+    );
+
+    preg_match('/<section[^>]*\bid="([^"]+)"[^>]*\baria-labelledby="([^"]+)"/', $auto, $ids);
+    $sectionId = $ids[1] ?? '';
+    $labelledBy = $ids[2] ?? '';
+
+    expect($plain)->toContain('aria-label="Subpages"')
+        ->and($auto)->not->toContain('module-previous')->and($auto)->not->toContain('aria-label=')
+        ->and($sectionId)->not->toBe('')
+        ->and($labelledBy)->toBe($sectionId.'-title')
+        ->and($auto)->toContain('id="'.$labelledBy.'"');
 });

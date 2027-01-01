@@ -2,6 +2,9 @@
 	@name UAMS Block Item Button Link
 	@desc The button link element in items in UAMS page builder blocks.
 	@set page.page_builder.uamsweb_block_*
+	@param omit_moduletitle  Optional. When truthy, the link prints no `data-moduletitle` (the WordPress more link prints none).
+	                         Otherwise it prints the block's heading, from `block:block_heading` or, where a block gives
+	                         its fields at the top level, `block_heading`.
 #}}
 {{# Keep only a link whose scheme a visitor may follow, so a stored script URL never renders (UAMS-Web/aether-page-builder#179) #}}
 {{ $block_item_button_url = button_url | safe_button_url }}
@@ -35,7 +38,8 @@
 		{{# ARIA label #}}
 
 			{{ button_link_description = ( button_link_description === '' ) ? null : ( button_link_description ?? null ) }}
-			{{ $block_item_button_aria_label = button_link_description ?? ( [ button_text, heading, block:block_heading ] | filter_empty | join(', ') ) }}
+			{{ $block_item_button_fallback = [ button_text, heading, block:block_heading ] | filter_empty | join(', ') }}
+			{{ $block_item_button_aria_label = {partial:page_builder/components/link_accessible_name :name_text="button_text" :name_description="button_link_description" :name_fallback="$block_item_button_fallback"} | trim }}
 
 		{{# target #}}
 
@@ -51,7 +55,7 @@
 			{{ $block_item_button_aria_label | attribute:aria-label }}
 			{{ $block_item_button_target | attribute:target }}
 			{{ $block_item_button_rel | attribute:rel }}
-			{{ block:block_heading | attribute:data-moduletitle }}
+			{{ ( omit_moduletitle ? null : ( block:block_heading ?? block_heading ) ) | attribute:data-moduletitle }}
 			{{ heading | attribute:data-itemtitle }}
 		>{{ button_text | sanitize }}</a>
 {{ /if }}

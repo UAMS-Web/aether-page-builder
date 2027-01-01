@@ -72,8 +72,12 @@
 				{{ if description | starts_with('<') }}
 					{{ description | widont }}
 
-				{{ else }}
+				{{ elseif description | contains('<') }}
 					{{ description | widont | wrap('p') }}
+
+				{{ else }}
+					{{# Plain text, escaped by now, so the email addresses and phone numbers in it can be linked #}}
+					{{ description | widont | link_contact_details | wrap('p') }}
 
 				{{ /if }}
 			</div>

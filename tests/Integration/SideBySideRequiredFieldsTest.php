@@ -98,8 +98,8 @@ final class RequiredFieldsGlide extends Tags
  */
 function pngOfSize(int $width, int $height): string
 {
-    // The header chunk: its name, the two sizes and five settings (cspell:ignore IHDR NNCCCCC)
-    $header = 'IHDR'.pack('NNCCCCC', $width, $height, 8, 2, 0, 0, 0);
+    // The header chunk: its name, the two sizes and five settings (cspell:ignore IHDR)
+    $header = 'IHDR'.pack('N2', $width, $height).pack('C5', 8, 2, 0, 0, 0);
 
     return "\x89PNG\r\n\x1a\n".pack('N', 13).$header.pack('N', crc32($header));
 }

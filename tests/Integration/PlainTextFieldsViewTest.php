@@ -6,8 +6,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\View;
 use Illuminate\View\FileViewFinder;
 use Statamic\Facades\Antlers;
+use Statamic\Facades\Fieldset;
+use Statamic\Fields\Field;
+use Statamic\Fields\Fieldtype;
 use Statamic\Modifiers\Modifier;
 use Statamic\Tags\Tags;
+use UAMSWeb\Aether\PageBuilder\Modifiers\LinkContactDetails;
+use UAMSWeb\Aether\PageBuilder\Modifiers\SafeButtonUrl;
 
 /**
  * Stands in for the host's `safe_count` modifier, which this package does not ship.
@@ -95,7 +100,7 @@ beforeEach(function (): void {
     File::ensureDirectoryExists("{$this->host}/typography");
     File::put("{$this->host}/page_builder/_uamsweb_block.antlers.html", '<section>{{ slot }}</section>');
     File::put("{$this->host}/components/_new_window_indicator.antlers.html", '');
-    File::put("{$this->host}/typography/_caption.antlers.html", '<footer>{{ caption }}</footer>');
+    File::put("{$this->host}/typography/_caption.antlers.html", "<{{ as or 'footer' }}>{{ caption }}</{{ as or 'footer' }}>");
 
     $finder = View::getFinder();
     if (! $finder instanceof FileViewFinder) {
@@ -108,6 +113,8 @@ beforeEach(function (): void {
     app('statamic.tags')->put('glide', PlainTextGlide::class);
     PlainTextSafeCount::register();
     PlainTextWrapInQuotes::register();
+    LinkContactDetails::register();
+    SafeButtonUrl::register();
 });
 
 afterEach(function (): void {
@@ -257,4 +264,114 @@ it('keeps the markup of the gallery description', function (): void {
     ]);
 
     expect($out)->toContain('<p><strong>Rich</strong></p>');
+});
+
+it('prints a pull quote with the WordPress quote markup', function (string $align, string $classes): void {
+    $out = renderPlainTextView('sets/pull_quote', ['quote' => '<p>Quote</p>', 'author' => 'Author', 'align' => $align]);
+
+    expect($out)->toContain('class="'.$classes.'"')
+        ->toContain('<cite>Author</cite>')
+        ->not->toContain('blockquote-footer')
+        ->not->toContain('<footer');
+})->with([
+    'centered, the default' => ['aligncenter', 'wp-block-quote is-layout-flow'],
+    'wide' => ['alignwide', 'wp-block-quote is-layout-flow lead alignwide'],
+    'left' => ['alignleft', 'wp-block-quote is-layout-flow alignleft'],
+]);
+
+it('links the contact details typed into a plain-text field, outside any other link', function (string $partial, array $fields, int $times): void {
+    /** @var array<string, mixed> $fields */
+    $out = renderPlainTextView($partial, $fields);
+
+    // Each field prints both links, whole, with the last words still kept together where the view does so
+    expect(substr_count($out, '<a class="contact-link" href="mailto:info@uams.edu">info@uams.edu</a>'))->toBe($times)
+        ->and(substr_count($out, '<a class="contact-link" href="tel:+15016866080">(501)'))->toBe($times)
+        ->and($out)->not->toContain('<a&nbsp;')
+        ->and($out)->toContain('&lt;b&gt;');
+
+    // No link opens before the one before it is closed
+    preg_match_all('/<a[\s>]|<\/a>/', $out, $tags);
+    expect(implode('', array_map(fn (string $tag): string => $tag === '</a>' ? ')' : '(', $tags[0])))->toMatch('/^(\(\))+$/');
+})->with(function (): array {
+    $typed = '<b>Ask</b> info@uams.edu or call (501) 686-6080';
+    $image = ['id' => 'images::photo.jpg', 'url' => '/images/photo.jpg', 'alt' => 'Photo'];
+    $side = [
+        'block_heading' => 'Heading',
+        'image' => $image,
+        'image_crop' => 'top',
+        'image_anchor' => 'right',
+        'image_position' => 'left',
+        'background_color' => 'bg-auto',
+    ];
+    $action = ['heading' => 'Action', 'body' => $typed, 'button_text' => 'Go', 'button_url' => '/one'];
+
+    return [
+        'action bar' => ['page_builder/uamsweb_block_action_bar', ['block_heading' => 'Actions', 'items' => [$action, $action, $action]], 3],
+        'call out' => ['page_builder/uamsweb_block_call_out', ['block_heading' => 'Heading', 'body' => $typed], 1],
+        'side by side, body only' => ['page_builder/uamsweb_block_image_side_by_side', [...$side, 'text_layout' => 'body-only', 'body_body_only' => $typed], 1],
+        'side by side, body and button' => ['page_builder/uamsweb_block_image_side_by_side', [...$side, 'text_layout' => 'paragraph_and_button', 'body_with_button' => $typed, 'button_text' => 'Go', 'button_url' => '/one'], 1],
+        'side by side, body and link list' => ['page_builder/uamsweb_block_image_side_by_side', [...$side, 'text_layout' => 'link-list', 'body_link_list' => $typed, 'link_list' => [['text' => 'One', 'url' => '/one']]], 1],
+        'side by side, body and simple list' => ['page_builder/uamsweb_block_image_side_by_side', [...$side, 'text_layout' => 'paragraph_and_simple_list', 'body_simple_list' => $typed, 'simple_list' => [['text' => 'One']]], 1],
+        'stacked, description and card' => ['page_builder/uamsweb_block_stacked', [
+            'block_heading' => 'Cards',
+            'block_description' => $typed,
+            'background_color' => 'bg-auto',
+            'items' => [['heading' => 'Card', 'body' => $typed, 'image' => $image, 'button_text' => 'Go', 'button_url' => '/one']],
+        ], 2],
+        'link list wrapper' => ['page_builder/components/block_link_list', ['block_heading' => 'Links', 'block_description' => $typed], 1],
+        'link list item' => ['page_builder/components/block_link_list_item', ['url' => '/one', 'text' => 'One', 'body' => $typed], 1],
+        'shared header' => ['page_builder/components/block_header', ['block_heading' => 'Heading', 'block_description' => $typed], 1],
+        'shared header, text first' => ['page_builder/components/block_header', ['block_heading' => 'Heading', 'block_description' => 'info@uams.edu, <b>(501) 686-6080</b>'], 1],
+    ];
+});
+
+it('leaves a description that holds markup alone', function (string $description): void {
+    $out = (string) Antlers::parse(
+        '{{ partial:page_builder/components/block_header :description="rich" }}',
+        ['rich' => $description, 'block' => ['block_heading' => 'Heading']],
+        true
+    );
+
+    expect($out)->toContain('<em>info@uams.edu</em>')->not->toContain('contact-link')->not->toContain('&lt;');
+})->with([
+    'rich text' => ['<p>Ask <em>info@uams.edu</em> today please</p>'],
+    'markup after text' => ['Ask <em>info@uams.edu</em> today please'],
+]);
+
+it('lifts the links above the button or heading link that covers a card', function (string $partial, array $fields): void {
+    /** @var array<string, mixed> $fields */
+    $out = renderPlainTextView($partial, $fields);
+
+    // A covering link is drawn at `z-index: 1`, so the links in the text need a higher one
+    expect($out)->toMatch('/<style nonce="[^"]*">\.contact-link \{ position: relative; z-index: 2; \}<\/style>/')
+        ->and(substr_count($out, '.contact-link {'))->toBe(1);
+})->with([
+    'stacked' => ['page_builder/uamsweb_block_stacked', [
+        'block_heading' => 'Cards',
+        'background_color' => 'bg-auto',
+        'items' => [
+            ['heading' => 'One', 'body' => 'info@uams.edu', 'image' => ['id' => 'images::photo.jpg', 'url' => '/images/photo.jpg', 'alt' => 'Photo']],
+            ['heading' => 'Two', 'body' => 'info@uams.edu', 'image' => ['id' => 'images::photo.jpg', 'url' => '/images/photo.jpg', 'alt' => 'Photo']],
+        ],
+    ]],
+    'link list' => ['page_builder/components/block_link_list', ['block_heading' => 'Links']],
+]);
+
+it('counts only the typed text against the limit, and saves it as typed after the page is rendered', function (): void {
+    // Fill the field to its limit of 449 characters, ending in an address and a number
+    $contact = ' Write to info@uams.edu or call (501) 686-6080, ext. 123.';
+    $typed = str_repeat('a', 449 - strlen($contact)).$contact;
+
+    $field = Fieldset::find('aether-page-builder::uamsweb_block_image_side_by_side')?->field('body_body_only');
+    $fieldtype = $field instanceof Field ? $field->fieldtype() : null;
+    if (! $field instanceof Field || ! $fieldtype instanceof Fieldtype) {
+        throw new RuntimeException('The block fieldset has no such field.');
+    }
+
+    $out = (string) Antlers::parse('{{ body | sanitize | widont | link_contact_details }}', ['body' => $fieldtype->augment($typed)], true);
+
+    expect($field->get('character_limit'))->toBe(449)
+        ->and(mb_strlen($typed))->toBe(449)
+        ->and(substr_count($out, '<a class="contact-link"'))->toBe(2)
+        ->and($fieldtype->process($typed))->toBe($typed);
 });
