@@ -98,6 +98,7 @@ it('names a side by side link by its text and description', function (): void {
         'image_crop' => 'top',
         'image_anchor' => 'right',
         'image_position' => 'left',
+        'body_link_list' => 'Start here.',
         'link_list' => [
             ['text' => 'Training', 'url' => '/training', 'description' => 'Open the training page'],
             ['text' => 'Handbook', 'url' => '/handbook'],

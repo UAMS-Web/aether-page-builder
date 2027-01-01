@@ -7,7 +7,26 @@
 {{# Define the Variables #}}
 
 	{{# Check if the required top-level block fields have values #}}
-	{{ $block_valid = text_layout && block_heading && image && image_crop && image_anchor && image_position && background_color }}
+	{{ $block_valid = text_layout && ( ( ( block_heading ?? '' ) | trim ) != '' ) && image && image_crop && image_anchor && image_position && background_color }}
+
+	{{# Check the values that have a fixed set of options, and the picture, against what the fieldset allows, because an
+		imported value never passed the Control Panel's rules (UAMS-Web/aether-page-builder#239). An unknown text layout
+		is refused below, where each layout is checked. #}}
+	{{ if $block_valid }}
+		{{ $block_valid = ( image_crop == 'top' ) || ( image_crop == 'center' ) || ( image_crop == 'bottom' ) }}
+	{{ /if }}
+	{{ if $block_valid }}
+		{{ $block_valid = ( image_anchor == 'left' ) || ( image_anchor == 'center' ) || ( image_anchor == 'right' ) }}
+	{{ /if }}
+	{{ if $block_valid }}
+		{{ $block_valid = ( image_position == 'left' ) || ( image_position == 'right' ) || ( image_position == 'auto_default_left' ) || ( image_position == 'auto_default_right' ) }}
+	{{ /if }}
+	{{ if $block_valid }}
+		{{ $block_valid = ( background_color == 'bg-auto' ) || ( background_color == 'bg-white' ) || ( background_color == 'bg-gray' ) }}
+	{{ /if }}
+	{{ if $block_valid }}
+		{{ $block_valid = image | image_at_least(1920, 1080) }}
+	{{ /if }}
 
 	{{# Paragraph only (UAMS-Web/uams-statamic-archive#2759) and Blockquote with Citation (UAMS-Web/uams-statamic-archive#2757) have no button: their
 		limits were measured for the full text box, so the button fields are hidden and a
@@ -15,25 +34,25 @@
 		button uses the Paragraph and button layout, whose own field is measured for it. #}}
 	{{ $show_button = ( text_layout != 'body-only' ) && ( text_layout != 'blockquote_with_citation' ) }}
 
-	{{# If the button text is present, check if the button URL is present #}}
+	{{# If the button text is present, check that the button has a link a visitor may follow, as a link list item needs one #}}
 	{{ if $block_valid && $show_button && button_text }}
-		{{ $block_valid = button_url }}
+		{{ $block_valid = ( button_url | safe_button_url ) ? true : false }}
 	{{ /if }}
 
 	{{# Check if required fields for the selected text layout have values #}}
 	{{ if $block_valid }}
 		{{ if text_layout == 'body-only'}}
-			{{ $block_valid = body_body_only != null }}
+			{{ $block_valid = ( ( body_body_only ?? '' ) | trim ) != '' }}
 		{{ elseif text_layout == 'paragraph_and_button' }}
 			{{# A paragraph above the button, in its own field (UAMS-Web/uams-statamic-archive#2759). #}}
-			{{ $block_valid = body_with_button != null }}
+			{{ $block_valid = ( ( body_with_button ?? '' ) | trim ) != '' }}
 		{{ elseif text_layout == 'link-list' }}
 			{{# Limit the number of items in the link list to 6 #}}
 			{{ $link_list_items = link_list | limit(6) }}
 
 			{{# Count the number of items in the link list #}}
 			{{ $item_count = ( $link_list_items | safe_count ) }}
-			{{ $block_valid = $item_count >= 1 }}
+			{{ $block_valid = ( ( ( body_link_list ?? '' ) | trim ) != '' ) && ( $item_count >= 1 ) }}
 
 			{{# Check if each item has the required field values #}}
 			{{ if $block_valid }}
@@ -51,7 +70,7 @@
 		{{ elseif text_layout == 'paragraph_and_simple_list' }}
 			{{# Paragraph plus a plain (non-linked) list (UAMS-Web/uams-statamic-archive#1193). The paragraph has its own
 				field, measured beside the list (UAMS-Web/uams-statamic-archive#2767); Paragraph only's would not fit. #}}
-			{{ $block_valid = ( body_simple_list != null ) && ( ( simple_list | safe_count ) >= 1 ) }}
+			{{ $block_valid = ( ( ( body_simple_list ?? '' ) | trim ) != '' ) && ( ( simple_list | safe_count ) >= 1 ) }}
 		{{ elseif text_layout == 'simple_list_only' }}
 			{{# A plain (non-linked) list only (UAMS-Web/uams-statamic-archive#1193). #}}
 			{{ $block_valid = ( simple_list | safe_count ) >= 1 }}
@@ -63,7 +82,19 @@
 				that is only quotation marks counts as empty. #}}
 			{{ $quote_source = ( text_layout == 'blockquote_with_citation_and_link' ) ? quote_text_with_link : quote_text }}
 			{{ $quote = $quote_source | wrap_in_quotes }}
-			{{ $block_valid = $quote && speaker_name }}
+			{{ $block_valid = $quote && ( ( ( speaker_name ?? '' ) | trim ) != '' ) }}
+		{{ else }}
+			{{# No other layout exists, so there is no text to print (UAMS-Web/aether-page-builder#239). #}}
+			{{ $block_valid = false }}
+		{{ /if }}
+
+		{{# Each item of a simple list needs its text, as the fieldset requires (UAMS-Web/aether-page-builder#239). #}}
+		{{ if $block_valid && ( ( text_layout == 'paragraph_and_simple_list' ) || ( text_layout == 'simple_list_only' ) ) }}
+			{{ simple_list }}
+				{{ if ( ( text ?? '' ) | trim ) == '' }}
+					{{ $block_valid = false }}
+				{{ /if }}
+			{{ /simple_list }}
 		{{ /if }}
 	{{ /if }}
 

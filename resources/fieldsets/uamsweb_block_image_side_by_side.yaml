@@ -303,6 +303,9 @@ fields:
     config:
       display: Image
       instructions: 'Recommended image dimensions: 5120x2880. Minimum image dimensions: 1920x1080. The image will be automatically cropped to a 16:9 aspect ratio.'
+      validate:
+        - required
+        - 'dimensions:min_width=1920,min_height=1080'
   -
     handle: alt_text
     field: aether-shared::uamsweb_common_images.image_alt_text_override
