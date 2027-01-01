@@ -6,7 +6,7 @@
 {{# Define the Variables #}}
 
 	{{ $html_tag = html_tag ?? 'section' }}
-	{{ auto_block_id = auto_block_id ?? false }}
+	{{ $auto_block_id = auto_block_id ?? false }}
 
 	{{#
 		Block ID:
@@ -15,7 +15,7 @@
 		overwrite when `auto_block_id` — a leftover `block_id` from a prior block would
 		make `block_id ?? ...` fall back to the prior value.
 	#}}
-	{{ if auto_block_id }}
+	{{ if $auto_block_id }}
 		{{ block_id = {page_builder_block_auto_id} }}
 	{{ else }}
 		{{ block_id = block_id ?? null }}
