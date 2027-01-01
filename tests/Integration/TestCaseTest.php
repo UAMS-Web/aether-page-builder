@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use Statamic\Addons\Manifest;
+use Statamic\Facades\Search;
+use Statamic\Search\Null\NullIndex;
 use UAMSWeb\Aether\PageBuilder\Tests\TestCase;
 
 /**
@@ -26,4 +28,14 @@ it("boots Statamic on this worker's own add-on manifest", function (): void {
     $expected = TestCase::addonsCachePath($_SERVER['TEST_TOKEN'] ?? null) ?? 'bootstrap/cache/addons.php';
 
     expect(app(Manifest::class)->manifestPath)->toBe(app()->basePath($expected));
+});
+
+it('writes no search index, whose files every parallel worker would share', function (): void {
+    // Statamic adds the `cp` index itself when the configuration leaves it out
+    $indexes = Search::indexes();
+
+    expect($indexes->keys()->all())->toBe(['default', 'cp']);
+    foreach ($indexes as $index) {
+        expect($index)->toBeInstanceOf(NullIndex::class);
+    }
 });

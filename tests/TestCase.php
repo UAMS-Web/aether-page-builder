@@ -154,6 +154,14 @@ abstract class TestCase extends AddonTestCase
             throw new RuntimeException("The fixtures directory '{$fixtures}' cannot be created.");
         }
 
+        // Statamic adds every saved entry to its search indexes, `default` and `cp`. No test searches, and
+        // the two files are shared by every parallel worker and rewritten on each save, which takes seconds
+        // per test where disk writes are slow (#266), so neither index is written here.
+        $app['config']->set('statamic.search.indexes', array_fill_keys(
+            ['default', 'cp'],
+            ['driver' => 'null', 'searchables' => []],
+        ));
+
         // Set an encryption key for the session
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32)));
 
