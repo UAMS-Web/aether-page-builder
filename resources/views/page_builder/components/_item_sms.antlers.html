@@ -22,7 +22,7 @@
 
 							<a
 								href="{{ $block_item_sms_href_value | sanitize }}"
-								{{ block:block_heading | attribute:data-moduletitle }}
+								{{ ( block:block_heading ?? block_heading ) | attribute:data-moduletitle }}
 							>{{ ( $block_item_sms_text ?? '' ) | sanitize }} <span class="no-break">{{ ( sms_phone ?? '' ) | sanitize }}</span></a>
 
 {{ /if }}
