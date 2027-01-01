@@ -170,6 +170,10 @@ abstract class TestCase extends AddonTestCase
             throw new RuntimeException("The fixtures directory '{$fixtures}' cannot be created.");
         }
 
+        if (getenv('NOSEARCH')) {
+            $app['config']->set('statamic.search.indexes', array_fill_keys(['default', 'cp'], ['driver' => 'null', 'searchables' => [], 'fields' => ['title']]));
+        }
+
         // Set an encryption key for the session
         $app['config']->set('app.key', 'base64:'.base64_encode(str_repeat('k', 32)));
 

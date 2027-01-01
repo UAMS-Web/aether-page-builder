@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-sudo apt-get install -y -q strace >/dev/null 2>&1
-export M_LOG=/tmp/mlog
-for c in LinkFieldButtonTest BioBlockViewTest FormStaticCachingTest FieldsetsTest StackedMarkupTest LinkListSchemeTest CardImageViewTest; do
-  find vendor/orchestra/testbench-core/laravel/storage/framework -type f ! -name .gitignore -delete
-  strace -f -y -T -e trace=connect,sendto,recvfrom,poll,flock,fcntl,fsync,fdatasync,getrandom,nanosleep,clock_nanosleep,execve,wait4,fchmod,rename -o /tmp/s.txt php vendor/bin/pest tests/Integration/$c.php > /tmp/o.txt 2>&1
-  echo "=== $c $(grep -a -o 'Tests:.*' /tmp/o.txt | sed 's/\x1b\[[0-9;]*m//g')"
-  sed -E 's/^[0-9]+ +//; s/\(.*//' /tmp/s.txt | sort | uniq -c | sort -rn | head -12 | tr '\n' ';'; echo
-  grep -E 'connect\(|execve\(' /tmp/s.txt | grep -v ENOENT | cut -c1-230 | sort -k2 | uniq -c -f1 | head -14
-  echo '-- slowest calls'; grep -oE '^[0-9]+ .*<[0-9.]+>$' /tmp/s.txt | sed -E 's/(.*)<([0-9.]+)>$/\2 \1/' | sort -rn | head -4 | cut -c1-200
-  echo '-- locked files'; grep -E 'flock\(' /tmp/s.txt | grep -oE '<[^>]+>, LOCK_[A-Z|_]+' | sed -E 's/[0-9a-f]{20,}/HASH/g' | sort | uniq -c | sort -rn | head -6
-done
+SK=vendor/orchestra/testbench-core/laravel/storage
+DEV=/dev/$(lsblk -no PKNAME "$(findmnt -no SOURCE -T .)" | head -1); findmnt -no FSTYPE,OPTIONS -T .
+run() { # label nosearch limit
+  rm -f /tmp/mlog-* $SK/framework/views/*.php $SK/statamic/search/*.json; sync
+  pre=(env); [ -n "$3" ] && pre=(sudo systemd-run --quiet --scope --uid=$(id -u) --gid=$(id -g) -p "IOWriteIOPSMax=$DEV $3" -E PATH=$PATH -E NOSEARCH=$2 --)
+  s=$(date +%s.%N)
+  "${pre[@]}" env M_LOG=/tmp/mlog NOSEARCH=$2 vendor/bin/pest --parallel --testsuite=Unit,Integration --log-junit=/tmp/j.xml > /tmp/out.txt 2>&1
+  echo "=== $1  wall $(echo "$(date +%s.%N)-$s" | bc | cut -c1-5)s  $(grep -a -o 'Tests:.*' /tmp/out.txt | sed 's/\x1b\[[0-9;]*m//g')  index files: $(ls $SK/statamic/search/*.json 2>/dev/null | wc -l)"
+  python3 m/report.py /tmp/mlog | head -7
+  php .claude/skills/pest-testing/scripts/check-slowest-class.php --report=/tmp/j.xml --share-ceiling=25 --ceiling=900 --share-floor=10 2>&1 | head -7
+}
+vendor/bin/pest --parallel --testsuite=Unit > /dev/null 2>&1
+for i in 1 2 3; do run "normal disk, with index $i" "" ""; run "normal disk, no index $i" 1 ""; done
+for l in 20 8; do for i in 1 2; do run "writes limited to $l/s, with index $i" "" $l; run "writes limited to $l/s, no index $i" 1 $l; done; done
