@@ -71,35 +71,39 @@ class LinkContactDetails extends Modifier
         // Escape as `sanitize` does, which leaves an entity that is already there alone
         $text = htmlspecialchars($value, ENT_QUOTES, 'UTF-8', false);
 
-        $found = preg_match_all(self::pattern(), $text, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
-        if ($found === false || $found === 0) {
-            return $text;
-        }
-
         // Copy the text up to each match, then the match as a link or as it is
         $out = '';
         $copied = 0;
         $labelsFrom = 0;
+        preg_match_all(self::pattern(), $text, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
         foreach ($matches as $match) {
             [$matched, $start] = $match[0];
-            $end = $start + strlen((string) $matched);
             $out .= substr($text, $copied, $start - $copied);
-            $copied = $end;
+            $copied = $start + strlen($matched);
 
-            if (isset($match['email'][0])) {
-                $out .= self::link(self::emailHref($match['email'][0]), (string) $matched);
-            } elseif (isset($match['line'][0])) {
-                // A label belongs to one number, so a later number does not read it again
-                $labelAfter = self::faxLabelAfter(substr($text, $end));
-                $isFax = $labelAfter > 0 || self::endsWithFaxLabel(substr($text, $labelsFrom, $start - $labelsFrom));
-                $labelsFrom = $end + $labelAfter;
+            // A group that took no part in the match is empty or missing
+            $email = $match['email'][0] ?? '';
+            $line = $match['line'][0] ?? '';
+            if ($email !== '') {
+                $out .= self::link(self::emailHref($email), $matched);
 
-                $href = 'tel:+1'.$match['area'][0].$match['exchange'][0].$match['line'][0];
-                $href .= isset($match['extension'][0]) ? ';ext='.$match['extension'][0] : '';
-                $out .= $isFax ? $matched : self::link($href, (string) $matched);
-            } else {
-                $out .= $matched;
+                continue;
             }
+
+            if ($line === '') {
+                $out .= $matched;
+
+                continue;
+            }
+
+            // A label belongs to one number, so a later number does not read it again
+            $faxLabel = self::faxLabelAfter(substr($text, $copied));
+            $isFax = $faxLabel !== '' || self::endsWithFaxLabel(substr($text, $labelsFrom, $start - $labelsFrom));
+            $labelsFrom = $copied + strlen($faxLabel);
+
+            $extension = isset($match['extension']) ? ';ext='.$match['extension'][0] : '';
+            $href = "tel:+1{$match['area'][0]}{$match['exchange'][0]}{$line}{$extension}";
+            $out .= $isFax ? $matched : self::link($href, $matched);
         }
 
         return $out.substr($text, $copied);
@@ -162,7 +166,7 @@ class LinkContactDetails extends Modifier
      */
     private static function emailHref(string $email): string
     {
-        [$local, $domain] = explode('@', htmlspecialchars_decode($email, ENT_QUOTES), 2);
+        [$local, $domain] = explode('@', htmlspecialchars_decode($email, ENT_QUOTES));
 
         // A plus sign is allowed as it is, and is common in an address
         return 'mailto:'.str_replace('%2B', '+', rawurlencode($local)).'@'.$domain;
@@ -176,28 +180,25 @@ class LinkContactDetails extends Modifier
      */
     private static function endsWithFaxLabel(string $before): bool
     {
-        // Only the sentence the number is in can label it
-        $sentences = preg_split('/[.!?;]'.self::SPACE.'+(?=\p{Lu})/u', str_replace('&nbsp;', ' ', $before));
-        $sentence = $sentences === false ? $before : (string) end($sentences);
-
-        if (in_array(preg_match_all('/'.self::LABEL.'/ui', $sentence, $labels, PREG_SET_ORDER), [0, false], true)) {
-            return false;
-        }
+        // A new sentence ends what the labels before it apply to, so its start counts as a label of its own
+        $newSentence = '[.!?;]'.self::SPACE.'+(?-i:(?=\p{Lu}))';
+        preg_match_all('/'.$newSentence.'|'.self::LABEL.'/ui', $before, $labels, PREG_SET_ORDER);
 
         return isset(end($labels)['fax']);
     }
 
     /**
-     * Measure a fax label that follows a number, such as ` (fax)`.
+     * Read a fax label that follows a number, such as ` (fax)`.
      *
      * @param  string  $after  The escaped text after the number.
-     * @return int The label's length in bytes, or 0 when there is none or it belongs to the next number.
+     * @return string The label, or an empty string when there is none or it belongs to the next number.
      */
-    private static function faxLabelAfter(string $after): int
+    private static function faxLabelAfter(string $after): string
     {
         $space = self::SPACE;
         $pattern = "/^{$space}*(?:\({$space}*(?:fax|facsimile)(?!\p{L})[^)]*\)|[,\-\x{2013}\x{2014}]?{$space}*(?:fax|facsimile)(?!\p{L})(?!(?:{$space}|[:.\#\-]|number|no|line|is)*\+?\(?\d))/ui";
+        preg_match($pattern, $after, $label);
 
-        return preg_match($pattern, $after, $match) === 1 ? strlen($match[0]) : 0;
+        return $label[0] ?? '';
     }
 }

@@ -151,6 +151,7 @@ it('links a number when a fax is only mentioned', function (string $text): void 
     'a nearer label' => ['To send a fax, call 501-686-6080'],
     'a longer word' => ['Halifax office 501-686-6080'],
     'a later sentence' => ['501-686-6080. Fax is not accepted'],
+    'a later word' => ['501-686-6080, or write, or fax'],
 ]);
 
 it('escapes typed HTML and adds no markup but its links', function (): void {
@@ -196,3 +197,14 @@ it('still links an address beside a very long word', function (string $part): vo
 
     expect(linkContactDetails("{$word} info@uams.edu"))->toBe($word.' <a class="contact-link" href="mailto:info@uams.edu">info@uams.edu</a>');
 })->with(['letters' => ['a'], 'letters and periods' => ['a.'], 'digits and hyphens' => ['501-']]);
+
+it('reads only the text between two numbers for the label of the second', function (): void {
+    $out = linkContactDetails('501-686-6080, 501-686-6081 and fax');
+
+    expect(substr_count($out, '<a class="contact-link"'))->toBe(2);
+});
+
+it('keeps the text around a web address and links the number after it', function (): void {
+    expect(linkContactDetails('See www.uams.edu/501-686-6080 or call 501-686-6081 today'))
+        ->toBe('See www.uams.edu/501-686-6080 or call <a class="contact-link" href="tel:+15016866081">501-686-6081</a> today');
+});
