@@ -85,6 +85,10 @@ Since v0.14.0, a button or link with a description is announced as its text, a c
 
 `link_contact_details` escapes plain text and links the email addresses and phone numbers in it (see [Email addresses and phone numbers in plain text](#email-addresses-and-phone-numbers-in-plain-text)). Put it last, as in `{{ body | sanitize | widont | link_contact_details }}`, because `widont` after it would break the links. Do not use it on rich text, whose markup it would escape. It needs v0.13.0 or later.
 
+## Picture links
+
+The Single Image set has an optional Picture Link, an "Open link in new window?" switch and a Link Accessibility Description (after v0.14.0; the fields are `link_url`, `link_target` and `link_description`). The picture prints inside the link, and the caption stays outside it. The picture's alternative text names the link; a description is added after it, or names the link alone when the picture has none. A picture with neither, or with an address that is not a web, email, phone or on-site address, prints without a link.
+
 ## Email addresses and phone numbers in plain text
 
 This needs v0.13.0 or later.
