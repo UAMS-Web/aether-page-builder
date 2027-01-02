@@ -203,7 +203,7 @@ it('prints typed text as text', function (string $partial, array $fields, int $t
         'text message link' => ['page_builder/components/item_sms', [
             'sms_prepend' => $typed,
             'sms_message' => $typed,
-            'sms_phone_type_group' => ['sms_phone_type' => 'phone', 'phone' => '501-555-0100'],
+            'sms_phone_type_group' => ['type' => 'phone', 'phone' => '501-555-0100'],
         ], 2],
         'file set' => ['sets/file', ['id' => 'abc', 'title' => $typed, 'file' => ['url' => '/a.pdf'], 'download_button_query' => true], 2],
         'pull quote set' => ['sets/pull_quote', ['quote' => '<p>Quote</p>', 'author' => $typed], 1],

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\View;
 use Illuminate\View\FileViewFinder;
 use Statamic\Facades\Antlers;
+use Statamic\Fields\LabeledValue;
 
 /**
  * The Call-to-Action Bar partial renders when its background image toggle is off, only asks for an image when it is on, and prints without a body.
@@ -101,3 +102,47 @@ it('prints nothing for a bar that lacks another required value', function (strin
     'a URL action without an address' => ['Welcome', 'url'],
     'a phone action without a phone' => ['Welcome', 'phone'],
 ]);
+
+it('prints a text message link to the value of the chosen type', function (string $type, string $number): void {
+    $out = renderCtaBar([
+        'action_type' => 'sms',
+        'sms_prepend' => 'Text',
+        'sms_phone_type_group' => ['type' => $type, 'phone' => '501-555-0100', 'sms_short_code' => '12345'],
+    ]);
+
+    expect($out)->toContain('href="sms:'.$number.'"')
+        ->and($out)->toMatch('/>Text <span class="no-break">'.$number.'<\/span><\/a>/');
+})->with([
+    'an SMS short code' => ['sms_short_code', '12345'],
+    'a standard phone number' => ['phone', '501-555-0100'],
+]);
+
+it('puts the pre-defined text of a text message in the link, encoded, and in its text', function (): void {
+    $out = renderCtaBar([
+        'action_type' => 'sms',
+        'sms_prepend' => 'Text',
+        'sms_message' => 'JOIN us',
+        'sms_phone_type_group' => ['type' => 'sms_short_code', 'sms_short_code' => '12345'],
+    ]);
+
+    expect($out)->toContain('href="sms:12345?body=JOIN%20us"')
+        ->and($out)->toMatch('/Text &quot;JOIN us&quot; to <span class="no-break">12345</');
+});
+
+it('prints nothing for a text message bar whose chosen type has no value', function (array $group): void {
+    expect(renderCtaBar(['action_type' => 'sms', 'sms_prepend' => 'Text', 'sms_phone_type_group' => $group]))->toBe('');
+})->with([
+    'a short code type with only a phone number' => [['type' => 'sms_short_code', 'phone' => '501-555-0100']],
+    'a phone type with only a short code' => [['type' => 'phone', 'sms_short_code' => '12345']],
+    'no type' => [['phone' => '501-555-0100', 'sms_short_code' => '12345']],
+]);
+
+it('reads the chosen type of a text message as the radio field augments it', function (): void {
+    $out = renderCtaBar([
+        'action_type' => 'sms',
+        'sms_prepend' => 'Text',
+        'sms_phone_type_group' => ['type' => new LabeledValue('sms_short_code', 'SMS Short Code'), 'sms_short_code' => '12345'],
+    ]);
+
+    expect($out)->toContain('href="sms:12345"');
+});
