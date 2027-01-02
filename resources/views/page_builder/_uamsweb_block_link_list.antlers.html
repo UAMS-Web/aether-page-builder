@@ -55,8 +55,7 @@
 				{{ /if }}
 				{{ $item_text = heading | widont }}
 				{{ $item_body = body | widont }}
-				{{ $item_fallback = [ heading, block:block_heading ] | filter_empty | join(', ') }}
-				{{ $item_aria_label = {partial:page_builder/components/link_accessible_name :name_text="heading" :name_description="link_description" :name_fallback="$item_fallback"} | trim }}
+				{{ $item_aria_label = {partial:page_builder/components/link_accessible_name :name_text="heading" :name_description="link_description"} | trim }}
 
 			{{# Render the Item #}}
 
