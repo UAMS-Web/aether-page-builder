@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Statamic\Assets\Asset;
 use Statamic\Facades\Antlers;
@@ -107,17 +108,23 @@ it('stays in the same window when the switch is off', function (mixed $off): voi
 })->with([false, 'false', '', null]);
 
 it('takes the name from the alternative text of a real asset', function (): void {
-    Storage::fake('images');
+    // A directory of this test's own, so parallel workers never share one
+    $root = sys_get_temp_dir().'/image-set-link-'.uniqid('', true);
+    config()->set('filesystems.disks.image-set-link', ['driver' => 'local', 'root' => $root, 'url' => '/assets', 'throw' => true]);
     /** @var Statamic\Assets\AssetContainer $container */
     $container = AssetContainer::make('images');
-    $container->disk('images');
+    $container->disk('image-set-link');
     $container->save();
-    Storage::disk('images')->put('badge.png', 'x');
+    Storage::disk('image-set-link')->put('badge.png', 'x');
     /** @var Asset $asset */
     $asset = $container->makeAsset('badge.png');
     $asset->data(['alt' => 'Get it on Google Play']);
     $asset->save();
 
-    expect((string) Antlers::parse('{{ partial:sets/image }}', ['image' => $asset, 'link_url' => '/app', 'link_description' => 'Opens the store'], true))
-        ->toContain('aria-label="Get it on Google Play: Opens the store"');
+    try {
+        expect((string) Antlers::parse('{{ partial:sets/image }}', ['image' => $asset, 'link_url' => '/app', 'link_description' => 'Opens the store'], true))
+            ->toContain('aria-label="Get it on Google Play: Opens the store"');
+    } finally {
+        File::deleteDirectory($root);
+    }
 });
