@@ -28,7 +28,7 @@
 					() => 'white'
 				) }}
 
-				{{ $block_item_button_class = [
+				{{ $item_button_classes = [
 					'btn',
 					$block_item_button_color,
 					block_item_button_class,
@@ -51,7 +51,7 @@
 
 		<a
 			{{ $block_item_button_url | attribute:href }}
-			{{ $block_item_button_class | attribute:class }}
+			{{ $item_button_classes | attribute:class }}
 			{{ $block_item_button_aria_label | attribute:aria-label }}
 			{{ $block_item_button_target | attribute:target }}
 			{{ $block_item_button_rel | attribute:rel }}

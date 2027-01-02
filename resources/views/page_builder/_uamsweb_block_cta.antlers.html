@@ -82,8 +82,8 @@
 						</div>
 						{{ if action_type == 'url' }}
 							<div class="btn-container">
-								{{ $block_item_button_class = ( size == 'large' ) ? 'btn-lg' : '' }}
-								{{ partial:page_builder/components/item_button :block_item_button_class="$block_item_button_class" }}
+								{{ $cta_button_size_class = ( size == 'large' ) ? 'btn-lg' : '' }}
+								{{ partial:page_builder/components/item_button :block_item_button_class="$cta_button_size_class" }}
 							</div>
 						{{ elseif action_type == 'phone' }}
 							<div class="btn-container">
