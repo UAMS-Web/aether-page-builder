@@ -9549,16 +9549,16 @@
         },
         {
             "name": "uams-web/aether-fieldtypes",
-            "version": "v0.8.0",
+            "version": "v0.10.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/aether-fieldtypes.git",
-                "reference": "ea5d5188c6f20597cad41a164f0756366388f14a"
+                "reference": "bd96410f5422089366aa4b17abc1cb87f71ea30c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/ea5d5188c6f20597cad41a164f0756366388f14a",
-                "reference": "ea5d5188c6f20597cad41a164f0756366388f14a",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-fieldtypes/zipball/bd96410f5422089366aa4b17abc1cb87f71ea30c",
+                "reference": "bd96410f5422089366aa4b17abc1cb87f71ea30c",
                 "shasum": ""
             },
             "require": {
@@ -9580,7 +9580,7 @@
                 "rector/rector": "^2.7",
                 "uams-web/aether-form-settings": ">=0.7.0 <1.0",
                 "uams-web/patches-orchestra-testbench-core": "1.3.0",
-                "uams-web/patches-pest-plugin-mutate": "1.6.5"
+                "uams-web/patches-pest-plugin-mutate": "1.7.1"
             },
             "suggest": {
                 "uams-web/aether-form-settings": "Evaluates the field conditions the Replicator rules read through FieldRequiredHelper",
@@ -9628,7 +9628,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-fieldtypes/issues",
                 "source": "https://github.com/UAMS-Web/aether-fieldtypes"
             },
-            "time": "2026-12-17T16:24:23+00:00"
+            "time": "2026-12-31T09:43:31+00:00",
+            "published-time": "2026-12-31T09:47:51+00:00"
         },
         {
             "name": "uams-web/aether-geography",
@@ -9707,25 +9708,90 @@
             "time": "2026-12-15T14:18:26+00:00"
         },
         {
-            "name": "uams-web/aether-shared",
-            "version": "v0.15.0",
+            "name": "uams-web/aether-scss-importer",
+            "version": "v0.1.2",
             "source": {
                 "type": "git",
-                "url": "https://github.com/UAMS-Web/aether-shared.git",
-                "reference": "ab6f121702195566d57678dd0521a7d52ce676a1"
+                "url": "https://github.com/UAMS-Web/aether-scss-importer.git",
+                "reference": "792a13d9b0c40fff102ff0c73c18040aec543900"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/ab6f121702195566d57678dd0521a7d52ce676a1",
-                "reference": "ab6f121702195566d57678dd0521a7d52ce676a1",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-scss-importer/zipball/792a13d9b0c40fff102ff0c73c18040aec543900",
+                "reference": "792a13d9b0c40fff102ff0c73c18040aec543900",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4",
+                "statamic/cms": "^6.43.2"
+            },
+            "require-dev": {
+                "cweagans/composer-patches": "^2.0",
+                "laravel/pint": "^1.32",
+                "pestphp/pest": "^5.3",
+                "pestphp/pest-plugin-phpstan": "^5.2",
+                "phpstan/phpstan": "^2.4",
+                "rector/rector": "^2.7",
+                "uams-web/patches-pest-plugin-mutate": "^1.4.0"
+            },
+            "type": "library",
+            "extra": {
+                "composer-exit-on-patch-failure": true
+            },
+            "autoload": {
+                "psr-4": {
+                    "UAMSWeb\\Aether\\ScssImporter\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "UAMS Web Services"
+                },
+                {
+                    "name": "Josh Daugherty",
+                    "role": "Web Developer"
+                }
+            ],
+            "description": "Sass importer that adds the general SCSS of installed Statamic add-ons to a host Vite build.",
+            "homepage": "https://github.com/UAMS-Web/aether-scss-importer",
+            "keywords": [
+                "sass",
+                "scss",
+                "statamic",
+                "vite"
+            ],
+            "support": {
+                "issues": "https://github.com/UAMS-Web/aether-scss-importer/issues",
+                "source": "https://github.com/UAMS-Web/aether-scss-importer"
+            },
+            "time": "2026-12-26T14:25:52+00:00",
+            "published-time": "2026-12-26T14:29:28+00:00"
+        },
+        {
+            "name": "uams-web/aether-shared",
+            "version": "v0.17.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/UAMS-Web/aether-shared.git",
+                "reference": "1fbce376457ace728390284c09f4b4f48bb41fcc"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/UAMS-Web/aether-shared/zipball/1fbce376457ace728390284c09f4b4f48bb41fcc",
+                "reference": "1fbce376457ace728390284c09f4b4f48bb41fcc",
                 "shasum": ""
             },
             "require": {
                 "php": "^8.4",
                 "statamic/cms": "^6.43.2",
                 "uams-web/aether-enums": ">=0.1 <1.0",
-                "uams-web/aether-fieldtypes": ">=0.3 <1.0",
-                "uams-web/aether-geography": ">=0.1 <1.0"
+                "uams-web/aether-fieldtypes": ">=0.9.1 <1.0",
+                "uams-web/aether-geography": ">=0.1 <1.0",
+                "uams-web/aether-scss-importer": ">=0.1.1 <1.0"
             },
             "require-dev": {
                 "cweagans/composer-patches": "^2.0",
@@ -9781,7 +9847,8 @@
                 "issues": "https://github.com/UAMS-Web/aether-shared/issues",
                 "source": "https://github.com/UAMS-Web/aether-shared"
             },
-            "time": "2026-12-15T01:20:54+00:00"
+            "time": "2027-01-02T01:50:06+00:00",
+            "published-time": "2027-01-02T02:30:49+00:00"
         },
         {
             "name": "ueberdosis/tiptap-php",
@@ -14785,16 +14852,16 @@
         },
         {
             "name": "uams-web/patches-pest-plugin-mutate",
-            "version": "v1.6.5",
+            "version": "v1.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/UAMS-Web/patches-pest-plugin-mutate.git",
-                "reference": "2bf04ae24a699716b7f42cef4182dd593c3caa43"
+                "reference": "0d791ac8d08ddbe4704825f0762a777dcda8b175"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/UAMS-Web/patches-pest-plugin-mutate/zipball/2bf04ae24a699716b7f42cef4182dd593c3caa43",
-                "reference": "2bf04ae24a699716b7f42cef4182dd593c3caa43",
+                "url": "https://api.github.com/repos/UAMS-Web/patches-pest-plugin-mutate/zipball/0d791ac8d08ddbe4704825f0762a777dcda8b175",
+                "reference": "0d791ac8d08ddbe4704825f0762a777dcda8b175",
                 "shasum": ""
             },
             "require": {
@@ -14830,7 +14897,7 @@
                         },
                         {
                             "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-drop-parallel-runner-options.patch",
-                            "description": "Drop the parallel runner's options (--passthru-php, --processes and the rest) from each mutant child so a parallel run given one cannot score every mutant killed (temporary; see UAMS-Web/uams-statamic-archive#2926, UAMS-Web/uams-statamic-archive#2947)"
+                            "description": "Drop --shard, --update-shards and the parallel runner's options (--passthru-php, --processes and the rest) from each mutant child so a run given one cannot score every mutant killed, or write the shard timings of one mutant's tests (temporary; see UAMS-Web/uams-statamic-archive#2926, UAMS-Web/uams-statamic-archive#2947, UAMS-Web/patches-pest-plugin-mutate#249, UAMS-Web/patches-pest-plugin-mutate#257)"
                         },
                         {
                             "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-function-defaults.patch",
@@ -14871,6 +14938,10 @@
                         {
                             "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-coverage-report.patch",
                             "description": "Let a mutation run load the coverage report named by PEST_MUTATE_COVERAGE_REPORT instead of running the whole suite to produce one, and leave that report in place so another run can load it; a report that does not exist or cannot be loaded fails the run naming its path, and PEST_MUTATE_SUITE_SECONDS gives the mutant time limit the suite duration the skipped run did not measure (temporary; see UAMS-Web/patches-pest-plugin-mutate#138)"
+                        },
+                        {
+                            "url": "vendor/uams-web/patches-pest-plugin-mutate/patches/pest-plugin-mutate-render-original-once.patch",
+                            "description": "Render the unchanged original once per file contents in Mutation::create() instead of once per mutant, so generating the mutants of a large file no longer parses and pretty-prints that file again for every one of them; the mutants, their ids and their diffs are unchanged (temporary; see UAMS-Web/patches-pest-plugin-mutate#240)"
                         }
                     ]
                 }
@@ -14890,7 +14961,8 @@
                 "issues": "https://github.com/UAMS-Web/patches-pest-plugin-mutate/issues",
                 "source": "https://github.com/UAMS-Web/patches-pest-plugin-mutate"
             },
-            "time": "2026-12-11T14:37:34+00:00"
+            "time": "2026-12-27T23:16:23+00:00",
+            "published-time": "2026-12-27T23:20:33+00:00"
         }
     ],
     "aliases": [],

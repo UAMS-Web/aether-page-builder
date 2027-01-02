@@ -3,13 +3,19 @@
 	@desc The button link element in items in UAMS page builder blocks.
 	@set page.page_builder.uamsweb_block_*
 #}}
-{{ if ( sms_phone_type_group:sms_phone_type && ( sms_phone_type_group:phone || sms_phone_type_group:sms_short_code ) ) }}
+{{# The number to text is the value of the chosen type; the other field of the group may still hold a value #}}
+{{ if sms_phone_type_group:type == 'phone' }}
+	{{ $block_item_sms_number = sms_phone_type_group:phone }}
+{{ elseif sms_phone_type_group:type == 'sms_short_code' }}
+	{{ $block_item_sms_number = sms_phone_type_group:sms_short_code }}
+{{ /if }}
+{{ if $block_item_sms_number }}
 
 	{{# Define the Link Attribute Variables #}}
 
 		{{# href #}}
 
-			{{ $block_item_sms_href_value = 'sms:' + ( ( sms_phone_type_group:sms_phone_type == 'phone' ) ? sms_phone_type_group:phone : sms_phone_type_group:sms_short_code ) }}
+			{{ $block_item_sms_href_value = 'sms:' + $block_item_sms_number }}
 			{{ $block_item_sms_href_value += sms_message ? ( '?body=' + ( sms_message | rawurlencode ) ) : '' }}
 
 	{{# Construct the Link Text #}}
@@ -23,6 +29,6 @@
 							<a
 								href="{{ $block_item_sms_href_value | sanitize }}"
 								{{ ( block:block_heading ?? block_heading ) | attribute:data-moduletitle }}
-							>{{ ( $block_item_sms_text ?? '' ) | sanitize }} <span class="no-break">{{ ( sms_phone ?? '' ) | sanitize }}</span></a>
+							>{{ ( $block_item_sms_text ?? '' ) | sanitize }} <span class="no-break">{{ $block_item_sms_number | sanitize }}</span></a>
 
 {{ /if }}

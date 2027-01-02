@@ -28,7 +28,8 @@
 			{{ $block_valid = phone_prepend && phone }}
 		{{ /if }}
 		{{ if $block_valid && action_type == 'sms' }}
-			{{ $block_valid = sms_prepend && sms_short_code && sms_phone_type_group }}
+			{{# The text message needs the one value its chosen type asks for: the phone number or the short code #}}
+			{{ $block_valid = sms_prepend && ( ( sms_phone_type_group:type == 'phone' && sms_phone_type_group:phone ) || ( sms_phone_type_group:type == 'sms_short_code' && sms_phone_type_group:sms_short_code ) ) }}
 		{{ /if }}
 		{{ if $block_valid && action_type == 'email' }}
 			{{ $block_valid = email_prepend && email_address }}
@@ -81,8 +82,8 @@
 						</div>
 						{{ if action_type == 'url' }}
 							<div class="btn-container">
-								{{ $block_item_button_class = ( size == 'large' ) ? 'btn-lg' : '' }}
-								{{ partial:page_builder/components/item_button :block_item_button_class="$block_item_button_class" }}
+								{{ $cta_button_size_class = ( size == 'large' ) ? 'btn-lg' : '' }}
+								{{ partial:page_builder/components/item_button :block_item_button_class="$cta_button_size_class" }}
 							</div>
 						{{ elseif action_type == 'phone' }}
 							<div class="btn-container">

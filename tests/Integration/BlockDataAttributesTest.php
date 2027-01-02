@@ -30,7 +30,7 @@ it('prints the block heading as data-moduletitle on a link, from the block conte
     'button' => ['item_button', ['button_text' => 'Learn more', 'button_url' => '/more']],
     'phone' => ['item_tel', ['phone' => '501-555-0100']],
     'email' => ['item_email', ['email_address' => 'hello@example.com']],
-    'text message' => ['item_sms', ['sms_message' => 'Hello', 'sms_phone_type_group' => ['sms_phone_type' => 'phone', 'phone' => '501-555-0100']]],
+    'text message' => ['item_sms', ['sms_message' => 'Hello', 'sms_phone_type_group' => ['type' => 'phone', 'phone' => '501-555-0100']]],
 ]);
 
 it('prints no data-moduletitle on the more link, and keeps it on the same button elsewhere', function (): void {
