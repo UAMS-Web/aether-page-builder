@@ -10,8 +10,7 @@
 		{{# ARIA label #}}
 
 			{{ more_button_link_description = ( more_button_link_description === '' ) ? null : ( more_button_link_description ?? null ) }}
-			{{ $block_more_button_fallback = [ more_button_text, block:block_heading ] | filter_empty | join(', ') }}
-			{{ $block_more_button_aria_label = {partial:page_builder/components/link_accessible_name :name_text="more_button_text" :name_description="more_button_link_description" :name_fallback="$block_more_button_fallback"} | trim }}
+			{{ $block_more_button_aria_label = {partial:page_builder/components/link_accessible_name :name_text="more_button_text" :name_description="more_button_link_description"} | trim }}
 
 	{{# Render the Structure #}}
 

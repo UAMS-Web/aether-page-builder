@@ -1,14 +1,13 @@
 {{#
 	@name UAMS Link Accessible Name
-	@desc The accessible name of a link that has visible text and may have a description (WCAG 2.5.3 Label in Name). Prints the visible text, a colon and the description, the description alone when it already starts with the visible text, and the visible text alone (or the fallback) when there is no description.
+	@desc The accessible name of a link that has visible text and may have a description (WCAG 2.5.3 Label in Name). Prints the visible text, a colon and the description, the description alone when it already contains the visible text, and the visible text alone when there is no description, as the WordPress blocks do (UAMS-Web/aether-page-builder#278).
 	@param name_text         The text a visitor sees on the link.
 	@param name_description  Optional. The description an editor wrote for the link.
-	@param name_fallback     Optional. The name to print when there is no description. Defaults to the visible text.
 	@set page.page_builder.uamsweb_block_*
 #}}
 {{ $name_visible = ( name_text ?? '' ) | trim }}
 {{ $name_described = ( name_description ?? '' ) | trim }}
-{{ $name_default = ( name_fallback ?? $name_visible ) | trim }}
 {{ $name_visible_lower = $name_visible | lower }}
-{{ $name_starts_with_text = ( $name_described | lower ) | starts_with($name_visible_lower) }}
-{{ if $name_described == '' }}{{ $name_default }}{{ elseif $name_visible == '' }}{{ $name_described }}{{ elseif $name_starts_with_text }}{{ $name_described }}{{ else }}{{ $name_visible }}: {{ $name_described }}{{ /if }}
+{{# Counted: `contains` would read a text such as "title" as the field of that name. Without a text, it is not asked. #}}
+{{ $name_text_count = $name_visible == '' ? 0 : ( ( $name_described | lower ) | count_substring($name_visible_lower) ) }}
+{{ if $name_described == '' }}{{ $name_visible }}{{ elseif $name_visible == '' }}{{ $name_described }}{{ elseif $name_text_count > 0 }}{{ $name_described }}{{ else }}{{ $name_visible }}: {{ $name_described }}{{ /if }}

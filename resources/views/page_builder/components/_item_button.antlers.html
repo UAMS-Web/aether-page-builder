@@ -38,8 +38,7 @@
 		{{# ARIA label #}}
 
 			{{ button_link_description = ( button_link_description === '' ) ? null : ( button_link_description ?? null ) }}
-			{{ $block_item_button_fallback = [ button_text, heading, block:block_heading ] | filter_empty | join(', ') }}
-			{{ $block_item_button_aria_label = {partial:page_builder/components/link_accessible_name :name_text="button_text" :name_description="button_link_description" :name_fallback="$block_item_button_fallback"} | trim }}
+			{{ $block_item_button_aria_label = {partial:page_builder/components/link_accessible_name :name_text="button_text" :name_description="button_link_description"} | trim }}
 
 		{{# target #}}
 

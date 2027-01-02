@@ -74,6 +74,8 @@ it('renders the destinations from Statamic link and asset fields', function (int
     $link = new Field('url', ['type' => 'link']);
     $file = new Field('url', ['type' => 'assets', 'container' => 'link_list_files', 'max_files' => $maxFiles]);
     $markup = (string) Antlers::parse('{{ partial:page_builder/uamsweb_block_link_list }}', [
+        // A link without a description does not carry the block's heading in its name
+        'block' => ['block_heading' => 'Links'],
         'block_heading' => 'Resources',
         'background_color' => 'bg-auto',
         'items' => [
@@ -108,7 +110,7 @@ it('renders the destinations from Statamic link and asset fields', function (int
     ])
         ->and($markup)->toContain('target="_blank"')
         ->toContain('rel="noopener noreferrer"')
-        ->toContain('aria-label="Training: Open Training"')
+        ->toContain('aria-label="Open Training"')
         ->toContain('aria-label="Staff Resources"');
 })->with([
     'single asset' => 1,
