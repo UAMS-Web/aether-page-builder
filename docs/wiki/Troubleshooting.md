@@ -64,4 +64,5 @@ Problems fixed in a release stay here, with the release that fixed them, instead
 - **A page naming a deleted or renamed form failed to load.** Fixed in v0.12.1: the page loads, and the block inside text shows a notice.
 - **A call to action or stacked block was missing from the page because a body was empty.** Fixed in v0.12.2: the block prints without the text. The Control Panel still asks for it.
 - **A gallery was missing from the page because its description was empty.** Fixed in v0.13.0: the gallery prints its heading and pictures without it.
+- **A Call-to-Action Bar whose action is a text message printed nothing.** Fixed in v0.13.1. The content does not need to be saved again.
 - **A block's button or link was missing, or the whole block was, although its link field was filled in.** This affects v0.11.1 and v0.11.2, for typed addresses, entries and files alike. The content is correct and does not need to be saved again. Fixed in v0.12.0.
