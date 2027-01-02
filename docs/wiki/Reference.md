@@ -49,7 +49,7 @@ The handle is lowercase letters, digits and underscores, starting with a letter.
 | `display` | the handle with underscores as spaces and each word capitalized | The label in the picker. |
 | `instructions` | none | The text under the label. |
 | `icon` | none | The picker icon. |
-| `group` | `interactive` | The picker group: `interactive`, `text`, `uams_health` or `reusable_content` for blocks, and also `image_video` for sets. Any other name creates a group. |
+| `group` | `interactive` | The picker group: `interactive`, `text`, `uams_health` or `reusable_content` for blocks, and `interactive`, `text`, `image_video` or `reusable_content` for sets. Any other name creates a group. |
 | `order` | `100` | The position within the group, ascending. |
 
 A malformed handle, an empty fieldset, or a handle already registered with another fieldset throws `InvalidArgumentException`. Registering the same handle with the same fieldset again is harmless.
@@ -79,7 +79,9 @@ From v0.12.0, when an editor filled in the block's **Block Anchor** field, the t
 
 `image_at_least` (v0.13.0 or later) tells a template whether a picture is there and is not smaller than a given width and height in pixels: `{{ image | image_at_least(1920, 1080) }}`. It answers no when there is no picture, when its file is gone from the disk, and when it is too small. It answers yes for an SVG of any size, and for a picture whose size cannot be read. The Side-by-Side Image and Text block prints nothing when it answers no.
 
-`aether_form_exists` is true when a form with the given handle exists, as in `{{ if $form_handle | aether_form_exists }}`. Both form views use it, inside and outside the `{{ nocache }}` region, because Statamic has no tag that asks this without printing the form.
+`aether_form_exists` is true when a form with the given handle exists, as in `{{ if $form_handle | aether_form_exists }}`. Both form views use it inside the `{{ nocache }}` region, and the form set inside text also uses it outside, because Statamic has no tag that asks this without printing the form.
+
+Since v0.14.0, a button or link with a description is announced as its text, a colon and the description, or as the description alone when that already contains the text. Without a description it is announced as its text.
 
 `link_contact_details` escapes plain text and links the email addresses and phone numbers in it (see [Email addresses and phone numbers in plain text](#email-addresses-and-phone-numbers-in-plain-text)). Put it last, as in `{{ body | sanitize | widont | link_contact_details }}`, because `widont` after it would break the links. Do not use it on rich text, whose markup it would escape. It needs v0.13.0 or later.
 

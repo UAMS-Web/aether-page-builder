@@ -241,8 +241,8 @@ fields:
     {{ block_id = {page_builder_block_auto_id} }}
     {{ partial:page_builder/uamsweb_block auto_block_id="true" :block_class="'notice'" }}
         <div class="container">
-            <h2 id="{{ block_id }}-title">{{ block_heading }}</h2>
-            <p>{{ notice_text }}</p>
+            <h2 id="{{ block_id }}-title">{{ block_heading | sanitize }}</h2>
+            <p>{{ notice_text | sanitize }}</p>
         </div>
     {{ /partial:page_builder/uamsweb_block }}
 {{ /if }}
