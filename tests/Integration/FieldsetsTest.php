@@ -186,8 +186,8 @@ it('reads each shared field through aether-shared, with the fieldset, the field 
         }
     }
 
-    // Expect the 87 references that remain, all of them single fields
-    expect($references)->toHaveCount(87)
+    // Expect the 90 references that remain, all of them single fields
+    expect($references)->toHaveCount(90)
         ->and(array_filter($references, fn (array $r): bool => $r[1] === 'import'))->toHaveCount(0);
 
     // Expect each one to resolve to a fieldset, and each single field to a field with a type

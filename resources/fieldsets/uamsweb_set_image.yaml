@@ -52,3 +52,20 @@ fields:
   -
     handle: alt_override
     field: aether-shared::uamsweb_common_images.image_alt_text_override
+  -
+    handle: link_url
+    field: aether-shared::uamsweb_common_link.link_url
+    config:
+      display: 'Picture Link'
+      instructions: 'Optional. Make the picture a link to a page on this site or to an outside address. The picture’s alternative text names the link, so say where the link goes there or in the description below.'
+  -
+    handle: link_target
+    field: aether-shared::uamsweb_common_link.new_window_query
+    config:
+      width: 50
+      validate: {  }
+  -
+    handle: link_description
+    field: aether-shared::uamsweb_common_link.link_description
+    config:
+      width: 50

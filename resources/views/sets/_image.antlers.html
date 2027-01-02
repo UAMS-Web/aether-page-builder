@@ -18,7 +18,24 @@
 	() => '100vw'
 ) }}
 
+{{# The link around the picture, kept only when a visitor may follow it and it has a name: the picture's
+    alternative text, or else the description (UAMS-Web/aether-page-builder#281). #}}
+{{ $image_link = link_url | safe_button_url }}
+{{ $image_alt = ( ( alt_override ?? '' ) | trim ) ?: ( ( image:alt ?? '' ) | trim ) }}
+{{ $image_description = ( link_description ?? '' ) | trim }}
+{{ $image_link_name = {partial:page_builder/components/link_accessible_name :name_text="$image_alt" :name_description="$image_description"} | trim }}
+{{ $image_linked = $image_link && $image_link_name != '' }}
+{{ $image_new_window = link_target && link_target !== 'false' }}
+
 <figure {{ align | attribute:class }}>
+	{{ if $image_linked }}
+		<a
+			{{ $image_link | attribute:href }}
+			{{ ( $image_description ? $image_link_name : null ) | attribute:aria-label }}
+			{{ ( $image_new_window ? '_blank' : null ) | attribute:target }}
+			{{ ( $image_new_window ? 'noopener noreferrer' : null ) | attribute:rel }}
+		>
+	{{ /if }}
 	{{
 		picture_with_alt
 		:image="image"
@@ -28,6 +45,9 @@
 		:sizes="$image_sizes"
 		:aspect_ratio="crop"
 	}}
+	{{ if $image_linked }}
+		</a>
+	{{ /if }}
 
 	{{# Caption + optional media credit inside one figcaption. The credit reads `creator` off the
 	    asset, so enter the `image` scope; capture the set-level caption first because the asset
